@@ -31,6 +31,11 @@ function shadcn_blocks_get_script_handles(): array {
 		'shadcn-blocks-form'           => '/assets/js/form.js',
 		'shadcn-blocks-map'            => '/assets/js/map.js',
 		'shadcn-blocks-alert-dialog'   => '/assets/js/alert-dialog.js',
+		'shadcn-blocks-data-table'     => '/assets/js/data-table.js',
+		'shadcn-blocks-toggle-group'   => '/assets/js/toggle-group.js',
+		'shadcn-blocks-code-copy'      => '/assets/js/code-copy.js',
+		'shadcn-blocks-popup'          => '/assets/js/popup.js',
+		'shadcn-blocks-register-form'  => '/assets/js/register-form.js',
 	);
 }
 

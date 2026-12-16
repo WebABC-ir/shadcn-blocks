@@ -118,6 +118,12 @@ function shadcn_blocks_process_form_submission( array $payload ): array|WP_Error
 		wp_mail( $recipient, $subject, $body_text );
 	}
 
+	if ( ! empty( $cfg['auto_respond'] ) && ! empty( $clean['email'] ) && is_email( (string) $clean['email'] ) ) {
+		$ar_subject = ! empty( $cfg['auto_subject'] ) ? (string) $cfg['auto_subject'] : __( 'We received your message', 'shadcn-blocks' );
+		$ar_message = ! empty( $cfg['auto_message'] ) ? (string) $cfg['auto_message'] : __( 'Thank you for reaching out.', 'shadcn-blocks' );
+		wp_mail( (string) $clean['email'], $ar_subject, $ar_message );
+	}
+
 	if ( '' !== $webhook && wp_http_validate_url( $webhook ) ) {
 		wp_remote_post(
 			$webhook,

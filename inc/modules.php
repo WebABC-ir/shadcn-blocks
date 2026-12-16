@@ -248,6 +248,60 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '0 KB',
 			'description' => __( 'Shadcn empty-state card with icon, copy, and primary/secondary actions.', 'shadcn-blocks' ),
 		),
+		'data-table'          => array(
+			'title'       => __( 'Data Table', 'shadcn-blocks' ),
+			'category'    => 'dynamic',
+			'js_budget'   => '0 KB / ~0.9 KB',
+			'description' => __( 'Structured table with optional live search filtering, column sorting, and sticky header.', 'shadcn-blocks' ),
+		),
+		'toggle-group'        => array(
+			'title'       => __( 'Toggle Group', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '< 0.5 KB',
+			'description' => __( 'Single or multi-select segmented toggle buttons with optional panel reveal.', 'shadcn-blocks' ),
+		),
+		'code-block'          => array(
+			'title'       => __( 'Code Block & Gist', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '0 KB / < 0.4 KB',
+			'description' => __( 'Syntax-framed code block with language badge, copy button, or GitHub Gist embed.', 'shadcn-blocks' ),
+		),
+		'popup'               => array(
+			'title'       => __( 'Popup / Trigger Modal', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '< 1 KB',
+			'description' => __( 'InnerBlocks modal popup with Click, Delay, Scroll %, or Exit-Intent triggers & frequency cap.', 'shadcn-blocks' ),
+		),
+		'register-form'       => array(
+			'title'       => __( 'Registration Form', 'shadcn-blocks' ),
+			'category'    => 'forms',
+			'js_budget'   => '< 0.8 KB',
+			'description' => __( 'Front-end WordPress user registration card with honeypot and auto-login.', 'shadcn-blocks' ),
+		),
+		'dynamic-list'        => array(
+			'title'       => __( 'Dynamic List & Repeater', 'shadcn-blocks' ),
+			'category'    => 'dynamic',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Render dynamic repeating lists from taxonomies, post meta, ACF repeaters, or Meta Box.', 'shadcn-blocks' ),
+		),
+		'pagination'          => array(
+			'title'       => __( 'Shadcn Pagination', 'shadcn-blocks' ),
+			'category'    => 'navigation',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Semantic archive pagination styled with Basecoat buttons and RTL-mirrored icons.', 'shadcn-blocks' ),
+		),
+		'menu-list'           => array(
+			'title'       => __( 'Food / Service Menu List', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Restaurant or service pricing menu with badges and dotted price leaders.', 'shadcn-blocks' ),
+		),
+		'events'              => array(
+			'title'       => __( 'Events & iCal Schedule', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Events schedule supporting manual items or cached external .ics iCal feeds.', 'shadcn-blocks' ),
+		),
 	);
 }
 

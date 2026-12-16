@@ -2,6 +2,32 @@
   if (window.__bcxFormInit) return;
   window.__bcxFormInit = true;
 
+  function evaluateConditions(form) {
+    var conditionals = form.querySelectorAll('[data-show-if-field]');
+    if (!conditionals.length) return;
+    var fd = new FormData(form);
+    conditionals.forEach(function (box) {
+      var target = box.getAttribute('data-show-if-field');
+      var expected = box.getAttribute('data-show-if-value') || '';
+      var actual = fd.get(target);
+      var show = expected === '' ? !!actual : String(actual || '') === expected;
+      box.style.display = show ? '' : 'none';
+      box.querySelectorAll('input,select,textarea').forEach(function (el) {
+        el.disabled = !show;
+      });
+    });
+  }
+
+  document.querySelectorAll('.bcx-form').forEach(evaluateConditions);
+  document.addEventListener('input', function (e) {
+    var f = e.target.closest('.bcx-form');
+    if (f) evaluateConditions(f);
+  });
+  document.addEventListener('change', function (e) {
+    var f = e.target.closest('.bcx-form');
+    if (f) evaluateConditions(f);
+  });
+
   document.addEventListener('submit', function (e) {
     var form = e.target.closest('.bcx-form');
     if (!form) return;
@@ -53,6 +79,7 @@
             statusEl.textContent = res.message || form.getAttribute('data-success-msg') || 'Submitted successfully.';
           }
           form.reset();
+          evaluateConditions(form);
         } else if (statusEl) {
           statusEl.textContent = (res && res.message) || 'Submission failed. Please try again.';
         }

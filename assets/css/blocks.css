@@ -653,3 +653,45 @@
   background-color: var(--card);
 }
 .bcx-empty--dashed { border-style: dashed; background-color: transparent; }
+
+/* ==========================================================================
+   v0.6.0 New & Upgraded Blocks (Data Table, Query Masonry, Pagination, Menu)
+   ========================================================================== */
+.bcx-table-wrap {
+  inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--bcx-radius);
+  background-color: var(--card);
+}
+.bcx-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: start;
+}
+.bcx-table th, .bcx-table td {
+  padding-block: 0.75rem;
+  padding-inline: 1rem;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+}
+.bcx-table thead th {
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background-color: var(--muted);
+}
+.bcx-table--striped tbody tr:nth-child(even) {
+  background-color: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.bcx-table--sticky thead th { position: sticky; inset-block-start: 0; z-index: 2; }
+
+.bcx-query-grid--masonry { display: block; column-count: var(--bcx-q-cols-desktop, 3); column-gap: var(--bcx-gap, 1.5rem); }
+.bcx-query-grid--masonry > * { break-inside: avoid; margin-block-end: var(--bcx-gap, 1.5rem); }
+@media (max-width: 1023px) { .bcx-query-grid--masonry { column-count: 2; } }
+@media (max-width: 639px) { .bcx-query-grid--masonry { column-count: 1; } }
+
+.bcx-pagination { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.375rem; align-items: center; }
+
+.bcx-menu-row { display: flex; align-items: baseline; gap: 0.5rem; }
+.bcx-menu-leader { flex: 1 1 auto; border-block-end: 1px dotted var(--border); }

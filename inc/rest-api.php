@@ -24,6 +24,8 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 	$term_id  = absint( $args['term'] ?? 0 );
 	$per_page = max( 1, min( 24, absint( $args['per_page'] ?? 6 ) ) );
 	$paged    = max( 1, absint( $args['paged'] ?? 1 ) );
+	$search   = sanitize_text_field( (string) ( $args['search'] ?? '' ) );
+	$orderby  = sanitize_key( (string) ( $args['orderby'] ?? 'date_desc' ) );
 	$excerpt  = ! empty( $args['show_excerpt'] );
 	$meta     = ! empty( $args['show_meta'] );
 
@@ -34,6 +36,20 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 		'paged'          => $paged,
 		'no_found_rows'  => false,
 	);
+
+	if ( '' !== $search ) {
+		$q_args['s'] = $search;
+	}
+	if ( 'date_asc' === $orderby ) {
+		$q_args['orderby'] = 'date';
+		$q_args['order']   = 'ASC';
+	} elseif ( 'title_asc' === $orderby ) {
+		$q_args['orderby'] = 'title';
+		$q_args['order']   = 'ASC';
+	} else {
+		$q_args['orderby'] = 'date';
+		$q_args['order']   = 'DESC';
+	}
 
 	if ( $term_id > 0 && '' !== $taxonomy && taxonomy_exists( $taxonomy ) ) {
 		$q_args['tax_query'] = array(
@@ -237,6 +253,8 @@ function shadcn_blocks_register_rest_routes(): void {
 						'term'         => (int) $request->get_param( 'term' ),
 						'per_page'     => (int) $request->get_param( 'per_page' ),
 						'paged'        => (int) $request->get_param( 'paged' ),
+						'search'       => (string) $request->get_param( 'search' ),
+						'orderby'      => (string) $request->get_param( 'orderby' ),
 						'show_excerpt' => '1' === (string) $request->get_param( 'excerpt' ),
 						'show_meta'    => '1' === (string) $request->get_param( 'meta' ),
 					)
@@ -291,6 +309,74 @@ function shadcn_blocks_register_rest_routes(): void {
 					);
 				}
 				return new WP_REST_Response( array( 'entries' => $out ), 200 );
+			},
+		)
+	);
+
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/auth/register',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! get_option( 'users_can_register' ) ) {
+					return new WP_REST_Response( array( 'success' => false, 'message' => __( 'Registration is disabled.', 'shadcn-blocks' ) ), 403 );
+				}
+				$body = $request->get_json_params();
+				$body = is_array( $body ) ? $body : array();
+
+				if ( ! wp_verify_nonce( (string) ( $body['reg_nonce'] ?? '' ), 'shadcn_blocks_register' ) ) {
+					return new WP_REST_Response( array( 'success' => false, 'message' => __( 'Invalid security token.', 'shadcn-blocks' ) ), 403 );
+				}
+				if ( '' !== trim( (string) ( $body['honeypot'] ?? '' ) ) ) {
+					return new WP_REST_Response( array( 'success' => false, 'message' => __( 'Spam check failed.', 'shadcn-blocks' ) ), 400 );
+				}
+
+				$ip_hash = md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) );
+				$rl_key  = 'shadcn_blocks_reg_rl_' . $ip_hash;
+				$tries   = (int) get_transient( $rl_key );
+				if ( $tries >= 5 ) {
+					return new WP_REST_Response( array( 'success' => false, 'message' => __( 'Too many registration attempts.', 'shadcn-blocks' ) ), 429 );
+				}
+				set_transient( $rl_key, $tries + 1, 10 * MINUTE_IN_SECONDS );
+
+				$username = sanitize_user( (string) ( $body['username'] ?? '' ), true );
+				$email    = sanitize_email( (string) ( $body['email'] ?? '' ) );
+				$password = (string) ( $body['password'] ?? '' );
+
+				if ( '' === $username || ! is_email( $email ) || strlen( $password ) < 8 ) {
+					return new WP_REST_Response( array( 'success' => false, 'message' => __( 'Valid username, email, and 8+ char password are required.', 'shadcn-blocks' ) ), 400 );
+				}
+
+				$user_id = wp_insert_user(
+					array(
+						'user_login' => $username,
+						'user_email' => $email,
+						'user_pass'  => $password,
+						'first_name' => sanitize_text_field( (string) ( $body['first_name'] ?? '' ) ),
+						'last_name'  => sanitize_text_field( (string) ( $body['last_name'] ?? '' ) ),
+						'role'       => 'subscriber',
+					)
+				);
+
+				if ( is_wp_error( $user_id ) ) {
+					return new WP_REST_Response( array( 'success' => false, 'message' => $user_id->get_error_message() ), 400 );
+				}
+
+				if ( ! empty( $body['auto_login'] ) ) {
+					wp_set_current_user( (int) $user_id );
+					wp_set_auth_cookie( (int) $user_id );
+				}
+
+				return new WP_REST_Response(
+					array(
+						'success' => true,
+						'user_id' => (int) $user_id,
+						'message' => __( 'Account created successfully.', 'shadcn-blocks' ),
+					),
+					200
+				);
 			},
 		)
 	);

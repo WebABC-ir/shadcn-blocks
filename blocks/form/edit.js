@@ -3,7 +3,7 @@ import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import { PanelBody, TextControl, SelectControl, ToggleControl, Button } from '@wordpress/components';
 
 export default function Edit({ attributes, setAttributes }) {
-  const { formId, fields, submitLabel, successMessage, recipientEmail, webhookUrl, redirectUrl, saveEntry } = attributes;
+  const { formId, fields, submitLabel, successMessage, recipientEmail, webhookUrl, redirectUrl, saveEntry, autoRespond, autoRespondSubject, autoRespondMessage } = attributes;
   const blockProps = useBlockProps({ className: 'bcx-card bcx-card__inner' });
   const update = (idx, key, val) => setAttributes({ fields: fields.map((f, i) => (i === idx ? { ...f, [key]: val } : f)) });
 
@@ -18,6 +18,13 @@ export default function Edit({ attributes, setAttributes }) {
           <TextControl label={__('Webhook POST URL (optional)', 'shadcn-blocks')} value={webhookUrl} onChange={(val) => setAttributes({ webhookUrl: val })} />
           <TextControl label={__('Redirect URL (optional)', 'shadcn-blocks')} value={redirectUrl} onChange={(val) => setAttributes({ redirectUrl: val })} />
           <ToggleControl label={__('Store Submissions in WP Admin', 'shadcn-blocks')} checked={saveEntry} onChange={(val) => setAttributes({ saveEntry: val })} />
+          <ToggleControl label={__('Send Auto-Responder Email', 'shadcn-blocks')} checked={autoRespond} onChange={(val) => setAttributes({ autoRespond: val })} />
+          {autoRespond && (
+            <>
+              <TextControl label={__('Auto-Respond Subject', 'shadcn-blocks')} value={autoRespondSubject} onChange={(val) => setAttributes({ autoRespondSubject: val })} />
+              <TextControl label={__('Auto-Respond Message', 'shadcn-blocks')} value={autoRespondMessage} onChange={(val) => setAttributes({ autoRespondMessage: val })} />
+            </>
+          )}
         </PanelBody>
         <PanelBody title={__('Form Fields', 'shadcn-blocks')}>
           {fields.map((f, idx) => (
@@ -33,8 +40,11 @@ export default function Edit({ attributes, setAttributes }) {
                   { label: 'Tel', value: 'tel' },
                   { label: 'URL', value: 'url' },
                   { label: 'Number', value: 'number' },
+                  { label: 'Date', value: 'date' },
+                  { label: 'Time', value: 'time' },
                   { label: 'Textarea', value: 'textarea' },
                   { label: 'Select', value: 'select' },
+                  { label: 'Radio', value: 'radio' },
                   { label: 'Checkbox (GDPR/Accept)', value: 'checkbox' },
                   { label: 'Hidden', value: 'hidden' }
                 ]}
@@ -42,7 +52,9 @@ export default function Edit({ attributes, setAttributes }) {
               />
               <SelectControl label={__('Width', 'shadcn-blocks')} value={f.width || 'full'} options={[{ label: 'Full', value: 'full' }, { label: 'Half', value: 'half' }]} onChange={(v) => update(idx, 'width', v)} />
               <TextControl label={__('Placeholder', 'shadcn-blocks')} value={f.placeholder || ''} onChange={(v) => update(idx, 'placeholder', v)} />
-              {f.type === 'select' && <TextControl label={__('Options (comma-separated)', 'shadcn-blocks')} value={f.options || ''} onChange={(v) => update(idx, 'options', v)} />}
+              {(f.type === 'select' || f.type === 'radio') && <TextControl label={__('Options (comma-separated)', 'shadcn-blocks')} value={f.options || ''} onChange={(v) => update(idx, 'options', v)} />}
+              <TextControl label={__('Show If Field Name (optional)', 'shadcn-blocks')} value={f.showIfField || ''} onChange={(v) => update(idx, 'showIfField', v)} />
+              {f.showIfField && <TextControl label={__('Equals Value', 'shadcn-blocks')} value={f.showIfValue || ''} onChange={(v) => update(idx, 'showIfValue', v)} />}
               <ToggleControl label={__('Required', 'shadcn-blocks')} checked={!!f.required} onChange={(v) => update(idx, 'required', v)} />
               <Button isDestructive variant="link" onClick={() => setAttributes({ fields: fields.filter((_, i) => i !== idx) })}>{__('Remove Field', 'shadcn-blocks')}</Button>
             </div>

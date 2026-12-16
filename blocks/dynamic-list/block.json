@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/dynamic-list",
+  "version": "0.6.0",
+  "title": "Dynamic List & Repeater",
+  "category": "shadcn-blocks",
+  "icon": "list-view",
+  "description": "Zero-JS dynamic repeating list for categories, tags, taxonomies, post meta, or ACF/Meta Box repeaters.",
+  "supports": { "html": false },
+  "attributes": {
+    "source": { "type": "string", "default": "categories" },
+    "key": { "type": "string", "default": "" },
+    "subKey": { "type": "string", "default": "" },
+    "display": { "type": "string", "default": "badges" }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

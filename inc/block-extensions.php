@@ -1,7 +1,7 @@
 <?php
 /**
  * Server-Side Global Block Extensions:
- * Per-Block Shadcn Style Override, Responsive Visibility, Conditional Display, Scroll Animations & JIT CSS.
+ * Per-Block Shadcn Style Override, Positioning, Hover Motion, Custom CSS, Responsive Visibility & Conditional Display.
  *
  * @package ShadcnBlocks
  */
@@ -63,13 +63,22 @@ function shadcn_blocks_evaluate_conditions( array $attrs ): bool {
 			$param = sanitize_key( (string) ( $attrs['bcxConditionQueryParam'] ?? '' ) );
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return '' !== $param && isset( $_GET[ $param ] ) && '' !== $_GET[ $param ];
+
+		case 'post_type':
+			$pt = sanitize_key( (string) ( $attrs['bcxConditionPostType'] ?? '' ) );
+			return '' !== $pt && is_singular( $pt );
+
+		case 'cookie_exists':
+			$cname = preg_replace( '/[^a-zA-Z0-9_\-]/', '', (string) ( $attrs['bcxConditionCookie'] ?? '' ) );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return is_string( $cname ) && '' !== $cname && isset( $_COOKIE[ $cname ] );
 	}
 
 	return true;
 }
 
 /**
- * Filter rendered blocks to apply Conditional Display, Per-Block Shadcn Style, Visibility, Motion & JIT CSS.
+ * Filter rendered blocks to apply Conditional Display, Per-Block Style, Positioning, Hover Motion, Visibility & Scoped CSS.
  *
  * @param string               $block_content Rendered block HTML.
  * @param array<string, mixed> $block         Parsed block data.
@@ -91,6 +100,7 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 	$extra_classes = array();
 	$extra_attrs   = array();
 	$jit_decls     = array();
+	$jit_custom    = '';
 
 	if ( shadcn_blocks_is_module_enabled( 'shadcn-styles' ) ) {
 		$style_preset = sanitize_key( (string) ( $attrs['bcxStylePreset'] ?? 'inherit' ) );
@@ -116,29 +126,70 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 		$anim = sanitize_key( (string) ( $attrs['bcxAnimation'] ?? 'none' ) );
 		if ( '' !== $anim && 'none' !== $anim ) {
 			shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-animate' );
-			$extra_classes[]               = 'bcx-animate';
-			$extra_attrs['data-bcx-anim']  = $anim;
-			$delay                         = absint( $attrs['bcxAnimDelay'] ?? 0 );
+			$extra_classes[]              = 'bcx-animate';
+			$extra_attrs['data-bcx-anim'] = $anim;
+			$delay                        = absint( $attrs['bcxAnimDelay'] ?? 0 );
 			if ( $delay > 0 ) {
 				$jit_decls[] = '--bcx-anim-delay:' . $delay . 'ms';
 			}
 		}
+
+		$hover = sanitize_key( (string) ( $attrs['bcxHoverEffect'] ?? 'none' ) );
+		if ( in_array( $hover, array( 'lift', 'scale', 'glow' ), true ) ) {
+			$extra_classes[] = 'bcx-hover-' . $hover;
+		} elseif ( 'tilt-3d' === $hover ) {
+			shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-tilt' );
+			$extra_attrs['data-bcx-hover'] = 'tilt-3d';
+		}
+	}
+
+	// Custom Positioning (CST-LAY-04).
+	$pos = sanitize_key( (string) ( $attrs['bcxPosition'] ?? 'default' ) );
+	if ( in_array( $pos, array( 'relative', 'sticky', 'absolute' ), true ) ) {
+		$jit_decls[] = 'position:' . $pos;
+	}
+	if ( ! empty( $attrs['bcxTop'] ) ) {
+		$top = preg_replace( '/[^a-zA-Z0-9.%()\- ]/', '', (string) $attrs['bcxTop'] );
+		if ( is_string( $top ) && '' !== trim( $top ) ) {
+			$jit_decls[] = 'inset-block-start:' . trim( $top );
+		}
+	}
+	if ( ! empty( $attrs['bcxInlineStart'] ) ) {
+		$ist = preg_replace( '/[^a-zA-Z0-9.%()\- ]/', '', (string) $attrs['bcxInlineStart'] );
+		if ( is_string( $ist ) && '' !== trim( $ist ) ) {
+			$jit_decls[] = 'inset-inline-start:' . trim( $ist );
+		}
+	}
+	$ov = sanitize_key( (string) ( $attrs['bcxOverflow'] ?? 'default' ) );
+	if ( in_array( $ov, array( 'hidden', 'auto', 'visible' ), true ) ) {
+		$jit_decls[] = 'overflow:' . $ov;
 	}
 
 	if ( ! empty( $attrs['bcxZIndex'] ) && is_numeric( $attrs['bcxZIndex'] ) ) {
 		$jit_decls[] = 'z-index:' . (int) $attrs['bcxZIndex'];
 	}
 	if ( ! empty( $attrs['bcxMaxWidth'] ) ) {
-		$mw          = preg_replace( '/[^a-zA-Z0-9.%()\- ]/', '', (string) $attrs['bcxMaxWidth'] );
+		$mw = preg_replace( '/[^a-zA-Z0-9.%()\- ]/', '', (string) $attrs['bcxMaxWidth'] );
 		if ( is_string( $mw ) && '' !== trim( $mw ) ) {
 			$jit_decls[] = 'max-inline-size:' . trim( $mw );
 		}
 	}
 
-	if ( ! empty( $jit_decls ) ) {
+	if ( ! empty( $attrs['bcxCustomCss'] ) && is_string( $attrs['bcxCustomCss'] ) ) {
+		$jit_custom = wp_strip_all_tags( $attrs['bcxCustomCss'] );
+	}
+
+	if ( ! empty( $jit_decls ) || '' !== trim( $jit_custom ) ) {
 		$uid             = wp_unique_id( 'bcx-jit-' );
 		$extra_classes[] = $uid;
-		Shadcn_Blocks_JIT_CSS::add( $uid, '.' . $uid . '{' . implode( ';', $jit_decls ) . ';}' );
+		$css_block       = '';
+		if ( ! empty( $jit_decls ) ) {
+			$css_block .= '.' . $uid . '{' . implode( ';', $jit_decls ) . ';}';
+		}
+		if ( '' !== trim( $jit_custom ) ) {
+			$css_block .= str_replace( 'selector', '.' . $uid, $jit_custom );
+		}
+		Shadcn_Blocks_JIT_CSS::add( $uid, $css_block );
 	}
 
 	if ( empty( $extra_classes ) && empty( $extra_attrs ) ) {

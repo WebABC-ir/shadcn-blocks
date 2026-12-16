@@ -115,6 +115,42 @@ function shadcn_blocks_ability_purge_cache(): array {
 }
 
 /**
+ * Execute list-patterns ability.
+ *
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_ability_list_patterns(): array {
+	$patterns = function_exists( 'shadcn_blocks_get_patterns_catalog' ) ? shadcn_blocks_get_patterns_catalog() : array();
+	$out      = array();
+	foreach ( $patterns as $slug => $meta ) {
+		$out[ $slug ] = array(
+			'title'       => $meta['title'] ?? '',
+			'description' => $meta['description'] ?? '',
+		);
+	}
+	return array( 'patterns' => $out );
+}
+
+/**
+ * Execute list-entries ability.
+ *
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_ability_list_entries(): array {
+	$posts = get_posts( array( 'post_type' => 'shadcn_form_entry', 'posts_per_page' => 25, 'post_status' => 'publish' ) );
+	$out   = array();
+	foreach ( $posts as $p ) {
+		$out[] = array(
+			'id'      => $p->ID,
+			'title'   => $p->post_title,
+			'date'    => $p->post_date,
+			'form_id' => get_post_meta( $p->ID, '_shadcn_blocks_form_id', true ),
+		);
+	}
+	return array( 'entries' => $out );
+}
+
+/**
  * Register all 5 WordPress Abilities on wp_abilities_api_init.
  */
 function shadcn_blocks_register_abilities(): void {
@@ -219,6 +255,38 @@ function shadcn_blocks_register_abilities(): void {
 			),
 		)
 	);
+
+	wp_register_ability(
+		'shadcn-blocks/list-patterns',
+		array(
+			'label'                 => __( 'List Shadcn Block Patterns', 'shadcn-blocks' ),
+			'description'           => __( 'Lists built-in Shadcn Basecoat section patterns.', 'shadcn-blocks' ),
+			'category'              => 'shadcn-blocks',
+			'execute_callback'      => 'shadcn_blocks_ability_list_patterns',
+			'required_capabilities' => array( 'edit_posts' ),
+			'output_schema'         => array( 'type' => 'object' ),
+			'meta'                  => array(
+				'annotations' => array( 'readonly' => true ),
+				'public'      => true,
+			),
+		)
+	);
+
+	wp_register_ability(
+		'shadcn-blocks/list-entries',
+		array(
+			'label'                 => __( 'List Shadcn Form Entries', 'shadcn-blocks' ),
+			'description'           => __( 'Lists recent form submissions stored in WordPress.', 'shadcn-blocks' ),
+			'category'              => 'shadcn-blocks',
+			'execute_callback'      => 'shadcn_blocks_ability_list_entries',
+			'required_capabilities' => array( 'manage_options' ),
+			'output_schema'         => array( 'type' => 'object' ),
+			'meta'                  => array(
+				'annotations' => array( 'readonly' => true ),
+				'public'      => true,
+			),
+		)
+	);
 }
 add_action( 'wp_abilities_api_init', 'shadcn_blocks_register_abilities' );
 
@@ -270,6 +338,16 @@ function shadcn_blocks_mcp_tools(): array {
 			'description' => 'Purge all cached per-block JIT CSS transients.',
 			'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ),
 		),
+		array(
+			'name'        => 'shadcn_blocks_list_patterns',
+			'description' => 'List built-in Shadcn Basecoat block patterns.',
+			'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ),
+		),
+		array(
+			'name'        => 'shadcn_blocks_list_entries',
+			'description' => 'List recent Shadcn Form Builder entries.',
+			'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ),
+		),
 	);
 }
 
@@ -311,6 +389,8 @@ function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_R
 				'shadcn_blocks_get_tokens'      => shadcn_blocks_ability_get_tokens(),
 				'shadcn_blocks_update_tokens'   => shadcn_blocks_ability_update_tokens( $args ),
 				'shadcn_blocks_purge_jit_cache' => shadcn_blocks_ability_purge_cache(),
+				'shadcn_blocks_list_patterns'   => shadcn_blocks_ability_list_patterns(),
+				'shadcn_blocks_list_entries'    => shadcn_blocks_ability_list_entries(),
 				default                         => new WP_Error( 'unknown_tool', 'Unknown tool name.' ),
 			};
 

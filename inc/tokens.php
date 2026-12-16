@@ -79,20 +79,26 @@ function shadcn_blocks_is_theme_active(): bool {
  */
 function shadcn_blocks_default_settings(): array {
 	return array(
-		'style_preset'        => 'vega',
-		'palette'             => 'zinc',
-		'color_mode'          => 'system',
-		'radius'              => '',
-		'content_width'       => '768px',
-		'wide_width'          => '1280px',
-		'custom_tokens_light' => array(),
-		'custom_tokens_dark'  => array(),
-		'jit_css_enabled'     => true,
+		'style_preset'         => 'vega',
+		'palette'              => 'zinc',
+		'color_mode'           => 'system',
+		'radius'               => '',
+		'content_width'        => '768px',
+		'wide_width'           => '1280px',
+		'editor_canvas_width'  => '',
+		'global_custom_css'    => '',
+		'custom_tokens_light'  => array(),
+		'custom_tokens_dark'   => array(),
+		'jit_css_enabled'      => true,
 		'role_lock_non_admins' => false,
-		'form_default_email'  => (string) get_option( 'admin_email', '' ),
-		'captcha_provider'    => 'none',
-		'captcha_site_key'    => '',
-		'captcha_secret_key'  => '',
+		'form_default_email'   => (string) get_option( 'admin_email', '' ),
+		'captcha_provider'     => 'none',
+		'captcha_site_key'     => '',
+		'captcha_secret_key'   => '',
+		'maintenance_enabled'  => false,
+		'maintenance_mode'     => '503',
+		'maintenance_title'    => 'Scheduled Maintenance',
+		'maintenance_message'  => 'We are updating the site and will be back shortly.',
 	);
 }
 
@@ -130,8 +136,10 @@ function shadcn_blocks_sanitize_settings( array $input ): array {
 	$out['color_mode']   = in_array( $input['color_mode'] ?? '', $modes, true ) ? (string) $input['color_mode'] : $defaults['color_mode'];
 	$out['radius']       = in_array( $input['radius'] ?? '', $radii, true ) ? (string) $input['radius'] : $defaults['radius'];
 
-	$out['content_width'] = sanitize_text_field( (string) ( $input['content_width'] ?? $defaults['content_width'] ) );
-	$out['wide_width']    = sanitize_text_field( (string) ( $input['wide_width'] ?? $defaults['wide_width'] ) );
+	$out['content_width']       = sanitize_text_field( (string) ( $input['content_width'] ?? $defaults['content_width'] ) );
+	$out['wide_width']          = sanitize_text_field( (string) ( $input['wide_width'] ?? $defaults['wide_width'] ) );
+	$out['editor_canvas_width'] = sanitize_text_field( (string) ( $input['editor_canvas_width'] ?? '' ) );
+	$out['global_custom_css']   = wp_strip_all_tags( (string) ( $input['global_custom_css'] ?? '' ) );
 
 	foreach ( array( 'custom_tokens_light', 'custom_tokens_dark' ) as $bucket ) {
 		$clean = array();
@@ -153,6 +161,10 @@ function shadcn_blocks_sanitize_settings( array $input ): array {
 	$out['captcha_provider']     = in_array( $input['captcha_provider'] ?? '', $captchas, true ) ? (string) $input['captcha_provider'] : 'none';
 	$out['captcha_site_key']     = sanitize_text_field( (string) ( $input['captcha_site_key'] ?? '' ) );
 	$out['captcha_secret_key']   = sanitize_text_field( (string) ( $input['captcha_secret_key'] ?? '' ) );
+	$out['maintenance_enabled']  = ! empty( $input['maintenance_enabled'] );
+	$out['maintenance_mode']     = in_array( $input['maintenance_mode'] ?? '', array( '503', '200' ), true ) ? (string) $input['maintenance_mode'] : '503';
+	$out['maintenance_title']    = sanitize_text_field( (string) ( $input['maintenance_title'] ?? $defaults['maintenance_title'] ) );
+	$out['maintenance_message']  = sanitize_textarea_field( (string) ( $input['maintenance_message'] ?? $defaults['maintenance_message'] ) );
 
 	return $out;
 }
@@ -246,6 +258,10 @@ function shadcn_blocks_get_inline_tokens_css(): string {
 		if ( ! empty( $dark_vars ) ) {
 			$css .= '.dark{' . implode( ';', $dark_vars ) . ';}';
 		}
+	}
+
+	if ( ! empty( $s['global_custom_css'] ) && class_exists( 'Shadcn_Blocks_JIT_CSS' ) ) {
+		$css .= Shadcn_Blocks_JIT_CSS::minify( wp_strip_all_tags( (string) $s['global_custom_css'] ) );
 	}
 
 	return (string) apply_filters( 'shadcn_blocks_inline_tokens_css', $css, $s );

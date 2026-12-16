@@ -2,13 +2,10 @@ import { __ } from '@wordpress/i18n';
 import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { InspectorControls, BlockControls } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, ToggleControl, TextControl, RangeControl, ToolbarGroup, ToolbarButton } from '@wordpress/components';
+import { PanelBody, SelectControl, ToggleControl, TextControl, TextareaControl, RangeControl, ToolbarGroup, ToolbarButton } from '@wordpress/components';
 
 const STYLE_CLIPBOARD_KEY = 'shadcn_blocks_copied_style';
 
-/**
- * Extend all Gutenberg blocks with Shadcn Style, Responsive Visibility, Conditional Display, and Motion attributes.
- */
 addFilter(
   'blocks.registerBlockType',
   'shadcn-blocks/extend-attributes',
@@ -24,21 +21,26 @@ addFilter(
         bcxHideMobile: { type: 'boolean', default: false },
         bcxAnimation: { type: 'string', default: 'none' },
         bcxAnimDelay: { type: 'number', default: 0 },
+        bcxHoverEffect: { type: 'string', default: 'none' },
         bcxConditionType: { type: 'string', default: 'none' },
         bcxConditionRole: { type: 'string', default: 'subscriber' },
         bcxConditionStart: { type: 'string', default: '' },
         bcxConditionEnd: { type: 'string', default: '' },
         bcxConditionQueryParam: { type: 'string', default: '' },
+        bcxConditionPostType: { type: 'string', default: '' },
+        bcxConditionCookie: { type: 'string', default: '' },
+        bcxPosition: { type: 'string', default: 'default' },
+        bcxTop: { type: 'string', default: '' },
+        bcxInlineStart: { type: 'string', default: '' },
+        bcxOverflow: { type: 'string', default: 'default' },
         bcxZIndex: { type: 'string', default: '' },
-        bcxMaxWidth: { type: 'string', default: '' }
+        bcxMaxWidth: { type: 'string', default: '' },
+        bcxCustomCss: { type: 'string', default: '' }
       }
     };
   }
 );
 
-/**
- * Add InspectorControls + Cross-Page Copy/Paste Styles Toolbar + Role Lock enforcement.
- */
 const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
   return (props) => {
     const cfg = window.shadcnBlocksConfig || {};
@@ -89,7 +91,7 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
         {isSelected && (
           <InspectorControls>
             {mods['shadcn-styles'] !== false && (
-              <PanelBody title={__('Shadcn Style & Motion', 'shadcn-blocks')} initialOpen={false}>
+              <PanelBody title={__('Shadcn Style, Motion & Position', 'shadcn-blocks')} initialOpen={false}>
                 <SelectControl
                   label={__('Block Structural Style', 'shadcn-blocks')}
                   value={attributes.bcxStylePreset || 'inherit'}
@@ -111,19 +113,58 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
                       onChange={(val) => setAttributes({ bcxAnimation: val })}
                     />
                     {attributes.bcxAnimation && attributes.bcxAnimation !== 'none' && (
-                      <RangeControl
-                        label={__('Animation Delay (ms)', 'shadcn-blocks')}
-                        value={attributes.bcxAnimDelay || 0}
-                        min={0}
-                        max={1200}
-                        step={50}
-                        onChange={(val) => setAttributes({ bcxAnimDelay: val })}
-                      />
+                      <RangeControl label={__('Animation Delay (ms)', 'shadcn-blocks')} value={attributes.bcxAnimDelay || 0} min={0} max={1200} step={50} onChange={(val) => setAttributes({ bcxAnimDelay: val })} />
                     )}
+                    <SelectControl
+                      label={__('Hover Micro-Interaction', 'shadcn-blocks')}
+                      value={attributes.bcxHoverEffect || 'none'}
+                      options={[
+                        { label: __('None', 'shadcn-blocks'), value: 'none' },
+                        { label: __('Lift', 'shadcn-blocks'), value: 'lift' },
+                        { label: __('Subtle Scale', 'shadcn-blocks'), value: 'scale' },
+                        { label: __('Border Glow', 'shadcn-blocks'), value: 'glow' },
+                        { label: __('3D Mouse Tilt', 'shadcn-blocks'), value: 'tilt-3d' }
+                      ]}
+                      onChange={(val) => setAttributes({ bcxHoverEffect: val })}
+                    />
                   </>
                 )}
+                <SelectControl
+                  label={__('Position', 'shadcn-blocks')}
+                  value={attributes.bcxPosition || 'default'}
+                  options={[
+                    { label: 'Default', value: 'default' },
+                    { label: 'Relative', value: 'relative' },
+                    { label: 'Sticky', value: 'sticky' },
+                    { label: 'Absolute', value: 'absolute' }
+                  ]}
+                  onChange={(val) => setAttributes({ bcxPosition: val })}
+                />
+                {attributes.bcxPosition && attributes.bcxPosition !== 'default' && (
+                  <>
+                    <TextControl label={__('Top Offset (e.g. 1rem)', 'shadcn-blocks')} value={attributes.bcxTop || ''} onChange={(val) => setAttributes({ bcxTop: val })} />
+                    <TextControl label={__('Inline Start Offset', 'shadcn-blocks')} value={attributes.bcxInlineStart || ''} onChange={(val) => setAttributes({ bcxInlineStart: val })} />
+                  </>
+                )}
+                <SelectControl
+                  label={__('Overflow', 'shadcn-blocks')}
+                  value={attributes.bcxOverflow || 'default'}
+                  options={[
+                    { label: 'Default', value: 'default' },
+                    { label: 'Hidden', value: 'hidden' },
+                    { label: 'Auto', value: 'auto' },
+                    { label: 'Visible', value: 'visible' }
+                  ]}
+                  onChange={(val) => setAttributes({ bcxOverflow: val })}
+                />
                 <TextControl label={__('Z-Index (JIT CSS)', 'shadcn-blocks')} value={attributes.bcxZIndex || ''} onChange={(val) => setAttributes({ bcxZIndex: val })} />
                 <TextControl label={__('Max Width (e.g. 640px)', 'shadcn-blocks')} value={attributes.bcxMaxWidth || ''} onChange={(val) => setAttributes({ bcxMaxWidth: val })} />
+                <TextareaControl
+                  label={__('Scoped Block CSS (use "selector")', 'shadcn-blocks')}
+                  help={__('Example: selector { border: 1px solid var(--primary); }', 'shadcn-blocks')}
+                  value={attributes.bcxCustomCss || ''}
+                  onChange={(val) => setAttributes({ bcxCustomCss: val })}
+                />
               </PanelBody>
             )}
             {(mods['responsive-visibility'] !== false || mods['conditional-display'] !== false) && (
@@ -146,7 +187,9 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
                         { label: __('Logged-Out Guests Only', 'shadcn-blocks'), value: 'logged_out' },
                         { label: __('Specific User Role', 'shadcn-blocks'), value: 'user_role' },
                         { label: __('Date Window (Start / End)', 'shadcn-blocks'), value: 'date_range' },
-                        { label: __('URL Query Param Present', 'shadcn-blocks'), value: 'query_param' }
+                        { label: __('URL Query Param Present', 'shadcn-blocks'), value: 'query_param' },
+                        { label: __('Singular Post Type', 'shadcn-blocks'), value: 'post_type' },
+                        { label: __('Cookie Exists', 'shadcn-blocks'), value: 'cookie_exists' }
                       ]}
                       onChange={(val) => setAttributes({ bcxConditionType: val })}
                     />
@@ -162,6 +205,12 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
                     {attributes.bcxConditionType === 'query_param' && (
                       <TextControl label={__('Query Param Key', 'shadcn-blocks')} value={attributes.bcxConditionQueryParam || ''} onChange={(val) => setAttributes({ bcxConditionQueryParam: val })} />
                     )}
+                    {attributes.bcxConditionType === 'post_type' && (
+                      <TextControl label={__('Post Type Slug', 'shadcn-blocks')} value={attributes.bcxConditionPostType || ''} onChange={(val) => setAttributes({ bcxConditionPostType: val })} />
+                    )}
+                    {attributes.bcxConditionType === 'cookie_exists' && (
+                      <TextControl label={__('Cookie Name', 'shadcn-blocks')} value={attributes.bcxConditionCookie || ''} onChange={(val) => setAttributes({ bcxConditionCookie: val })} />
+                    )}
                   </>
                 )}
               </PanelBody>
@@ -175,9 +224,6 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
 
 addFilter('editor.BlockEdit', 'shadcn-blocks/with-extensions', withShadcnExtensions);
 
-/**
- * Reflect per-block style preset and responsive visibility preview inside the Block Editor canvas.
- */
 const withEditorPreviewWrapper = createHigherOrderComponent((BlockListBlock) => {
   return (props) => {
     const { attributes } = props;

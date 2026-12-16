@@ -3,7 +3,7 @@
  * Plugin Name:       Shadcn Basecoat Blocks
  * Plugin URI:        https://github.com/WebABC-ir/shadcn-blocks
  * Description:       Modern WordPress Gutenberg Block Suite delivering shadcn/ui structural styles (Vega, Nova, Maia, Lyra, Mira, Luma) via Basecoat (Tailwind CSS + modular vanilla JS) with zero React runtime on the public frontend.
- * Version:           0.6.0
+ * Version:           0.7.0
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            WebABC
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHADCN_BLOCKS_VERSION', '0.6.0' );
+define( 'SHADCN_BLOCKS_VERSION', '0.7.0' );
 define( 'SHADCN_BLOCKS_FILE', __FILE__ );
 define( 'SHADCN_BLOCKS_DIR', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
 define( 'SHADCN_BLOCKS_URI', untrailingslashit( plugin_dir_url( __FILE__ ) ) );
@@ -59,6 +59,9 @@ $shadcn_blocks_modules = array(
 	'/inc/blocks.php',
 	'/inc/block-extensions.php',
 	'/inc/forms.php',
+	'/inc/patterns.php',
+	'/inc/page-assets.php',
+	'/inc/maintenance.php',
 	'/inc/rest-api.php',
 	'/inc/abilities-mcp.php',
 	'/inc/admin.php',

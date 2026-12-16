@@ -97,8 +97,8 @@ function shadcn_blocks_render_admin_page(): void {
 				<p class="bcx-admin__sub">
 					<?php
 					echo $theme_active
-						? esc_html__( 'Companion Mode Active — Extending Shadcn Basecoat Theme tokens with 30 zero-React blocks & 6 structural styles.', 'shadcn-blocks' )
-						: esc_html__( 'Standalone Mode Active — Serving built-in Basecoat tokens, 6 shadcn/ui structural styles, and 30 zero-React blocks.', 'shadcn-blocks' );
+						? esc_html__( 'Companion Mode Active — Extending Shadcn Basecoat Theme tokens with 48 zero-React blocks & 6 structural styles.', 'shadcn-blocks' )
+						: esc_html__( 'Standalone Mode Active — Serving built-in Basecoat tokens, 6 shadcn/ui structural styles, and 48 zero-React blocks.', 'shadcn-blocks' );
 					?>
 				</p>
 			</div>
@@ -113,7 +113,7 @@ function shadcn_blocks_render_admin_page(): void {
 		<div id="bcx-toast-bar" class="notice notice-success is-dismissible" style="display:none;margin-inline:0;"><p></p></div>
 
 		<div class="bcx-admin__tabs" role="tablist">
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="true" data-tab="blocks"><?php esc_html_e( 'Blocks (30)', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="true" data-tab="blocks"><?php esc_html_e( 'Blocks (48)', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="styles"><?php esc_html_e( 'Styles & Tokens', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="extensions"><?php esc_html_e( 'Extensions & Governance', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="forms"><?php esc_html_e( 'Forms & Entries', 'shadcn-blocks' ); ?></button>
@@ -224,7 +224,15 @@ function shadcn_blocks_render_admin_page(): void {
 						</label>
 						<label>
 							<span class="bcx-label"><?php esc_html_e( 'Paste ui.shadcn.com CSS Variables (:root / .dark)', 'shadcn-blocks' ); ?></span>
-							<textarea id="bcx-css-import" class="bcx-textarea" rows="4" placeholder=":root { --primary: 221.2 83.2% 53.3%; }"></textarea>
+							<textarea id="bcx-css-import" class="bcx-textarea" rows="3" placeholder=":root { --primary: 221.2 83.2% 53.3%; }"></textarea>
+						</label>
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Editor Canvas Width Override (e.g. 1200px, blank = theme default)', 'shadcn-blocks' ); ?></span>
+							<input type="text" id="bcx-editor-width" class="bcx-input" value="<?php echo esc_attr( (string) ( $settings['editor_canvas_width'] ?? '' ) ); ?>" placeholder="1280px" />
+						</label>
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Global Custom CSS (sitewide :root variables, utility classes & @keyframes)', 'shadcn-blocks' ); ?></span>
+							<textarea id="bcx-global-css" class="bcx-textarea" rows="4" placeholder=".gs-highlight { background: var(--accent); }"><?php echo esc_textarea( (string) ( $settings['global_custom_css'] ?? '' ) ); ?></textarea>
 						</label>
 						<button type="button" class="bcx-btn" id="bcx-save-tokens-btn"><?php esc_html_e( 'Save Styles & Tokens', 'shadcn-blocks' ); ?></button>
 					</div>
@@ -264,8 +272,31 @@ function shadcn_blocks_render_admin_page(): void {
 						<span><?php esc_html_e( 'Lock design & style panels for non-administrator roles (Content-Only Governance)', 'shadcn-blocks' ); ?></span>
 					</label>
 					<span class="bcx-badge"><?php echo esc_html( sprintf( __( 'JIT Cache Entries: %d', 'shadcn-blocks' ), (int) $jit_stats['transient_count'] ) ); ?></span>
-					<button type="button" class="bcx-btn" id="bcx-save-gov-btn"><?php esc_html_e( 'Save Governance Settings', 'shadcn-blocks' ); ?></button>
 				</div>
+				<hr style="margin-block:1.25rem;border:0;border-block-start:1px solid var(--border);" />
+				<h3 style="margin:0 0 0.75rem;font-size:1rem;"><?php esc_html_e( 'Coming Soon & Maintenance Mode (Standalone)', 'shadcn-blocks' ); ?></h3>
+				<div class="bcx-admin__grid-3" style="margin-bottom:1rem;">
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-maint-enabled" <?php checked( ! empty( $settings['maintenance_enabled'] ) ); ?> />
+						<span><?php esc_html_e( 'Enable Maintenance / Coming Soon Screen', 'shadcn-blocks' ); ?></span>
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'HTTP Status Mode', 'shadcn-blocks' ); ?></span>
+						<select id="bcx-maint-mode" class="bcx-select">
+							<option value="503" <?php selected( $settings['maintenance_mode'] ?? '503', '503' ); ?>>503 Maintenance (Retry-After)</option>
+							<option value="200" <?php selected( $settings['maintenance_mode'] ?? '503', '200' ); ?>>200 Coming Soon</option>
+						</select>
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Headline', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-maint-title" class="bcx-input" value="<?php echo esc_attr( (string) ( $settings['maintenance_title'] ?? '' ) ); ?>" />
+					</label>
+				</div>
+				<label style="display:block;margin-bottom:1rem;">
+					<span class="bcx-label"><?php esc_html_e( 'Message', 'shadcn-blocks' ); ?></span>
+					<input type="text" id="bcx-maint-msg" class="bcx-input" value="<?php echo esc_attr( (string) ( $settings['maintenance_message'] ?? '' ) ); ?>" />
+				</label>
+				<button type="button" class="bcx-btn" id="bcx-save-gov-btn"><?php esc_html_e( 'Save Governance Settings', 'shadcn-blocks' ); ?></button>
 			</div>
 		</section>
 
@@ -485,7 +516,9 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 					style_preset: activeStyle,
 					palette: document.getElementById('bcx-palette').value,
 					color_mode: document.getElementById('bcx-color-mode').value,
-					radius: document.getElementById('bcx-radius').value
+					radius: document.getElementById('bcx-radius').value,
+					editor_canvas_width: document.getElementById('bcx-editor-width').value,
+					global_custom_css: document.getElementById('bcx-global-css').value
 				},
 				css: document.getElementById('bcx-css-import').value
 			}).then(function() { notify('Shadcn style & tokens saved.'); });
@@ -505,7 +538,13 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 			});
 			api('/settings', 'POST', {
 				modules: mods,
-				settings: { role_lock_non_admins: document.getElementById('bcx-role-lock').checked }
+				settings: {
+					role_lock_non_admins: document.getElementById('bcx-role-lock').checked,
+					maintenance_enabled: document.getElementById('bcx-maint-enabled').checked,
+					maintenance_mode: document.getElementById('bcx-maint-mode').value,
+					maintenance_title: document.getElementById('bcx-maint-title').value,
+					maintenance_message: document.getElementById('bcx-maint-msg').value
+				}
 			}).then(function() { notify('Extensions & governance saved.'); });
 		});
 

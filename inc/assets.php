@@ -36,6 +36,7 @@ function shadcn_blocks_get_script_handles(): array {
 		'shadcn-blocks-code-copy'      => '/assets/js/code-copy.js',
 		'shadcn-blocks-popup'          => '/assets/js/popup.js',
 		'shadcn-blocks-register-form'  => '/assets/js/register-form.js',
+		'shadcn-blocks-tilt'           => '/assets/js/tilt.js',
 	);
 }
 
@@ -129,6 +130,14 @@ function shadcn_blocks_enqueue_editor_iframe_assets(): void {
 
 	wp_enqueue_style( 'shadcn-blocks-editor-blocks', SHADCN_BLOCKS_URI . $blocks_rel, array(), SHADCN_BLOCKS_VERSION );
 	wp_enqueue_style( 'shadcn-blocks-editor', SHADCN_BLOCKS_URI . $editor_rel, array( 'shadcn-blocks-editor-blocks' ), SHADCN_BLOCKS_VERSION );
+
+	$settings = shadcn_blocks_get_settings();
+	if ( ! empty( $settings['editor_canvas_width'] ) ) {
+		wp_add_inline_style(
+			'shadcn-blocks-editor',
+			'.editor-styles-wrapper .is-root-container{max-inline-size:' . esc_attr( (string) $settings['editor_canvas_width'] ) . ';margin-inline:auto;}'
+		);
+	}
 }
 add_action( 'enqueue_block_assets', 'shadcn_blocks_enqueue_editor_iframe_assets' );
 

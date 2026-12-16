@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/slider",
+  "version": "0.3.0",
+  "title": "Content Slider",
+  "category": "shadcn-blocks",
+  "icon": "slides",
+  "description": "Accessible InnerBlocks slider with responsive slides-per-view, RTL arrows, swipe, and autoplay.",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "attributes": {
+    "slidesPerView": {
+      "type": "number",
+      "default": 1
+    },
+    "gap": {
+      "type": "string",
+      "default": "1rem"
+    },
+    "loop": {
+      "type": "boolean",
+      "default": true
+    },
+    "autoplayMs": {
+      "type": "number",
+      "default": 0
+    },
+    "showDots": {
+      "type": "boolean",
+      "default": true
+    },
+    "showArrows": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

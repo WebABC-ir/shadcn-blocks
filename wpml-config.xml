@@ -1,0 +1,105 @@
+<wpml-config>
+  <gutenberg-blocks>
+    <gutenberg-block type="shadcn-blocks/heading" translate="1">
+      <key name="text" />
+      <key name="eyebrow" />
+      <key name="typedWords" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/blockquote" translate="1">
+      <key name="quote" />
+      <key name="author" />
+      <key name="role" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/icon" translate="1">
+      <key name="title" />
+      <key name="description" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/icon-list" translate="1">
+      <key name="items">
+        <key name="*">
+          <key name="text" />
+          <key name="subtext" />
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/cta" translate="1">
+      <key name="eyebrow" />
+      <key name="title" />
+      <key name="description" />
+      <key name="primaryLabel" />
+      <key name="secondaryLabel" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/testimonial" translate="1">
+      <key name="items">
+        <key name="*">
+          <key name="quote" />
+          <key name="author" />
+          <key name="role" />
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/team-member" translate="1">
+      <key name="name" />
+      <key name="role" />
+      <key name="bio" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/avatar-group" translate="1">
+      <key name="caption" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/logo-cloud" translate="1">
+      <key name="title" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/countdown" translate="1">
+      <key name="expiryMessage" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/counter" translate="1">
+      <key name="label" />
+      <key name="prefix" />
+      <key name="suffix" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/social-share" translate="1">
+      <key name="label" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/show-more" translate="1">
+      <key name="moreLabel" />
+      <key name="lessLabel" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/toast" translate="1">
+      <key name="triggerLabel" />
+      <key name="title" />
+      <key name="description" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/table-of-contents" translate="1">
+      <key name="title" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/search" translate="1">
+      <key name="placeholder" />
+      <key name="buttonLabel" />
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/timeline" translate="1">
+      <key name="items">
+        <key name="*">
+          <key name="date" />
+          <key name="badge" />
+          <key name="title" />
+          <key name="description" />
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/form" translate="1">
+      <key name="submitLabel" />
+      <key name="successMessage" />
+      <key name="fields">
+        <key name="*">
+          <key name="label" />
+          <key name="placeholder" />
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/login-form" translate="1">
+      <key name="title" />
+      <key name="subtitle" />
+      <key name="submitLabel" />
+    </gutenberg-block>
+  </gutenberg-blocks>
+</wpml-config>

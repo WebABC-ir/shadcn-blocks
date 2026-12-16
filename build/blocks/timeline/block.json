@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/timeline",
+  "version": "0.4.0",
+  "title": "Vertical Timeline",
+  "category": "shadcn-blocks",
+  "icon": "backup",
+  "description": "Zero-JS chronological vertical timeline with dates, badges, and milestone cards.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "date": "v0.1.0",
+          "badge": "Foundation",
+          "title": "Core Engine & 6 Shadcn Styles",
+          "description": "Released Vega, Nova, Maia, Lyra, Mira, and Luma structural styles with JIT CSS."
+        },
+        {
+          "date": "v0.4.0",
+          "badge": "Complete",
+          "title": "30 Zero-React Blocks & Abilities API",
+          "description": "Full Gutenberg suite with WP 7.2 Abilities, MCP JSON-RPC, and WP-CLI."
+        }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

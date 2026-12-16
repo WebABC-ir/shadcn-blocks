@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/icon-list",
+  "version": "0.2.0",
+  "title": "Icon List",
+  "category": "shadcn-blocks",
+  "icon": "editor-ul",
+  "description": "Zero-JS multi-column Lucide icon list with semantic color tokens.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "icon": "check-circle",
+          "text": "Zero React runtime on public pages",
+          "subtext": ""
+        },
+        {
+          "icon": "check-circle",
+          "text": "6 official shadcn/ui structural styles",
+          "subtext": ""
+        },
+        {
+          "icon": "check-circle",
+          "text": "Native LTR & RTL logical CSS",
+          "subtext": ""
+        }
+      ]
+    },
+    "columns": {
+      "type": "number",
+      "default": 1
+    },
+    "iconColor": {
+      "type": "string",
+      "default": "primary"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

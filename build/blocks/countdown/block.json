@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/countdown",
+  "version": "0.3.0",
+  "title": "Countdown Timer",
+  "category": "shadcn-blocks",
+  "icon": "clock",
+  "description": "Fixed target date or Evergreen per-visitor countdown timer with expiry actions.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "mode": {
+      "type": "string",
+      "default": "evergreen"
+    },
+    "targetDate": {
+      "type": "string",
+      "default": "2027-01-01T00:00:00Z"
+    },
+    "evergreenHours": {
+      "type": "number",
+      "default": 48
+    },
+    "expiryAction": {
+      "type": "string",
+      "default": "message"
+    },
+    "expiryMessage": {
+      "type": "string",
+      "default": "This offer has ended."
+    },
+    "redirectUrl": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

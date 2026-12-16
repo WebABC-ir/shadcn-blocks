@@ -32,7 +32,7 @@ export default function Edit({ attributes, setAttributes }) {
           {[1, 2, 3].slice(0, columns).map((i) => (
             <article key={i} className="bcx-card bcx-card--hover bcx-card__inner" style={{ gap: '0.5rem' }}>
               <span className="bcx-badge bcx-badge--secondary" style={{ alignSelf: 'flex-start' }}>{postType}</span>
-              <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{sprintf ? `Sample ${postType} #${i}` : `Sample Entry #${i}`}</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{`Sample ${postType} #${i}`}</h3>
               {showExcerpt && <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--muted-foreground)' }}>{__('Server-rendered post preview card.', 'shadcn-blocks')}</p>}
             </article>
           ))}

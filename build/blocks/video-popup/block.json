@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/video-popup",
+  "version": "0.2.0",
+  "title": "Video Popup",
+  "category": "shadcn-blocks",
+  "icon": "format-video",
+  "description": "Lazy-iframe video poster opening YouTube, Vimeo, or MP4 inside a native dialog lightbox.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "videoUrl": {
+      "type": "string",
+      "default": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    },
+    "posterUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "aspectRatio": {
+      "type": "string",
+      "default": "16/9"
+    },
+    "title": {
+      "type": "string",
+      "default": "Watch Product Demo"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

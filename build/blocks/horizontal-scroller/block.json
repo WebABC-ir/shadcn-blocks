@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/horizontal-scroller",
+  "version": "0.2.0",
+  "title": "Horizontal Scroller",
+  "category": "shadcn-blocks",
+  "icon": "slides",
+  "description": "Touch-friendly CSS scroll-snap horizontal track with optional prev/next arrows.",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "attributes": {
+    "itemWidth": {
+      "type": "string",
+      "default": "18rem"
+    },
+    "gap": {
+      "type": "string",
+      "default": "1rem"
+    },
+    "hideScrollbar": {
+      "type": "boolean",
+      "default": true
+    },
+    "showArrows": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

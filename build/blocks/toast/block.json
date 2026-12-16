@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/toast",
+  "version": "0.3.0",
+  "title": "Toast / Notification",
+  "category": "shadcn-blocks",
+  "icon": "bell",
+  "description": "Dismissible semantic toast notification triggered on click or page load.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "triggerLabel": {
+      "type": "string",
+      "default": "Show Toast"
+    },
+    "title": {
+      "type": "string",
+      "default": "Saved to library"
+    },
+    "description": {
+      "type": "string",
+      "default": "Your Basecoat component changes are live."
+    },
+    "position": {
+      "type": "string",
+      "default": "bottom-end"
+    },
+    "durationMs": {
+      "type": "number",
+      "default": 4500
+    },
+    "autoShow": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

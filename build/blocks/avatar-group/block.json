@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/avatar-group",
+  "version": "0.3.0",
+  "title": "Avatar Group",
+  "category": "shadcn-blocks",
+  "icon": "groups",
+  "description": "Zero-JS overlapping avatar stack with initials fallback, sizes, and overflow badge.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "avatars": {
+      "type": "array",
+      "default": [
+        {
+          "name": "Alice Chen",
+          "url": ""
+        },
+        {
+          "name": "Liam Patel",
+          "url": ""
+        },
+        {
+          "name": "Noah Kim",
+          "url": ""
+        },
+        {
+          "name": "Emma Ross",
+          "url": ""
+        }
+      ]
+    },
+    "size": {
+      "type": "string",
+      "default": "md"
+    },
+    "overflowCount": {
+      "type": "string",
+      "default": "+12"
+    },
+    "caption": {
+      "type": "string",
+      "default": "Trusted by 2,400+ WordPress teams"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/search",
+  "version": "0.3.0",
+  "title": "Command Search",
+  "category": "shadcn-blocks",
+  "icon": "search",
+  "description": "Inline live search or Cmd+K command palette modal querying WordPress REST search.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "mode": {
+      "type": "string",
+      "default": "command"
+    },
+    "placeholder": {
+      "type": "string",
+      "default": "Search documentation, posts..."
+    },
+    "buttonLabel": {
+      "type": "string",
+      "default": "Search..."
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

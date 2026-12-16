@@ -1,0 +1,326 @@
+<?php
+/**
+ * Shadcn Structural Styles, Design Tokens, Companion Detection & CSS Variable Parser.
+ *
+ * @package ShadcnBlocks
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Official Shadcn structural style presets.
+ *
+ * @return array<string, array<string, string>>
+ */
+function shadcn_blocks_get_style_presets(): array {
+	return array(
+		'vega' => array(
+			'slug'        => 'vega',
+			'label'       => 'Vega',
+			'tagline'     => __( 'Balanced Classic', 'shadcn-blocks' ),
+			'radius'      => '0.5rem',
+			'density'     => __( 'Standard', 'shadcn-blocks' ),
+			'description' => __( 'The signature balanced shadcn/ui geometry with medium radii and versatile spacing.', 'shadcn-blocks' ),
+		),
+		'nova' => array(
+			'slug'        => 'nova',
+			'label'       => 'Nova',
+			'tagline'     => __( 'Compact SaaS', 'shadcn-blocks' ),
+			'radius'      => '0.425rem',
+			'density'     => __( 'Compact', 'shadcn-blocks' ),
+			'description' => __( 'Reduced control heights and tighter padding tailored for SaaS dashboards and workflows.', 'shadcn-blocks' ),
+		),
+		'maia' => array(
+			'slug'        => 'maia',
+			'label'       => 'Maia',
+			'tagline'     => __( 'Soft & Spacious', 'shadcn-blocks' ),
+			'radius'      => '0.875rem',
+			'density'     => __( 'Spacious', 'shadcn-blocks' ),
+			'description' => __( 'Pill-friendly buttons, generous breathing room, and soft rounded cards for consumer sites.', 'shadcn-blocks' ),
+		),
+		'lyra' => array(
+			'slug'        => 'lyra',
+			'label'       => 'Lyra',
+			'tagline'     => __( 'Sharp & Boxy', 'shadcn-blocks' ),
+			'radius'      => '0px',
+			'density'     => __( 'Structured', 'shadcn-blocks' ),
+			'description' => __( 'Zero-radius square corners, flat crisp borders, and monospace accents for technical UIs.', 'shadcn-blocks' ),
+		),
+		'mira' => array(
+			'slug'        => 'mira',
+			'label'       => 'Mira',
+			'tagline'     => __( 'Ultra-Dense', 'shadcn-blocks' ),
+			'radius'      => '0.35rem',
+			'density'     => __( 'Dense', 'shadcn-blocks' ),
+			'description' => __( 'Maximum information density with compact controls, slim gaps, and crisp data tables.', 'shadcn-blocks' ),
+		),
+		'luma' => array(
+			'slug'        => 'luma',
+			'label'       => 'Luma',
+			'tagline'     => __( 'Fluid Elevation', 'shadcn-blocks' ),
+			'radius'      => '0.75rem',
+			'density'     => __( 'Breathable', 'shadcn-blocks' ),
+			'description' => __( 'Smoothly rounded surfaces with layered soft elevation inspired by modern OS aesthetics.', 'shadcn-blocks' ),
+		),
+	);
+}
+
+/**
+ * Check whether the companion Shadcn Basecoat theme is active.
+ */
+function shadcn_blocks_is_theme_active(): bool {
+	return defined( 'SHADCN_VERSION' );
+}
+
+/**
+ * Default plugin settings.
+ *
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_default_settings(): array {
+	return array(
+		'style_preset'        => 'vega',
+		'palette'             => 'zinc',
+		'color_mode'          => 'system',
+		'radius'              => '',
+		'content_width'       => '768px',
+		'wide_width'          => '1280px',
+		'custom_tokens_light' => array(),
+		'custom_tokens_dark'  => array(),
+		'jit_css_enabled'     => true,
+		'role_lock_non_admins' => false,
+		'form_default_email'  => (string) get_option( 'admin_email', '' ),
+		'captcha_provider'    => 'none',
+		'captcha_site_key'    => '',
+		'captcha_secret_key'  => '',
+	);
+}
+
+/**
+ * Retrieve merged plugin settings.
+ *
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_get_settings(): array {
+	$saved = get_option( 'shadcn_blocks_settings', array() );
+	if ( ! is_array( $saved ) ) {
+		$saved = array();
+	}
+	return wp_parse_args( $saved, shadcn_blocks_default_settings() );
+}
+
+/**
+ * Sanitize plugin settings array.
+ *
+ * @param array<string, mixed> $input Raw settings payload.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_sanitize_settings( array $input ): array {
+	$defaults = shadcn_blocks_default_settings();
+	$styles   = array_keys( shadcn_blocks_get_style_presets() );
+	$palettes = array( 'zinc', 'slate', 'neutral', 'stone', 'rose', 'blue', 'emerald' );
+	$modes    = array( 'system', 'light', 'dark' );
+	$radii    = array( '', '0rem', '0.3rem', '0.5rem', '0.75rem', '1rem' );
+	$captchas = array( 'none', 'turnstile', 'hcaptcha', 'recaptcha' );
+
+	$out = $defaults;
+
+	$out['style_preset'] = in_array( $input['style_preset'] ?? '', $styles, true ) ? (string) $input['style_preset'] : $defaults['style_preset'];
+	$out['palette']      = in_array( $input['palette'] ?? '', $palettes, true ) ? (string) $input['palette'] : $defaults['palette'];
+	$out['color_mode']   = in_array( $input['color_mode'] ?? '', $modes, true ) ? (string) $input['color_mode'] : $defaults['color_mode'];
+	$out['radius']       = in_array( $input['radius'] ?? '', $radii, true ) ? (string) $input['radius'] : $defaults['radius'];
+
+	$out['content_width'] = sanitize_text_field( (string) ( $input['content_width'] ?? $defaults['content_width'] ) );
+	$out['wide_width']    = sanitize_text_field( (string) ( $input['wide_width'] ?? $defaults['wide_width'] ) );
+
+	foreach ( array( 'custom_tokens_light', 'custom_tokens_dark' ) as $bucket ) {
+		$clean = array();
+		if ( ! empty( $input[ $bucket ] ) && is_array( $input[ $bucket ] ) ) {
+			foreach ( $input[ $bucket ] as $k => $v ) {
+				$key = preg_replace( '/[^a-z0-9\-]/', '', strtolower( (string) $k ) );
+				$val = sanitize_text_field( (string) $v );
+				if ( is_string( $key ) && '' !== $key && '' !== $val ) {
+					$clean[ $key ] = $val;
+				}
+			}
+		}
+		$out[ $bucket ] = $clean;
+	}
+
+	$out['jit_css_enabled']      = ! empty( $input['jit_css_enabled'] );
+	$out['role_lock_non_admins'] = ! empty( $input['role_lock_non_admins'] );
+	$out['form_default_email']   = sanitize_email( (string) ( $input['form_default_email'] ?? $defaults['form_default_email'] ) );
+	$out['captcha_provider']     = in_array( $input['captcha_provider'] ?? '', $captchas, true ) ? (string) $input['captcha_provider'] : 'none';
+	$out['captcha_site_key']     = sanitize_text_field( (string) ( $input['captcha_site_key'] ?? '' ) );
+	$out['captcha_secret_key']   = sanitize_text_field( (string) ( $input['captcha_secret_key'] ?? '' ) );
+
+	return $out;
+}
+
+/**
+ * Parse pasted shadcn/ui CSS variables (:root and .dark blocks).
+ *
+ * @return array{light: array<string, string>, dark: array<string, string>}
+ */
+function shadcn_blocks_parse_css_variables( string $css ): array {
+	$light   = array();
+	$dark    = array();
+	$allowed = array(
+		'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
+		'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
+		'accent', 'accent-foreground', 'destructive', 'destructive-foreground', 'border', 'input', 'ring', 'radius',
+	);
+
+	$extract = static function ( string $block ) use ( $allowed ): array {
+		$vars = array();
+		if ( preg_match_all( '/--([a-z0-9\-]+)\s*:\s*([^;}{]+);/i', $block, $matches, PREG_SET_ORDER ) ) {
+			foreach ( $matches as $m ) {
+				$name = strtolower( trim( $m[1] ) );
+				$val  = trim( wp_strip_all_tags( $m[2] ) );
+				if ( in_array( $name, $allowed, true ) && '' !== $val ) {
+					if ( preg_match( '/^\d+(?:\.\d+)?\s+\d+(?:\.\d+)?%\s+\d+(?:\.\d+)?%$/', $val ) ) {
+						$val = 'hsl(' . $val . ')';
+					}
+					$vars[ $name ] = $val;
+				}
+			}
+		}
+		return $vars;
+	};
+
+	if ( preg_match( '/:root\s*\{([^}]*)\}/is', $css, $root_match ) ) {
+		$light = $extract( $root_match[1] );
+	} elseif ( false === strpos( $css, '.dark' ) ) {
+		$light = $extract( $css );
+	}
+
+	if ( preg_match( '/\.dark\s*\{([^}]*)\}/is', $css, $dark_match ) ) {
+		$dark = $extract( $dark_match[1] );
+	}
+
+	return array(
+		'light' => $light,
+		'dark'  => $dark,
+	);
+}
+
+/**
+ * Get the active global shadcn style preset slug.
+ */
+function shadcn_blocks_get_active_style(): string {
+	$settings = shadcn_blocks_get_settings();
+	$styles   = shadcn_blocks_get_style_presets();
+	$preset   = (string) ( $settings['style_preset'] ?? 'vega' );
+	return isset( $styles[ $preset ] ) ? $preset : 'vega';
+}
+
+/**
+ * Build inline CSS variable overrides for standalone mode or custom tokens.
+ */
+function shadcn_blocks_get_inline_tokens_css(): string {
+	$s   = shadcn_blocks_get_settings();
+	$css = '';
+
+	$root_vars = array();
+	if ( '' !== (string) $s['radius'] ) {
+		$root_vars[] = '--radius:' . esc_attr( (string) $s['radius'] );
+		$root_vars[] = '--bcx-radius:' . esc_attr( (string) $s['radius'] );
+	}
+	if ( ! shadcn_blocks_is_theme_active() ) {
+		$root_vars[] = '--bc-container-content:' . esc_attr( (string) $s['content_width'] );
+		$root_vars[] = '--bc-container-wide:' . esc_attr( (string) $s['wide_width'] );
+	}
+	foreach ( (array) $s['custom_tokens_light'] as $k => $v ) {
+		$root_vars[] = '--' . esc_attr( (string) $k ) . ':' . esc_attr( (string) $v );
+	}
+
+	if ( ! empty( $root_vars ) ) {
+		$css .= ':root{' . implode( ';', $root_vars ) . ';}';
+	}
+
+	if ( ! empty( $s['custom_tokens_dark'] ) ) {
+		$dark_vars = array();
+		foreach ( (array) $s['custom_tokens_dark'] as $k => $v ) {
+			$dark_vars[] = '--' . esc_attr( (string) $k ) . ':' . esc_attr( (string) $v );
+		}
+		if ( ! empty( $dark_vars ) ) {
+			$css .= '.dark{' . implode( ';', $dark_vars ) . ';}';
+		}
+	}
+
+	return (string) apply_filters( 'shadcn_blocks_inline_tokens_css', $css, $s );
+}
+
+/**
+ * Attach data-shadcn-style (and data-theme-palette when standalone) to <html>.
+ */
+function shadcn_blocks_language_attributes( string $output ): string {
+	if ( shadcn_blocks_is_module_enabled( 'shadcn-styles' ) ) {
+		$style = shadcn_blocks_get_active_style();
+		if ( false === strpos( $output, 'data-shadcn-style=' ) ) {
+			$output .= ' data-shadcn-style="' . esc_attr( $style ) . '"';
+		}
+	}
+
+	if ( ! shadcn_blocks_is_theme_active() ) {
+		$settings = shadcn_blocks_get_settings();
+		$palette  = (string) ( $settings['palette'] ?? 'zinc' );
+		if ( 'zinc' !== $palette && false === strpos( $output, 'data-theme-palette=' ) ) {
+			$output .= ' data-theme-palette="' . esc_attr( $palette ) . '"';
+		}
+	}
+
+	return $output;
+}
+add_filter( 'language_attributes', 'shadcn_blocks_language_attributes', 20 );
+
+/**
+ * Add shadcn-style-<slug> to frontend body classes.
+ *
+ * @param array<int, string> $classes Body CSS classes.
+ * @return array<int, string>
+ */
+function shadcn_blocks_body_class( array $classes ): array {
+	if ( shadcn_blocks_is_module_enabled( 'shadcn-styles' ) ) {
+		$classes[] = 'shadcn-style-' . shadcn_blocks_get_active_style();
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'shadcn_blocks_body_class' );
+
+/**
+ * Zero-FOUC dark mode script in <head> ONLY in standalone mode when theme is not active.
+ */
+function shadcn_blocks_standalone_dark_mode(): void {
+	if ( shadcn_blocks_is_theme_active() ) {
+		return;
+	}
+	$settings = shadcn_blocks_get_settings();
+	$mode     = (string) ( $settings['color_mode'] ?? 'system' );
+	if ( 'light' === $mode ) {
+		return;
+	}
+	echo '<script data-no-optimize="1" data-nowprocket>(function(){try{var d=document.documentElement,m=' . wp_json_encode( $mode ) . ',s=localStorage.getItem("shadcn-theme");if(s==="dark"||(!s&&(m==="dark"||(m==="system"&&window.matchMedia("(prefers-color-scheme:dark)").matches)))){d.classList.add("dark")}}catch(e){}})();</script>' . "\n";
+}
+add_action( 'wp_head', 'shadcn_blocks_standalone_dark_mode', 1 );
+
+/**
+ * Bridge plugin custom tokens into the Shadcn theme inline CSS when theme is active.
+ */
+function shadcn_blocks_bridge_theme_tokens( string $css ): string {
+	$plugin_css = shadcn_blocks_get_inline_tokens_css();
+	return '' !== $plugin_css ? $css . $plugin_css : $css;
+}
+add_filter( 'shadcn_inline_tokens_css', 'shadcn_blocks_bridge_theme_tokens', 20 );
+
+/**
+ * Sync JIT cache flush when Shadcn theme regenerates assets.
+ */
+add_action(
+	'shadcn_regenerate_assets',
+	static function (): void {
+		if ( function_exists( 'shadcn_blocks_purge_jit_cache' ) ) {
+			shadcn_blocks_purge_jit_cache();
+		}
+	}
+);

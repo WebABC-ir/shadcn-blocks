@@ -1,0 +1,537 @@
+<?php
+/**
+ * Shadcn Blocks Admin Dashboard (shadcn/ui styled wp-admin interface).
+ *
+ * @package ShadcnBlocks
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Register top-level Shadcn Blocks admin menu page.
+ */
+function shadcn_blocks_register_admin_menu(): void {
+	$icon_svg = 'data:image/svg+xml;base64,' . base64_encode(
+		'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>'
+	);
+
+	add_menu_page(
+		__( 'Shadcn Blocks', 'shadcn-blocks' ),
+		__( 'Shadcn Blocks', 'shadcn-blocks' ),
+		'manage_options',
+		'shadcn-blocks',
+		'shadcn_blocks_render_admin_page',
+		$icon_svg,
+		59
+	);
+}
+add_action( 'admin_menu', 'shadcn_blocks_register_admin_menu' );
+
+/**
+ * Enqueue admin dashboard CSS only on our plugin admin page.
+ */
+function shadcn_blocks_enqueue_admin_assets( string $hook_suffix ): void {
+	if ( 'toplevel_page_shadcn-blocks' !== $hook_suffix ) {
+		return;
+	}
+
+	$admin_css = file_exists( SHADCN_BLOCKS_DIR . '/build/css/admin.css' ) ? '/build/css/admin.css' : '/assets/css/admin.css';
+	wp_enqueue_style( 'shadcn-blocks-admin', SHADCN_BLOCKS_URI . $admin_css, array(), SHADCN_BLOCKS_VERSION );
+
+	$inline = shadcn_blocks_get_inline_tokens_css();
+	if ( '' !== $inline ) {
+		wp_add_inline_style( 'shadcn-blocks-admin', $inline );
+	}
+}
+add_action( 'admin_enqueue_scripts', 'shadcn_blocks_enqueue_admin_assets' );
+
+/**
+ * Render the Shadcn Blocks Admin Dashboard.
+ */
+function shadcn_blocks_render_admin_page(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$settings       = shadcn_blocks_get_settings();
+	$styles         = shadcn_blocks_get_style_presets();
+	$active_style   = shadcn_blocks_get_active_style();
+	$catalog        = shadcn_blocks_get_block_catalog();
+	$enabled_blocks = shadcn_blocks_get_enabled_blocks();
+	$modules        = shadcn_blocks_get_modules();
+	$mod_catalog    = shadcn_blocks_get_module_catalog();
+	$jit_stats      = class_exists( 'Shadcn_Blocks_JIT_CSS' ) ? Shadcn_Blocks_JIT_CSS::get_stats() : array( 'salt' => '1', 'transient_count' => 0 );
+	$rest_base      = esc_url_raw( rest_url( 'shadcn-blocks/v1' ) );
+	$nonce          = wp_create_nonce( 'wp_rest' );
+	$theme_active   = shadcn_blocks_is_theme_active();
+
+	$palettes = array(
+		'zinc'    => array( 'label' => 'Zinc', 'hex' => '#18181b' ),
+		'slate'   => array( 'label' => 'Slate', 'hex' => '#0f172a' ),
+		'neutral' => array( 'label' => 'Neutral', 'hex' => '#171717' ),
+		'stone'   => array( 'label' => 'Stone', 'hex' => '#1c1917' ),
+		'rose'    => array( 'label' => 'Rose', 'hex' => '#e11d48' ),
+		'blue'    => array( 'label' => 'Blue', 'hex' => '#2563eb' ),
+		'emerald' => array( 'label' => 'Emerald', 'hex' => '#059669' ),
+	);
+
+	$entries = get_posts(
+		array(
+			'post_type'      => 'shadcn_form_entry',
+			'posts_per_page' => 20,
+			'post_status'    => 'publish',
+		)
+	);
+
+	$abilities_active = function_exists( 'wp_get_abilities' );
+	$export_url       = wp_nonce_url( admin_url( 'admin-post.php?action=shadcn_blocks_export_entries' ), 'shadcn_blocks_export_entries' );
+	?>
+	<div class="wrap bcx-admin" id="bcx-admin-root" data-shadcn-style="<?php echo esc_attr( $active_style ); ?>" data-theme-palette="<?php echo esc_attr( (string) $settings['palette'] ); ?>">
+		<div class="bcx-admin__header">
+			<div>
+				<h1 class="bcx-admin__title">
+					<?php echo shadcn_blocks_get_svg_icon( 'layout-grid', array( 'size' => 22 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<span><?php esc_html_e( 'Shadcn Basecoat Blocks', 'shadcn-blocks' ); ?></span>
+					<span class="bcx-badge bcx-badge--primary">v<?php echo esc_html( SHADCN_BLOCKS_VERSION ); ?></span>
+				</h1>
+				<p class="bcx-admin__sub">
+					<?php
+					echo $theme_active
+						? esc_html__( 'Companion Mode Active — Extending Shadcn Basecoat Theme tokens with 30 zero-React blocks & 6 structural styles.', 'shadcn-blocks' )
+						: esc_html__( 'Standalone Mode Active — Serving built-in Basecoat tokens, 6 shadcn/ui structural styles, and 30 zero-React blocks.', 'shadcn-blocks' );
+					?>
+				</p>
+			</div>
+			<div style="display:flex;gap:0.5rem;align-items:center;">
+				<span class="bcx-badge"><?php echo esc_html( sprintf( __( 'Style: %s', 'shadcn-blocks' ), ucfirst( $active_style ) ) ); ?></span>
+				<button type="button" class="bcx-btn bcx-btn--outline" id="bcx-purge-cache-btn">
+					<?php esc_html_e( 'Purge JIT Cache', 'shadcn-blocks' ); ?>
+				</button>
+			</div>
+		</div>
+
+		<div id="bcx-toast-bar" class="notice notice-success is-dismissible" style="display:none;margin-inline:0;"><p></p></div>
+
+		<div class="bcx-admin__tabs" role="tablist">
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="true" data-tab="blocks"><?php esc_html_e( 'Blocks (30)', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="styles"><?php esc_html_e( 'Styles & Tokens', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="extensions"><?php esc_html_e( 'Extensions & Governance', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="forms"><?php esc_html_e( 'Forms & Entries', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="performance"><?php esc_html_e( 'Performance & Lighthouse', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="mcp"><?php esc_html_e( 'MCP, Abilities & WP-CLI', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="io"><?php esc_html_e( 'Import / Export', 'shadcn-blocks' ); ?></button>
+		</div>
+
+		<!-- TAB 1: BLOCKS -->
+		<section class="bcx-admin__panel is-active" data-panel="blocks">
+			<div class="bcx-admin__card" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+				<input type="search" id="bcx-block-search" class="bcx-input" style="max-width:320px;" placeholder="<?php esc_attr_e( 'Search 30 blocks by name or category...', 'shadcn-blocks' ); ?>" />
+				<div style="display:flex;gap:0.5rem;">
+					<button type="button" class="bcx-btn bcx-btn--secondary" data-bulk-blocks="1"><?php esc_html_e( 'Enable All', 'shadcn-blocks' ); ?></button>
+					<button type="button" class="bcx-btn bcx-btn--outline" data-bulk-blocks="0"><?php esc_html_e( 'Disable All', 'shadcn-blocks' ); ?></button>
+				</div>
+			</div>
+			<div class="bcx-admin__grid-3" id="bcx-blocks-grid">
+				<?php foreach ( $catalog as $slug => $meta ) : ?>
+					<?php $is_on = ! empty( $enabled_blocks[ $slug ] ); ?>
+					<div class="bcx-block-card" data-block-card="<?php echo esc_attr( strtolower( $meta['title'] . ' ' . $slug . ' ' . $meta['category'] ) ); ?>">
+						<div>
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-block-end:0.35rem;">
+								<strong style="font-size:0.9375rem;"><?php echo esc_html( (string) $meta['title'] ); ?></strong>
+								<button type="button" class="bcx-switch bcx-block-toggle" role="switch" aria-checked="<?php echo $is_on ? 'true' : 'false'; ?>" data-slug="<?php echo esc_attr( $slug ); ?>" aria-label="<?php echo esc_attr( (string) $meta['title'] ); ?>">
+									<span class="bcx-switch__thumb"></span>
+								</button>
+							</div>
+							<p style="margin:0;font-size:0.8125rem;color:var(--muted-foreground);"><?php echo esc_html( (string) $meta['description'] ); ?></p>
+						</div>
+						<div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+							<span class="bcx-badge"><?php echo esc_html( ucfirst( (string) $meta['category'] ) ); ?></span>
+							<span class="bcx-badge"><?php echo esc_html( 'JS: ' . (string) $meta['js_budget'] ); ?></span>
+							<code style="font-size:0.7rem;color:var(--muted-foreground);">shadcn-blocks/<?php echo esc_html( $slug ); ?></code>
+						</div>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		</section>
+
+		<!-- TAB 2: SHADCN STYLES & TOKENS -->
+		<section class="bcx-admin__panel" data-panel="styles">
+			<div class="bcx-admin__grid-2">
+				<div class="bcx-admin__card">
+					<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'Official Shadcn Structural Styles', 'shadcn-blocks' ); ?></h2>
+					<p style="font-size:0.8125rem;color:var(--muted-foreground);margin-bottom:1rem;"><?php esc_html_e( 'Structural styles transform border-radius, density, control heights, elevation, and typography accents across all blocks.', 'shadcn-blocks' ); ?></p>
+					<div class="bcx-admin__grid-2" style="gap:0.75rem;">
+						<?php foreach ( $styles as $slug => $st ) : ?>
+							<button type="button" class="bcx-style-card bcx-style-pick" data-style="<?php echo esc_attr( $slug ); ?>" aria-pressed="<?php echo ( $active_style === $slug ) ? 'true' : 'false'; ?>">
+								<div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+									<strong><?php echo esc_html( $st['label'] ); ?></strong>
+									<span class="bcx-badge"><?php echo esc_html( $st['tagline'] ); ?></span>
+								</div>
+								<span style="font-size:0.75rem;color:var(--muted-foreground);"><?php echo esc_html( $st['description'] ); ?></span>
+								<span style="font-size:0.7rem;color:var(--muted-foreground);"><?php echo esc_html( sprintf( __( 'Radius: %1$s · Density: %2$s', 'shadcn-blocks' ), $st['radius'], $st['density'] ) ); ?></span>
+							</button>
+						<?php endforeach; ?>
+					</div>
+				</div>
+
+				<div class="bcx-admin__card">
+					<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'Live Style Preview', 'shadcn-blocks' ); ?></h2>
+					<div id="bcx-live-preview" class="bcx-preview-box" data-shadcn-style="<?php echo esc_attr( $active_style ); ?>" data-theme-palette="<?php echo esc_attr( (string) $settings['palette'] ); ?>">
+						<div style="display:flex;justify-content:space-between;align-items:center;margin-block-end:0.75rem;">
+							<span class="bcx-badge bcx-badge--primary"><?php echo esc_html( ucfirst( $active_style ) ); ?></span>
+							<span style="font-size:0.75rem;color:var(--muted-foreground);"><?php esc_html_e( 'Zero React Frontend', 'shadcn-blocks' ); ?></span>
+						</div>
+						<h3 style="margin:0 0 0.25rem;font-size:1.05rem;"><?php esc_html_e( 'Deploy faster with Basecoat', 'shadcn-blocks' ); ?></h3>
+						<p style="margin:0 0 1rem;font-size:0.8125rem;color:var(--muted-foreground);"><?php esc_html_e( 'Switch between Vega, Nova, Maia, Lyra, Mira, and Luma to preview geometry and density live.', 'shadcn-blocks' ); ?></p>
+						<div style="display:flex;flex-direction:column;gap:0.65rem;margin-block-end:1rem;">
+							<input type="text" class="bcx-input" value="team@webabc.dev" readonly />
+							<div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+								<span class="bcx-btn"><?php esc_html_e( 'Primary Action', 'shadcn-blocks' ); ?></span>
+								<span class="bcx-btn bcx-btn--outline"><?php esc_html_e( 'Secondary', 'shadcn-blocks' ); ?></span>
+							</div>
+						</div>
+					</div>
+
+					<hr style="margin-block:1.25rem;border:0;border-block-start:1px solid var(--border);" />
+
+					<div style="display:grid;gap:0.85rem;">
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Color Palette (Standalone Mode)', 'shadcn-blocks' ); ?></span>
+							<select id="bcx-palette" class="bcx-select">
+								<?php foreach ( $palettes as $p_slug => $p_meta ) : ?>
+									<option value="<?php echo esc_attr( $p_slug ); ?>" <?php selected( $settings['palette'], $p_slug ); ?>><?php echo esc_html( $p_meta['label'] ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Color Mode', 'shadcn-blocks' ); ?></span>
+							<select id="bcx-color-mode" class="bcx-select">
+								<option value="system" <?php selected( $settings['color_mode'], 'system' ); ?>><?php esc_html_e( 'System Auto', 'shadcn-blocks' ); ?></option>
+								<option value="light" <?php selected( $settings['color_mode'], 'light' ); ?>><?php esc_html_e( 'Light', 'shadcn-blocks' ); ?></option>
+								<option value="dark" <?php selected( $settings['color_mode'], 'dark' ); ?>><?php esc_html_e( 'Dark', 'shadcn-blocks' ); ?></option>
+							</select>
+						</label>
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Radius Override (optional, blank = use style default)', 'shadcn-blocks' ); ?></span>
+							<select id="bcx-radius" class="bcx-select">
+								<option value="" <?php selected( $settings['radius'], '' ); ?>><?php esc_html_e( 'Use Active Style Default', 'shadcn-blocks' ); ?></option>
+								<option value="0rem" <?php selected( $settings['radius'], '0rem' ); ?>>0rem (Sharp)</option>
+								<option value="0.3rem" <?php selected( $settings['radius'], '0.3rem' ); ?>>0.3rem</option>
+								<option value="0.5rem" <?php selected( $settings['radius'], '0.5rem' ); ?>>0.5rem</option>
+								<option value="0.75rem" <?php selected( $settings['radius'], '0.75rem' ); ?>>0.75rem</option>
+								<option value="1rem" <?php selected( $settings['radius'], '1rem' ); ?>>1rem</option>
+							</select>
+						</label>
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Paste ui.shadcn.com CSS Variables (:root / .dark)', 'shadcn-blocks' ); ?></span>
+							<textarea id="bcx-css-import" class="bcx-textarea" rows="4" placeholder=":root { --primary: 221.2 83.2% 53.3%; }"></textarea>
+						</label>
+						<button type="button" class="bcx-btn" id="bcx-save-tokens-btn"><?php esc_html_e( 'Save Styles & Tokens', 'shadcn-blocks' ); ?></button>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- TAB 3: EXTENSIONS & GOVERNANCE -->
+		<section class="bcx-admin__panel" data-panel="extensions">
+			<div class="bcx-admin__card">
+				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'Global Extension Modules', 'shadcn-blocks' ); ?></h2>
+				<table class="bcx-admin__table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Module', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Description', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Enabled', 'shadcn-blocks' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $mod_catalog as $m_slug => $m_meta ) : ?>
+							<tr>
+								<td><strong><?php echo esc_html( $m_meta['label'] ); ?></strong></td>
+								<td style="color:var(--muted-foreground);"><?php echo esc_html( $m_meta['description'] ); ?></td>
+								<td>
+									<button type="button" class="bcx-switch bcx-module-toggle" role="switch" aria-checked="<?php echo ! empty( $modules[ $m_slug ] ) ? 'true' : 'false'; ?>" data-module="<?php echo esc_attr( $m_slug ); ?>">
+										<span class="bcx-switch__thumb"></span>
+									</button>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+				<div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;">
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-role-lock" <?php checked( ! empty( $settings['role_lock_non_admins'] ) ); ?> />
+						<span><?php esc_html_e( 'Lock design & style panels for non-administrator roles (Content-Only Governance)', 'shadcn-blocks' ); ?></span>
+					</label>
+					<span class="bcx-badge"><?php echo esc_html( sprintf( __( 'JIT Cache Entries: %d', 'shadcn-blocks' ), (int) $jit_stats['transient_count'] ) ); ?></span>
+					<button type="button" class="bcx-btn" id="bcx-save-gov-btn"><?php esc_html_e( 'Save Governance Settings', 'shadcn-blocks' ); ?></button>
+				</div>
+			</div>
+		</section>
+
+		<!-- TAB 4: FORMS & ENTRIES -->
+		<section class="bcx-admin__panel" data-panel="forms">
+			<div class="bcx-admin__card">
+				<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-block-end:1rem;">
+					<h2 style="margin:0;font-size:1.125rem;"><?php esc_html_e( 'Form Configuration & Recent Entries', 'shadcn-blocks' ); ?></h2>
+					<a class="bcx-btn bcx-btn--outline" href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( 'Export CSV', 'shadcn-blocks' ); ?></a>
+				</div>
+				<div class="bcx-admin__grid-3" style="margin-block-end:1.25rem;">
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Default Recipient Email', 'shadcn-blocks' ); ?></span>
+						<input type="email" id="bcx-form-email" class="bcx-input" value="<?php echo esc_attr( (string) $settings['form_default_email'] ); ?>" />
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Anti-Spam Provider', 'shadcn-blocks' ); ?></span>
+						<select id="bcx-captcha-provider" class="bcx-select">
+							<option value="none" <?php selected( $settings['captcha_provider'], 'none' ); ?>><?php esc_html_e( 'Built-in Honeypot + Rate Limit', 'shadcn-blocks' ); ?></option>
+							<option value="turnstile" <?php selected( $settings['captcha_provider'], 'turnstile' ); ?>>Cloudflare Turnstile</option>
+							<option value="hcaptcha" <?php selected( $settings['captcha_provider'], 'hcaptcha' ); ?>>hCaptcha</option>
+							<option value="recaptcha" <?php selected( $settings['captcha_provider'], 'recaptcha' ); ?>>Google reCAPTCHA</option>
+						</select>
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Captcha Site Key (optional)', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-captcha-key" class="bcx-input" value="<?php echo esc_attr( (string) $settings['captcha_site_key'] ); ?>" />
+					</label>
+				</div>
+				<button type="button" class="bcx-btn" id="bcx-save-forms-btn" style="margin-bottom:1.25rem;"><?php esc_html_e( 'Save Form Settings', 'shadcn-blocks' ); ?></button>
+
+				<table class="bcx-admin__table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'ID', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Submission Title', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Date', 'shadcn-blocks' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php if ( empty( $entries ) ) : ?>
+							<tr><td colspan="3" style="color:var(--muted-foreground);"><?php esc_html_e( 'No form submissions recorded yet.', 'shadcn-blocks' ); ?></td></tr>
+						<?php else : ?>
+							<?php foreach ( $entries as $entry ) : ?>
+								<tr>
+									<td>#<?php echo esc_html( (string) $entry->ID ); ?></td>
+									<td><?php echo esc_html( $entry->post_title ); ?></td>
+									<td><?php echo esc_html( get_the_date( 'Y-m-d H:i', $entry ) ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<!-- TAB 5: PERFORMANCE -->
+		<section class="bcx-admin__panel" data-panel="performance">
+			<div class="bcx-admin__card">
+				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( '100/100 Lighthouse Asset Budget Audit', 'shadcn-blocks' ); ?></h2>
+				<p style="font-size:0.8125rem;color:var(--muted-foreground);"><?php esc_html_e( 'Pages without Shadcn Blocks load 0 B of plugin CSS and 0 B of plugin JS. Static blocks emit 0 B of JavaScript.', 'shadcn-blocks' ); ?></p>
+				<table class="bcx-admin__table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Asset', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Raw Size', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Gzipped', 'shadcn-blocks' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php
+						$files_to_measure = array(
+							'build/css/blocks.css' => SHADCN_BLOCKS_DIR . '/build/css/blocks.css',
+							'build/css/tokens.css' => SHADCN_BLOCKS_DIR . '/build/css/tokens.css',
+						);
+						foreach ( shadcn_blocks_get_script_handles() as $rel ) {
+							$files_to_measure[ ltrim( $rel, '/' ) ] = SHADCN_BLOCKS_DIR . $rel;
+						}
+						foreach ( $files_to_measure as $label => $path ) :
+							$raw  = file_exists( $path ) ? (int) filesize( $path ) : 0;
+							$gz   = ( $raw > 0 && function_exists( 'gzencode' ) ) ? strlen( (string) gzencode( (string) file_get_contents( $path ), 9 ) ) : 0;
+							?>
+							<tr>
+								<td><code><?php echo esc_html( $label ); ?></code></td>
+								<td><?php echo esc_html( $raw > 0 ? number_format( $raw / 1024, 2 ) . ' KB' : 'Not built' ); ?></td>
+								<td><?php echo esc_html( $gz > 0 ? number_format( $gz / 1024, 2 ) . ' KB' : '—' ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<!-- TAB 6: MCP, ABILITIES & WP-CLI -->
+		<section class="bcx-admin__panel" data-panel="mcp">
+			<div class="bcx-admin__card">
+				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'WordPress Abilities API, MCP Server & WP-CLI', 'shadcn-blocks' ); ?></h2>
+				<p><strong><?php esc_html_e( 'MCP JSON-RPC 2.0 Endpoint:', 'shadcn-blocks' ); ?></strong> <code><?php echo esc_html( $rest_base . '/mcp' ); ?></code></p>
+				<p><strong><?php esc_html_e( 'WP Abilities API:', 'shadcn-blocks' ); ?></strong>
+					<span class="bcx-badge"><?php echo $abilities_active ? esc_html__( 'Active (WP 6.9+)', 'shadcn-blocks' ) : esc_html__( 'Unavailable', 'shadcn-blocks' ); ?></span>
+				</p>
+				<pre style="padding:1rem;background:var(--muted);border:1px solid var(--border);border-radius:var(--bcx-radius);overflow:auto;font-size:0.8125rem;">wp shadcn-blocks list
+wp shadcn-blocks enable &lt;slug&gt;
+wp shadcn-blocks disable &lt;slug&gt;
+wp shadcn-blocks style &lt;vega|nova|maia|lyra|mira|luma&gt;
+wp shadcn-blocks cache flush
+wp shadcn-blocks export --file=shadcn-blocks.json
+wp shadcn-blocks import shadcn-blocks.json</pre>
+			</div>
+		</section>
+
+		<!-- TAB 7: IMPORT / EXPORT -->
+		<section class="bcx-admin__panel" data-panel="io">
+			<div class="bcx-admin__card">
+				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'Export / Import Configuration JSON', 'shadcn-blocks' ); ?></h2>
+				<textarea id="bcx-io-json" class="bcx-textarea" rows="10"><?php echo esc_textarea( (string) wp_json_encode( array( 'settings' => $settings, 'blocks' => $enabled_blocks, 'modules' => $modules ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) ); ?></textarea>
+				<div style="margin-top:0.75rem;display:flex;gap:0.5rem;">
+					<button type="button" class="bcx-btn" id="bcx-import-json-btn"><?php esc_html_e( 'Import JSON', 'shadcn-blocks' ); ?></button>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<script>
+	(function() {
+		var root = document.getElementById('bcx-admin-root');
+		var restBase = <?php echo wp_json_encode( $rest_base ); ?>;
+		var nonce = <?php echo wp_json_encode( $nonce ); ?>;
+		var notice = document.getElementById('bcx-toast-bar');
+		var activeStyle = <?php echo wp_json_encode( $active_style ); ?>;
+
+		function notify(msg) {
+			notice.querySelector('p').textContent = msg;
+			notice.style.display = 'block';
+			setTimeout(function() { notice.style.display = 'none'; }, 3500);
+		}
+
+		function api(path, method, body) {
+			return fetch(restBase + path, {
+				method: method || 'GET',
+				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
+				body: body ? JSON.stringify(body) : undefined
+			}).then(function(r) { return r.json(); });
+		}
+
+		root.querySelectorAll('.bcx-admin__tab').forEach(function(tab) {
+			tab.addEventListener('click', function() {
+				root.querySelectorAll('.bcx-admin__tab').forEach(function(t) { t.setAttribute('aria-selected', 'false'); });
+				root.querySelectorAll('.bcx-admin__panel').forEach(function(p) { p.classList.remove('is-active'); });
+				tab.setAttribute('aria-selected', 'true');
+				var panel = root.querySelector('[data-panel="' + tab.dataset.tab + '"]');
+				if (panel) panel.classList.add('is-active');
+			});
+		});
+
+		var searchInput = document.getElementById('bcx-block-search');
+		if (searchInput) {
+			searchInput.addEventListener('input', function() {
+				var q = searchInput.value.toLowerCase().trim();
+				root.querySelectorAll('[data-block-card]').forEach(function(card) {
+					card.style.display = (!q || card.dataset.blockCard.indexOf(q) !== -1) ? '' : 'none';
+				});
+			});
+		}
+
+		root.querySelectorAll('.bcx-block-toggle').forEach(function(btn) {
+			btn.addEventListener('click', function() {
+				var next = btn.getAttribute('aria-checked') !== 'true';
+				btn.setAttribute('aria-checked', next ? 'true' : 'false');
+				api('/blocks', 'POST', { blocks: { [btn.dataset.slug]: next } }).then(function() {
+					notify('Block state updated.');
+				});
+			});
+		});
+
+		root.querySelectorAll('[data-bulk-blocks]').forEach(function(btn) {
+			btn.addEventListener('click', function() {
+				var enable = btn.dataset.bulkBlocks === '1';
+				var payload = {};
+				root.querySelectorAll('.bcx-block-toggle').forEach(function(sw) {
+					sw.setAttribute('aria-checked', enable ? 'true' : 'false');
+					payload[sw.dataset.slug] = enable;
+				});
+				api('/blocks', 'POST', { blocks: payload }).then(function() {
+					notify('All blocks updated.');
+				});
+			});
+		});
+
+		root.querySelectorAll('.bcx-style-pick').forEach(function(card) {
+			card.addEventListener('click', function() {
+				activeStyle = card.dataset.style;
+				root.querySelectorAll('.bcx-style-pick').forEach(function(c) { c.setAttribute('aria-pressed', 'false'); });
+				card.setAttribute('aria-pressed', 'true');
+				var preview = document.getElementById('bcx-live-preview');
+				if (preview) {
+					preview.setAttribute('data-shadcn-style', activeStyle);
+					var badge = preview.querySelector('.bcx-badge--primary');
+					if (badge) badge.textContent = activeStyle.charAt(0).toUpperCase() + activeStyle.slice(1);
+				}
+				root.setAttribute('data-shadcn-style', activeStyle);
+			});
+		});
+
+		var paletteSel = document.getElementById('bcx-palette');
+		if (paletteSel) {
+			paletteSel.addEventListener('change', function() {
+				var preview = document.getElementById('bcx-live-preview');
+				if (preview) preview.setAttribute('data-theme-palette', paletteSel.value);
+				root.setAttribute('data-theme-palette', paletteSel.value);
+			});
+		}
+
+		document.getElementById('bcx-save-tokens-btn').addEventListener('click', function() {
+			api('/settings', 'POST', {
+				settings: {
+					style_preset: activeStyle,
+					palette: document.getElementById('bcx-palette').value,
+					color_mode: document.getElementById('bcx-color-mode').value,
+					radius: document.getElementById('bcx-radius').value
+				},
+				css: document.getElementById('bcx-css-import').value
+			}).then(function() { notify('Shadcn style & tokens saved.'); });
+		});
+
+		root.querySelectorAll('.bcx-module-toggle').forEach(function(sw) {
+			sw.addEventListener('click', function() {
+				var next = sw.getAttribute('aria-checked') !== 'true';
+				sw.setAttribute('aria-checked', next ? 'true' : 'false');
+			});
+		});
+
+		document.getElementById('bcx-save-gov-btn').addEventListener('click', function() {
+			var mods = {};
+			root.querySelectorAll('.bcx-module-toggle').forEach(function(sw) {
+				mods[sw.dataset.module] = sw.getAttribute('aria-checked') === 'true';
+			});
+			api('/settings', 'POST', {
+				modules: mods,
+				settings: { role_lock_non_admins: document.getElementById('bcx-role-lock').checked }
+			}).then(function() { notify('Extensions & governance saved.'); });
+		});
+
+		document.getElementById('bcx-save-forms-btn').addEventListener('click', function() {
+			api('/settings', 'POST', {
+				settings: {
+					form_default_email: document.getElementById('bcx-form-email').value,
+					captcha_provider: document.getElementById('bcx-captcha-provider').value,
+					captcha_site_key: document.getElementById('bcx-captcha-key').value
+				}
+			}).then(function() { notify('Form settings saved.'); });
+		});
+
+		document.getElementById('bcx-purge-cache-btn').addEventListener('click', function() {
+			api('/cache/purge', 'POST', {}).then(function() { notify('JIT CSS cache purged.'); });
+		});
+
+		document.getElementById('bcx-import-json-btn').addEventListener('click', function() {
+			try {
+				var data = JSON.parse(document.getElementById('bcx-io-json').value);
+				api('/settings', 'POST', data).then(function() { notify('Configuration imported. Reloading...'); setTimeout(function() { location.reload(); }, 800); });
+			} catch (err) {
+				notify('Invalid JSON payload.');
+			}
+		});
+	})();
+	</script>
+	<?php
+}

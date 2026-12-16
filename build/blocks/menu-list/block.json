@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/menu-list",
+  "version": "0.6.0",
+  "title": "Food / Service Menu List",
+  "category": "shadcn-blocks",
+  "icon": "list-view",
+  "description": "Zero-JS restaurant or service price menu with item descriptions, badges, and dotted price leaders.",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "attributes": {
+    "sectionTitle": {
+      "type": "string",
+      "default": "Signature Menu"
+    },
+    "columns": {
+      "type": "number",
+      "default": 2
+    },
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "name": "Artisan Espresso",
+          "price": "$4.50",
+          "description": "Single-origin Ethiopian roast with velvety crema.",
+          "badge": "Popular"
+        },
+        {
+          "name": "Matcha Oat Latte",
+          "price": "$6.00",
+          "description": "Ceremonial-grade Uji matcha whisked over oat milk.",
+          "badge": "Vegan"
+        },
+        {
+          "name": "Avocado Sourdough",
+          "price": "$12.00",
+          "description": "Heirloom tomato, flaky sea salt, and chili oil.",
+          "badge": ""
+        }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

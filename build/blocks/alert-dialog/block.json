@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/alert-dialog",
+  "version": "0.5.0",
+  "title": "Alert Dialog",
+  "category": "shadcn-blocks",
+  "icon": "warning",
+  "description": "Shadcn confirmation/destructive modal dialog requiring explicit user acknowledgement.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "triggerLabel": {
+      "type": "string",
+      "default": "Delete Account"
+    },
+    "triggerVariant": {
+      "type": "string",
+      "default": "outline"
+    },
+    "title": {
+      "type": "string",
+      "default": "Are you absolutely sure?"
+    },
+    "description": {
+      "type": "string",
+      "default": "This action cannot be undone. This will permanently delete your data from our servers."
+    },
+    "cancelLabel": {
+      "type": "string",
+      "default": "Cancel"
+    },
+    "confirmLabel": {
+      "type": "string",
+      "default": "Continue"
+    },
+    "confirmUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "destructive": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

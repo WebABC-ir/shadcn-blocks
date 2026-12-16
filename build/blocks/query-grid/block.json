@@ -31,9 +31,25 @@
       "type": "number",
       "default": 3
     },
+    "layout": {
+      "type": "string",
+      "default": "grid"
+    },
     "showFilters": {
       "type": "boolean",
       "default": true
+    },
+    "showSearch": {
+      "type": "boolean",
+      "default": false
+    },
+    "showSort": {
+      "type": "boolean",
+      "default": false
+    },
+    "showCount": {
+      "type": "boolean",
+      "default": false
     },
     "showLoadMore": {
       "type": "boolean",
@@ -46,6 +62,10 @@
     "showMeta": {
       "type": "boolean",
       "default": true
+    },
+    "noResultsText": {
+      "type": "string",
+      "default": "No matching posts found."
     }
   },
   "editorScript": "file:./index.js",

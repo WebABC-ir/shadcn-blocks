@@ -9,26 +9,28 @@ $submit   = (string) ( $attributes['submitLabel'] ?? __( 'Send Message', 'shadcn
 $success  = (string) ( $attributes['successMessage'] ?? __( 'Thanks! Your message has been received.', 'shadcn-blocks' ) );
 $redirect = (string) ( $attributes['redirectUrl'] ?? '' );
 
-// Persist form delivery metadata transiently by form_id for secure server lookup (never expose recipient/webhook in HTML).
 set_transient(
 	'shadcn_blocks_form_cfg_' . $form_id,
 	array(
-		'recipient' => sanitize_email( (string) ( $attributes['recipientEmail'] ?? '' ) ),
-		'webhook'   => esc_url_raw( (string) ( $attributes['webhookUrl'] ?? '' ) ),
-		'save'      => ! empty( $attributes['saveEntry'] ),
-		'success'   => $success,
+		'recipient'    => sanitize_email( (string) ( $attributes['recipientEmail'] ?? '' ) ),
+		'webhook'      => esc_url_raw( (string) ( $attributes['webhookUrl'] ?? '' ) ),
+		'save'         => ! empty( $attributes['saveEntry'] ),
+		'success'      => $success,
+		'auto_respond' => ! empty( $attributes['autoRespond'] ),
+		'auto_subject' => sanitize_text_field( (string) ( $attributes['autoRespondSubject'] ?? '' ) ),
+		'auto_message' => sanitize_textarea_field( (string) ( $attributes['autoRespondMessage'] ?? '' ) ),
 	),
 	DAY_IN_SECONDS
 );
 ?>
 <form <?php echo get_block_wrapper_attributes( array(
-	'class'             => 'bcx-card bcx-card__inner bcx-form',
-	'data-form-id'      => $form_id,
-	'data-endpoint'     => esc_url_raw( rest_url( 'shadcn-blocks/v1/form/submit' ) ),
-	'data-nonce'        => wp_create_nonce( 'wp_rest' ),
-	'data-form-nonce'   => wp_create_nonce( 'shadcn_blocks_form_' . $form_id ),
-	'data-success-msg'  => $success,
-	'data-redirect'     => esc_url( $redirect ),
+	'class'              => 'bcx-card bcx-card__inner bcx-form',
+	'data-form-id'       => $form_id,
+	'data-endpoint'      => esc_url_raw( rest_url( 'shadcn-blocks/v1/form/submit' ) ),
+	'data-nonce'         => wp_create_nonce( 'wp_rest' ),
+	'data-form-nonce'    => wp_create_nonce( 'shadcn_blocks_form_' . $form_id ),
+	'data-success-msg'   => $success,
+	'data-redirect'      => esc_url( $redirect ),
 	'data-sending-label' => __( 'Sending...', 'shadcn-blocks' ),
 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<input type="text" name="bcx_hp" value="" tabindex="-1" autocomplete="off" style="position:absolute;inset-inline-start:-9999px;" aria-hidden="true" />
@@ -42,17 +44,34 @@ set_transient(
 			$req   = ! empty( $f['required'] );
 			$full  = 'half' !== ( $f['width'] ?? 'full' );
 			$fid   = wp_unique_id( 'bcx-f-' );
+			$sif   = sanitize_key( (string) ( $f['showIfField'] ?? '' ) );
+			$siv   = (string) ( $f['showIfValue'] ?? '' );
+
 			if ( 'hidden' === $type ) {
 				echo '<input type="hidden" name="' . esc_attr( $fname ) . '" value="' . esc_attr( $ph ) . '" />';
 				continue;
 			}
+			$cond_attrs = '' !== $sif
+				? ' data-show-if-field="' . esc_attr( $sif ) . '" data-show-if-value="' . esc_attr( $siv ) . '"'
+				: '';
 			?>
-			<div class="<?php echo $full ? 'bcx-form-field--full' : ''; ?>">
+			<div class="<?php echo $full ? 'bcx-form-field--full' : ''; ?>"<?php echo $cond_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 				<?php if ( 'checkbox' === $type ) : ?>
 					<label style="display:flex;align-items:center;gap:0.5rem;font-size:0.875rem;cursor:pointer;">
 						<input type="checkbox" name="<?php echo esc_attr( $fname ); ?>" value="1" <?php echo $req ? 'required' : ''; ?> />
 						<span><?php echo esc_html( $label ); ?></span>
 					</label>
+				<?php elseif ( 'radio' === $type ) : ?>
+					<?php $opts = array_filter( array_map( 'trim', explode( ',', (string) ( $f['options'] ?? '' ) ) ) ); ?>
+					<span class="bcx-label"><?php echo esc_html( $label ); ?><?php echo $req ? ' <span aria-hidden="true">*</span>' : ''; ?></span>
+					<div style="display:flex;flex-wrap:wrap;gap:0.875rem;">
+						<?php foreach ( $opts as $opt ) : ?>
+							<label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.875rem;cursor:pointer;">
+								<input type="radio" name="<?php echo esc_attr( $fname ); ?>" value="<?php echo esc_attr( $opt ); ?>" <?php echo $req ? 'required' : ''; ?> />
+								<span><?php echo esc_html( $opt ); ?></span>
+							</label>
+						<?php endforeach; ?>
+					</div>
 				<?php else : ?>
 					<label class="bcx-label" for="<?php echo esc_attr( $fid ); ?>">
 						<?php echo esc_html( $label ); ?><?php echo $req ? ' <span aria-hidden="true">*</span>' : ''; ?>
@@ -67,7 +86,7 @@ set_transient(
 							<?php endforeach; ?>
 						</select>
 					<?php else : ?>
-						<?php $html_type = in_array( $type, array( 'text', 'email', 'tel', 'url', 'number' ), true ) ? $type : 'text'; ?>
+						<?php $html_type = in_array( $type, array( 'text', 'email', 'tel', 'url', 'number', 'date', 'time' ), true ) ? $type : 'text'; ?>
 						<input id="<?php echo esc_attr( $fid ); ?>" type="<?php echo esc_attr( $html_type ); ?>" name="<?php echo esc_attr( $fname ); ?>" class="bcx-input" placeholder="<?php echo esc_attr( $ph ); ?>" <?php echo $req ? 'required' : ''; ?> />
 					<?php endif; ?>
 				<?php endif; ?>

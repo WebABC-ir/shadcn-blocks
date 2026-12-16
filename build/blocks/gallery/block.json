@@ -6,7 +6,7 @@
   "title": "Advanced Gallery",
   "category": "shadcn-blocks",
   "icon": "format-gallery",
-  "description": "Grid or Masonry image gallery with optional native dialog Lightbox.",
+  "description": "Grid, Masonry, Collage, Offset, Stacked, or Carousel gallery with optional native dialog Lightbox.",
   "supports": {
     "html": false,
     "align": [

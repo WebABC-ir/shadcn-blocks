@@ -30,6 +30,10 @@
     "avatarUrl": {
       "type": "string",
       "default": ""
+    },
+    "enableShareX": {
+      "type": "boolean",
+      "default": false
     }
   },
   "editorScript": "file:./index.js",

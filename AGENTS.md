@@ -4,7 +4,7 @@ Guide for AI coding agents working inside `wp-content/plugins/shadcn-blocks`.
 
 ## 1. Architecture & Core Principles
 
-- **Zero Frontend React Runtime:** Public pages NEVER load React, `@wordpress/element`, or jQuery. Every block uses `block.json` (`apiVersion: 3`) with `render.php` (SSR) and optional deferred vanilla ES2022+ `assets/js/*.js` loaded conditionally ONLY when a block requires interactivity.
+- **Zero Frontend React Runtime:** Public pages NEVER load React, `@wordpress/element`, or jQuery. Every one of the 48 blocks uses `block.json` (`apiVersion: 3`) with `render.php` (SSR) and optional deferred vanilla ES2022+ `assets/js/*.js` loaded conditionally ONLY when a block requires interactivity.
 - **100/100 Lighthouse Budget:**
   - `assets.php` registers styles/scripts without unconditionally enqueuing them on the frontend.
   - Each block's `render.php` calls `shadcn_blocks_enqueue_block_assets( ...$script_handles )`.

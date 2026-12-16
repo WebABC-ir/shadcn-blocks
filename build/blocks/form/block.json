@@ -70,6 +70,18 @@
     "saveEntry": {
       "type": "boolean",
       "default": true
+    },
+    "autoRespond": {
+      "type": "boolean",
+      "default": false
+    },
+    "autoRespondSubject": {
+      "type": "string",
+      "default": "We received your message"
+    },
+    "autoRespondMessage": {
+      "type": "string",
+      "default": "Thanks for contacting us. Our team will reply shortly."
     }
   },
   "editorScript": "file:./index.js",

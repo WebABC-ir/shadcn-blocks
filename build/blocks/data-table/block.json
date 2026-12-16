@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/data-table",
+  "version": "0.6.0",
+  "title": "Data Table",
+  "category": "shadcn-blocks",
+  "icon": "editor-table",
+  "description": "Structured shadcn Data Table with optional live search filter, clickable column sorting, and sticky header.",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "attributes": {
+    "headers": {
+      "type": "array",
+      "default": [
+        "Block",
+        "Category",
+        "JS Payload",
+        "Status"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "default": [
+        [
+          "Section",
+          "Layout",
+          "0 KB",
+          "Stable"
+        ],
+        [
+          "Query Grid",
+          "Dynamic",
+          "0.83 KB",
+          "Stable"
+        ],
+        [
+          "Form Builder",
+          "Forms",
+          "0.82 KB",
+          "Stable"
+        ]
+      ]
+    },
+    "searchable": {
+      "type": "boolean",
+      "default": true
+    },
+    "sortable": {
+      "type": "boolean",
+      "default": true
+    },
+    "striped": {
+      "type": "boolean",
+      "default": true
+    },
+    "stickyHeader": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

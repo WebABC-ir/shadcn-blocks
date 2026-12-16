@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/empty-state",
+  "version": "0.5.0",
+  "title": "Empty State",
+  "category": "shadcn-blocks",
+  "icon": "archive",
+  "description": "Zero-JS shadcn Empty State card with Lucide icon, copy, and primary/secondary actions.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "icon": {
+      "type": "string",
+      "default": "layers"
+    },
+    "title": {
+      "type": "string",
+      "default": "No projects created yet"
+    },
+    "description": {
+      "type": "string",
+      "default": "Get started by creating your first Shadcn Basecoat project or importing a starter pattern."
+    },
+    "primaryLabel": {
+      "type": "string",
+      "default": "Create Project"
+    },
+    "primaryUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "secondaryLabel": {
+      "type": "string",
+      "default": "Learn More"
+    },
+    "secondaryUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "dashed": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

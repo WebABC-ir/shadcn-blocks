@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/pagination",
+  "version": "0.6.0",
+  "title": "Shadcn Pagination",
+  "category": "shadcn-blocks",
+  "icon": "leftright",
+  "description": "Zero-JS semantic archive/query pagination styled with Basecoat buttons and RTL-mirrored arrows.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "align": {
+      "type": "string",
+      "default": "center"
+    },
+    "prevLabel": {
+      "type": "string",
+      "default": "Previous"
+    },
+    "nextLabel": {
+      "type": "string",
+      "default": "Next"
+    },
+    "midSize": {
+      "type": "number",
+      "default": 2
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

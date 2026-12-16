@@ -2,9 +2,12 @@
 defined( 'ABSPATH' ) || exit;
 
 $show_filters   = ! empty( $attributes['showFilters'] );
+$show_search    = ! empty( $attributes['showSearch'] );
+$show_sort      = ! empty( $attributes['showSort'] );
+$show_count     = ! empty( $attributes['showCount'] );
 $show_load_more = ! empty( $attributes['showLoadMore'] );
 
-if ( $show_filters || $show_load_more ) {
+if ( $show_filters || $show_load_more || $show_search || $show_sort ) {
 	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-query-grid' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
@@ -12,10 +15,12 @@ if ( $show_filters || $show_load_more ) {
 
 $post_type = sanitize_key( (string) ( $attributes['postType'] ?? 'post' ) );
 $taxonomy  = sanitize_key( (string) ( $attributes['taxonomy'] ?? 'category' ) );
+$layout    = in_array( $attributes['layout'] ?? 'grid', array( 'grid', 'list', 'masonry' ), true ) ? $attributes['layout'] : 'grid';
 $ppp       = max( 1, min( 24, absint( $attributes['postsPerPage'] ?? 6 ) ) );
-$cols      = max( 1, min( 4, absint( $attributes['columns'] ?? 3 ) ) );
+$cols      = 'list' === $layout ? 1 : max( 1, min( 4, absint( $attributes['columns'] ?? 3 ) ) );
 $excerpt   = ! empty( $attributes['showExcerpt'] );
 $meta      = ! empty( $attributes['showMeta'] );
+$no_res    = (string) ( $attributes['noResultsText'] ?? __( 'No matching posts found.', 'shadcn-blocks' ) );
 
 $result = shadcn_blocks_render_query_cards(
 	array(
@@ -41,11 +46,37 @@ $wrap_attrs = array(
 	'data-per-page'     => (string) $ppp,
 	'data-show-excerpt' => $excerpt ? '1' : '0',
 	'data-show-meta'    => $meta ? '1' : '0',
+	'data-no-results'   => $no_res,
 	'data-current-page' => '1',
 	'data-current-term' => '0',
+	'data-current-sort' => 'date_desc',
 );
+$grid_cls = 'bcx-query-grid' . ( 'masonry' === $layout ? ' bcx-query-grid--masonry' : '' );
 ?>
 <div <?php echo get_block_wrapper_attributes( $wrap_attrs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<?php if ( $show_search || $show_sort || $show_count ) : ?>
+		<div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;margin-block-end:1rem;">
+			<div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+				<?php if ( $show_search ) : ?>
+					<input type="search" class="bcx-input" data-bcx-q-search style="inline-size:15rem;" placeholder="<?php esc_attr_e( 'Search posts...', 'shadcn-blocks' ); ?>" />
+				<?php endif; ?>
+				<?php if ( $show_sort ) : ?>
+					<select class="bcx-select" data-bcx-q-sort style="inline-size:auto;">
+						<option value="date_desc"><?php esc_html_e( 'Newest First', 'shadcn-blocks' ); ?></option>
+						<option value="date_asc"><?php esc_html_e( 'Oldest First', 'shadcn-blocks' ); ?></option>
+						<option value="title_asc"><?php esc_html_e( 'Title A-Z', 'shadcn-blocks' ); ?></option>
+					</select>
+				<?php endif; ?>
+				<?php if ( $show_search || $show_sort || $show_filters ) : ?>
+					<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm" data-bcx-q-reset><?php esc_html_e( 'Reset', 'shadcn-blocks' ); ?></button>
+				<?php endif; ?>
+			</div>
+			<?php if ( $show_count ) : ?>
+				<span class="bcx-badge bcx-badge--secondary" data-bcx-q-count><?php echo esc_html( sprintf( __( '%d results', 'shadcn-blocks' ), (int) $result['found'] ) ); ?></span>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
+
 	<?php if ( $show_filters && is_array( $terms ) && ! empty( $terms ) ) : ?>
 		<div class="bcx-filter-pills" role="group" aria-label="<?php esc_attr_e( 'Filter posts', 'shadcn-blocks' ); ?>">
 			<button type="button" class="bcx-btn bcx-btn--sm" data-bcx-filter-term="0" aria-pressed="true"><?php esc_html_e( 'All', 'shadcn-blocks' ); ?></button>
@@ -57,8 +88,8 @@ $wrap_attrs = array(
 		</div>
 	<?php endif; ?>
 
-	<div class="bcx-query-grid" style="--bcx-q-cols-desktop:<?php echo esc_attr( (string) $cols ); ?>;--bcx-q-cols-tablet:<?php echo esc_attr( (string) min( 2, $cols ) ); ?>;--bcx-q-cols-mobile:1;">
-		<?php echo $result['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	<div class="<?php echo esc_attr( $grid_cls ); ?>" style="--bcx-q-cols-desktop:<?php echo esc_attr( (string) $cols ); ?>;--bcx-q-cols-tablet:<?php echo esc_attr( (string) min( 2, $cols ) ); ?>;--bcx-q-cols-mobile:1;">
+		<?php echo '' !== $result['html'] ? $result['html'] : '<p style="color:var(--muted-foreground);">' . esc_html( $no_res ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	</div>
 
 	<?php if ( $show_load_more && ! empty( $result['has_more'] ) ) : ?>

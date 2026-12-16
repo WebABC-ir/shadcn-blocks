@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/register-form",
+  "version": "0.6.0",
+  "title": "Registration Form",
+  "category": "shadcn-blocks",
+  "icon": "admin-users",
+  "description": "Front-end WordPress user registration card with honeypot, nonce, auto-login, and subscriber role guard.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "default": "Create an account"
+    },
+    "subtitle": {
+      "type": "string",
+      "default": "Enter your details below to register."
+    },
+    "submitLabel": {
+      "type": "string",
+      "default": "Create Account"
+    },
+    "autoLogin": {
+      "type": "boolean",
+      "default": true
+    },
+    "redirectUrl": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/popup",
+  "version": "0.6.0",
+  "title": "Popup / Trigger Modal",
+  "category": "shadcn-blocks",
+  "icon": "admin-page",
+  "description": "Native dialog popup with Click, Delay, Scroll %, or Exit-Intent triggers and frequency capping.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "triggerType": {
+      "type": "string",
+      "default": "click"
+    },
+    "buttonLabel": {
+      "type": "string",
+      "default": "Open Offer"
+    },
+    "title": {
+      "type": "string",
+      "default": "Special Announcement"
+    },
+    "description": {
+      "type": "string",
+      "default": "Subscribe or claim your offer below."
+    },
+    "delayMs": {
+      "type": "number",
+      "default": 3000
+    },
+    "scrollPct": {
+      "type": "number",
+      "default": 50
+    },
+    "frequencyHours": {
+      "type": "number",
+      "default": 24
+    },
+    "maxWidth": {
+      "type": "string",
+      "default": "32rem"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

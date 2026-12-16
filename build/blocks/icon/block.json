@@ -42,6 +42,10 @@
     "cardMode": {
       "type": "boolean",
       "default": true
+    },
+    "animation": {
+      "type": "string",
+      "default": "none"
     }
   },
   "editorScript": "file:./index.js",

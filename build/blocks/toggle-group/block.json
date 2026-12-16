@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/toggle-group",
+  "version": "0.6.0",
+  "title": "Toggle Group",
+  "category": "shadcn-blocks",
+  "icon": "button",
+  "description": "Single or multi-select shadcn Toggle Group buttons with optional panel switching.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "multi": {
+      "type": "boolean",
+      "default": false
+    },
+    "showPanels": {
+      "type": "boolean",
+      "default": true
+    },
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "label": "Monthly",
+          "content": "Billed monthly with instant cancellation."
+        },
+        {
+          "label": "Yearly",
+          "content": "Save 20% with annual billing."
+        },
+        {
+          "label": "Lifetime",
+          "content": "One-time license with lifetime updates."
+        }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

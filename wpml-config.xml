@@ -101,5 +101,20 @@
       <key name="subtitle" />
       <key name="submitLabel" />
     </gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/advanced-image" translate="1"><key name="alt" /><key name="caption" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/image-overlay" translate="1"><key name="eyebrow" /><key name="title" /><key name="subtitle" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/enhanced-text" translate="1"><key name="content" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/features" translate="1"><key name="items"><key name="*"><key name="badge" /><key name="title" /><key name="description" /><key name="linkLabel" /></key></key></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/steps" translate="1"><key name="items"><key name="*"><key name="badge" /><key name="title" /><key name="description" /></key></key></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/alert-dialog" translate="1"><key name="triggerLabel" /><key name="title" /><key name="description" /><key name="cancelLabel" /><key name="confirmLabel" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/tooltip" translate="1"><key name="triggerText" /><key name="tooltipText" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/hover-card" translate="1"><key name="triggerLabel" /><key name="title" /><key name="badge" /><key name="description" /><key name="footerMeta" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/empty-state" translate="1"><key name="title" /><key name="description" /><key name="primaryLabel" /><key name="secondaryLabel" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/toggle-group" translate="1"><key name="items"><key name="*"><key name="label" /><key name="content" /></key></key></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/popup" translate="1"><key name="buttonLabel" /><key name="title" /><key name="description" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/register-form" translate="1"><key name="title" /><key name="subtitle" /><key name="submitLabel" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/pagination" translate="1"><key name="prevLabel" /><key name="nextLabel" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/menu-list" translate="1"><key name="sectionTitle" /><key name="items"><key name="*"><key name="name" /><key name="price" /><key name="description" /><key name="badge" /></key></key></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/events" translate="1"><key name="items"><key name="*"><key name="title" /><key name="location" /></key></key></gutenberg-block>
   </gutenberg-blocks>
 </wpml-config>

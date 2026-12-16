@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/steps",
+  "version": "0.5.0",
+  "title": "Numbered Steps",
+  "category": "shadcn-blocks",
+  "icon": "editor-ol",
+  "description": "Zero-JS horizontal or vertical numbered process steps and onboarding stepper.",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "attributes": {
+    "layout": {
+      "type": "string",
+      "default": "horizontal"
+    },
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "number": "01",
+          "badge": "Install",
+          "title": "Activate Plugin",
+          "description": "Works alongside Shadcn theme or any WordPress block theme."
+        },
+        {
+          "number": "02",
+          "badge": "Style",
+          "title": "Pick Shadcn Style",
+          "description": "Choose Vega, Nova, Maia, Lyra, Mira, or Luma globally or per block."
+        },
+        {
+          "number": "03",
+          "badge": "Ship",
+          "title": "100/100 Lighthouse",
+          "description": "Zero React frontend runtime and deferred vanilla JS."
+        }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

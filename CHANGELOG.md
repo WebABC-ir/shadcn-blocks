@@ -3,41 +3,60 @@
 All notable changes to **Shadcn Basecoat Blocks** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-12-17
+
+### Added
+- Compiled production `build/` assets for all 48 blocks, expanded editor extensions, and minified Tailwind/Basecoat stylesheets.
+- Updated `README.md`, `CHANGELOG.md`, `AGENTS.md`, and `wpml-config.xml` for full 48-block coverage.
+
+## [0.7.0] - 2026-12-17
+
+### Added
+- Global Extensions upgrades: Per-Block Scoped Custom CSS (`bcxCustomCss`), Custom Positioning & Overflow (`bcxPosition`, `bcxTop`, `bcxInlineStart`, `bcxOverflow`), Hover Micro-Interactions (`lift`, `scale`, `glow`, `tilt-3d` via `tilt.js`), and expanded Conditional Display rules (`post_type`, `cookie_exists`).
+- 6 pre-built Block Patterns (`inc/patterns.php`) under category `Shadcn Basecoat`.
+- Per-Page Custom CSS meta box (`inc/page-assets.php`).
+- Standalone Coming Soon & Maintenance Mode (`inc/maintenance.php`) with `503`/`200` modes and admin bypass.
+- Global Custom CSS & Editor Canvas Width settings (`inc/tokens.php`, `inc/assets.php`, `inc/admin.php`).
+- Expanded WordPress Abilities API & MCP tools to 7 (`list-patterns`, `list-entries`).
+
+## [0.6.0] - 2026-12-17
+
+### Added
+- 9 interactive, dynamic, and utility blocks: `data-table`, `toggle-group`, `code-block`, `popup`, `register-form`, `dynamic-list`, `pagination`, `menu-list`, and `events` (manual + cached `.ics` iCal feeds).
+- Upgraded `query-grid` with live search, sort, result count, Grid/List/Masonry layouts, and Reset button.
+- Upgraded `form` with `radio`, `date`, `time` fields, live conditional field visibility (`showIfField`/`showIfValue`), and optional `autoRespond` email.
+- Added `POST /wp-json/shadcn-blocks/v1/auth/register` endpoint.
+
+## [0.5.0] - 2026-12-17
+
+### Added
+- 9 UI, media, and typography blocks: `advanced-image` (10 CSS/SVG blob masks), `image-overlay`, `enhanced-text`, `features`, `steps`, `alert-dialog`, `tooltip`, `hover-card`, and `empty-state`.
+- Upgraded `gallery` (`collage`, `offset`, `stacked`, `carousel` + per-image URLs), `icon` (6 SVG animations), `blockquote` (Click-to-Post on X), and `testimonial` (`scroller` layout + avatar images).
+
 ## [0.4.1] - 2026-12-17
 
 ### Fixed
 - Removed unused `sprintf` guard in `blocks/query-grid/edit.js`.
 
 ### Added
-- Compiled production `build/` assets for all 30 blocks, global editor extensions, and minified Tailwind/Basecoat stylesheets.
-- `uninstall.php`, `wpml-config.xml`, `README.md`, and `CHANGELOG.md`.
+- Compiled production `build/` assets for initial 30 blocks, global editor extensions, and minified Tailwind/Basecoat stylesheets.
 
 ## [0.4.0] - 2026-12-17
 
 ### Added
-- 5 dynamic, form, and utility blocks: `query-grid`, `timeline`, `form`, `login-form`, and `map`.
-- Global block extensions (`inc/block-extensions.php`, `src/extensions/index.js`): per-block Shadcn style override, responsive device visibility, conditional display rules, entrance animations, cross-page Copy/Paste Styles, and role-based design locks.
-- Dynamic content binding (`inc/dynamic-data.php`) for WP Core, Post Meta, ACF, Meta Box, Pods, Taxonomy, and WooCommerce.
-- `shadcn_form_entry` CPT, rate-limited AJAX submission handler, webhooks, and CSV export (`inc/forms.php`).
-- Public & admin REST API endpoints under `shadcn-blocks/v1` (`inc/rest-api.php`).
-- WordPress Abilities API (`wp_abilities_api_init`) & JSON-RPC 2.0 MCP Server (`inc/abilities-mcp.php`).
-- WP-CLI command suite `wp shadcn-blocks` (`inc/cli.php`).
+- Initial dynamic, form, and utility blocks (`query-grid`, `timeline`, `form`, `login-form`, `map`), global block extensions, REST API, Abilities/MCP server, and WP-CLI commands.
 
 ## [0.3.0] - 2026-12-17
 
 ### Added
-- 13 interactive, navigation, and marketing blocks: `slider`, `show-more`, `toast`, `table-of-contents`, `search`, `cta`, `testimonial`, `avatar-group`, `team-member`, `logo-cloud`, `countdown`, `counter`, and `social-share`.
-- 8 deferred modular vanilla JS files (`< 2 KB` each) and automatic `the_content` heading anchor injection for Table of Contents.
+- 13 interactive, navigation, and marketing blocks (`slider`, `show-more`, `toast`, `table-of-contents`, `search`, `cta`, `testimonial`, `avatar-group`, `team-member`, `logo-cloud`, `countdown`, `counter`, `social-share`).
 
 ## [0.2.0] - 2026-12-17
 
 ### Added
-- 12 layout, typography, and media blocks: `section`, `row`, `split-content`, `spacer`, `shape-divider`, `horizontal-scroller`, `heading`, `blockquote`, `icon-list`, `icon`, `gallery`, and `video-popup`.
-- 4 deferred modular vanilla JS files (`scroller.js`, `typed.js`, `lightbox.js`, `video-popup.js`).
+- 12 layout, typography, and media blocks (`section`, `row`, `split-content`, `spacer`, `shape-divider`, `horizontal-scroller`, `heading`, `blockquote`, `icon-list`, `icon`, `gallery`, `video-popup`).
 
 ## [0.1.0] - 2026-12-17
 
 ### Added
-- Initial plugin scaffold, Git repository, and copied WordPress Agent Skills (`.agents/skills/`).
-- 6 official Shadcn structural styles (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`) with live switcher and Basecoat tokens.
-- JIT Scoped CSS cache engine (`Shadcn_Blocks_JIT_CSS`), inline Lucide SVG icon registry, conditional asset loader, and shadcn/ui styled admin dashboard.
+- Initial plugin scaffold, Git repository, 6 official Shadcn structural styles (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`), JIT Scoped CSS cache, inline Lucide SVGs, conditional asset loader, and admin UI.

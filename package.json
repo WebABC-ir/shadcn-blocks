@@ -1,6 +1,6 @@
 {
   "name": "shadcn-blocks",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Shadcn Basecoat Blocks — Modern WordPress Gutenberg Block Suite delivering shadcn/ui styles (Vega, Nova, Maia, Lyra, Mira, Luma) via Basecoat with zero frontend React runtime.",
   "license": "GPL-2.0-or-later",
   "private": true,

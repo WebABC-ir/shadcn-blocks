@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/logo-cloud",
+  "version": "0.3.0",
+  "title": "Logo Cloud & Marquee",
+  "category": "shadcn-blocks",
+  "icon": "images-alt2",
+  "description": "Zero-JS client logo grid or pure-CSS infinite marquee respecting prefers-reduced-motion.",
+  "supports": { "html": false, "align": ["wide", "full"] },
+  "attributes": {
+    "title": { "type": "string", "default": "Trusted by engineering teams worldwide" },
+    "mode": { "type": "string", "default": "grid" },
+    "logos": {
+      "type": "array",
+      "default": [
+        { "name": "Acme Corp", "url": "" },
+        { "name": "Basecoat UI", "url": "" },
+        { "name": "CloudGrid", "url": "" },
+        { "name": "Vertex Labs", "url": "" },
+        { "name": "NovaStack", "url": "" }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

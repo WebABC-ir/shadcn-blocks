@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/counter",
+  "version": "0.3.0",
+  "title": "Stat Counter & Ring",
+  "category": "shadcn-blocks",
+  "icon": "chart-line",
+  "description": "Animated IntersectionObserver stat counter with optional linear bar or circular SVG progress ring.",
+  "supports": { "html": false },
+  "attributes": {
+    "target": { "type": "number", "default": 100 },
+    "prefix": { "type": "string", "default": "" },
+    "suffix": { "type": "string", "default": "/100" },
+    "decimals": { "type": "number", "default": 0 },
+    "label": { "type": "string", "default": "Lighthouse Performance Score" },
+    "visualMode": { "type": "string", "default": "ring" },
+    "progressPct": { "type": "number", "default": 100 }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

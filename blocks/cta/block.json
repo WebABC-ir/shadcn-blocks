@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/cta",
+  "version": "0.3.0",
+  "title": "Call to Action",
+  "category": "shadcn-blocks",
+  "icon": "megaphone",
+  "description": "Zero-JS conversion CTA banner with eyebrow badge, headline, copy, and dual actions.",
+  "supports": { "html": false, "align": ["wide", "full"] },
+  "attributes": {
+    "eyebrow": { "type": "string", "default": "Ready to ship?" },
+    "title": { "type": "string", "default": "Build with Shadcn Basecoat today" },
+    "description": { "type": "string", "default": "Zero frontend React overhead. 100/100 Lighthouse performance out of the box." },
+    "primaryLabel": { "type": "string", "default": "Get Started" },
+    "primaryUrl": { "type": "string", "default": "#" },
+    "secondaryLabel": { "type": "string", "default": "Documentation" },
+    "secondaryUrl": { "type": "string", "default": "#" },
+    "layout": { "type": "string", "default": "split" },
+    "surface": { "type": "string", "default": "card" }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

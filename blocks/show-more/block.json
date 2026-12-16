@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/show-more",
+  "version": "0.3.0",
+  "title": "Show More / Expand",
+  "category": "shadcn-blocks",
+  "icon": "arrow-down-alt2",
+  "description": "Collapsible content area with optional fade gradient and accessible expand/collapse button.",
+  "supports": { "html": false },
+  "attributes": {
+    "collapsedHeight": { "type": "number", "default": 160 },
+    "moreLabel": { "type": "string", "default": "Show more" },
+    "lessLabel": { "type": "string", "default": "Show less" },
+    "fadeMask": { "type": "boolean", "default": true }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/table-of-contents",
+  "version": "0.3.0",
+  "title": "Table of Contents",
+  "category": "shadcn-blocks",
+  "icon": "list-view",
+  "description": "Server-parsed H2-H4 heading outline with automatic anchor IDs and optional scrollspy.",
+  "supports": { "html": false },
+  "attributes": {
+    "title": { "type": "string", "default": "On This Page" },
+    "maxDepth": { "type": "number", "default": 3 },
+    "defaultOpen": { "type": "boolean", "default": true },
+    "scrollspy": { "type": "boolean", "default": true }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

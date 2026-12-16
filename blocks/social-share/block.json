@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/social-share",
+  "version": "0.3.0",
+  "title": "Social Share",
+  "category": "shadcn-blocks",
+  "icon": "share",
+  "description": "Zero-tracking native share URLs (X, LinkedIn, Facebook, WhatsApp, Email) with optional Copy Link.",
+  "supports": { "html": false },
+  "attributes": {
+    "label": { "type": "string", "default": "Share:" },
+    "showCopy": { "type": "boolean", "default": true }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

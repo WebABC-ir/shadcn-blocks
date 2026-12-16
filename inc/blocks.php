@@ -59,3 +59,28 @@ function shadcn_blocks_register_blocks(): void {
 	}
 }
 add_action( 'init', 'shadcn_blocks_register_blocks' );
+
+/**
+ * Inject deterministic anchor IDs into H2-H4 headings on singular posts for Table of Contents links.
+ */
+function shadcn_blocks_inject_heading_anchors( string $content ): string {
+	if ( ! is_singular() || false === stripos( $content, '<h' ) ) {
+		return $content;
+	}
+
+	return preg_replace_callback(
+		'/<h([2-4])([^>]*)>(.*?)<\/h\1>/is',
+		static function ( array $m ): string {
+			if ( preg_match( '/\bid\s*=/i', $m[2] ) ) {
+				return $m[0];
+			}
+			$id = sanitize_title( wp_strip_all_tags( $m[3] ) );
+			if ( '' === $id ) {
+				return $m[0];
+			}
+			return '<h' . $m[1] . ' id="' . esc_attr( $id ) . '"' . $m[2] . '>' . $m[3] . '</h' . $m[1] . '>';
+		},
+		$content
+	) ?? $content;
+}
+add_filter( 'the_content', 'shadcn_blocks_inject_heading_anchors', 12 );

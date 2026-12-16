@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/row",
+  "version": "0.2.0",
+  "title": "Multi-Column Row",
+  "category": "shadcn-blocks",
+  "icon": "columns",
+  "description": "Zero-JS responsive CSS Grid row with custom column ratios and mobile stacking order.",
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"],
+    "anchor": true
+  },
+  "attributes": {
+    "ratio": { "type": "string", "default": "equal-2" },
+    "tabletCols": { "type": "number", "default": 2 },
+    "mobileCols": { "type": "number", "default": 1 },
+    "gap": { "type": "string", "default": "1.5rem" },
+    "alignItems": { "type": "string", "default": "stretch" },
+    "reverseMobile": { "type": "boolean", "default": false }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

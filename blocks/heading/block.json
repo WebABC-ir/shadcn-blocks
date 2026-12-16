@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/heading",
+  "version": "0.2.0",
+  "title": "Advanced Heading",
+  "category": "shadcn-blocks",
+  "icon": "heading",
+  "description": "Semantic heading with eyebrow badge, gradient text, dynamic field binding, and optional typed strings.",
+  "supports": { "html": false, "align": ["left", "center", "right"], "anchor": true },
+  "attributes": {
+    "tag": { "type": "string", "default": "h2" },
+    "text": { "type": "string", "default": "Build modern interfaces faster" },
+    "eyebrow": { "type": "string", "default": "" },
+    "size": { "type": "string", "default": "lg" },
+    "align": { "type": "string", "default": "start" },
+    "gradient": { "type": "boolean", "default": false },
+    "typedWords": { "type": "string", "default": "" },
+    "dynamicSource": { "type": "string", "default": "none" },
+    "dynamicKey": { "type": "string", "default": "" }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

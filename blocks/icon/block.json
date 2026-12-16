@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/icon",
+  "version": "0.2.0",
+  "title": "Icon & Info Box",
+  "category": "shadcn-blocks",
+  "icon": "star-filled",
+  "description": "Zero-JS inline Lucide SVG or custom SVG icon with optional Info Box card.",
+  "supports": { "html": false },
+  "attributes": {
+    "icon": { "type": "string", "default": "sparkles" },
+    "customSvg": { "type": "string", "default": "" },
+    "shape": { "type": "string", "default": "rounded" },
+    "size": { "type": "number", "default": 22 },
+    "title": { "type": "string", "default": "Zero Runtime Overhead" },
+    "description": { "type": "string", "default": "Pure Basecoat CSS and inline SVGs with zero icon-font requests." },
+    "linkUrl": { "type": "string", "default": "" },
+    "cardMode": { "type": "boolean", "default": true }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

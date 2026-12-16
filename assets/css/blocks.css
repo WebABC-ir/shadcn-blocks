@@ -496,3 +496,160 @@
 
 .bcx-map-wrap { position: relative; overflow: hidden; border-radius: var(--bcx-radius); border: 1px solid var(--border); background-color: var(--muted); }
 .bcx-map-facade { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; block-size: 100%; padding: 1.5rem; text-align: center; }
+
+/* ==========================================================================
+   v0.5.0 New Blocks & Upgraded Layouts (Logical Properties)
+   ========================================================================== */
+
+/* Gallery Extended Layouts */
+.bcx-gallery--collage { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bcx-gallery--collage .bcx-gallery__item:first-child { grid-column: span 2; grid-row: span 2; }
+.bcx-gallery--offset { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.bcx-gallery--offset .bcx-gallery__item:nth-child(even) { margin-block-start: 2rem; }
+.bcx-gallery--stacked { grid-template-columns: 1fr; }
+.bcx-gallery--carousel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-block-end: 0.5rem; }
+.bcx-gallery--carousel .bcx-gallery__item { flex: 0 0 min(20rem, 82vw); scroll-snap-align: start; }
+@media (max-width: 639px) {
+  .bcx-gallery--collage, .bcx-gallery--offset { grid-template-columns: 1fr; }
+  .bcx-gallery--collage .bcx-gallery__item:first-child { grid-column: auto; grid-row: auto; }
+  .bcx-gallery--offset .bcx-gallery__item:nth-child(even) { margin-block-start: 0; }
+}
+
+/* SVG Animator Keyframes */
+.bcx-svg-anim--draw svg * {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: bcx-svg-draw 1.4s ease forwards;
+}
+@keyframes bcx-svg-draw { to { stroke-dashoffset: 0; } }
+.bcx-svg-anim--pulse svg { animation: bcx-pulse-soft 2.2s ease-in-out infinite; }
+@keyframes bcx-pulse-soft { 50% { transform: scale(1.08); opacity: 0.8; } }
+.bcx-svg-anim--float svg { animation: bcx-float 3s ease-in-out infinite; }
+@keyframes bcx-float { 50% { transform: translateY(-4px); } }
+.bcx-svg-anim--spin-slow svg { animation: bcx-spin 8s linear infinite; }
+@keyframes bcx-spin { to { transform: rotate(360deg); } }
+.bcx-svg-anim--scale-hover:hover svg { transform: scale(1.16); transition: transform 0.2s ease; }
+
+/* Advanced Image & 10 Masks */
+.bcx-adv-img__frame { position: relative; overflow: hidden; border-radius: var(--bcx-radius); background-color: var(--muted); }
+.bcx-adv-img__frame img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 0.3s ease, filter 0.3s ease; }
+.bcx-adv-img--hover-zoom:hover img { transform: scale(1.04); }
+.bcx-adv-img--hover-grayscale-to-color img { filter: grayscale(100%); }
+.bcx-adv-img--hover-grayscale-to-color:hover img { filter: grayscale(0%); }
+.bcx-adv-img--hover-brighten:hover img { filter: brightness(1.08); }
+.bcx-adv-img--mask-circle .bcx-adv-img__frame { border-radius: 9999px; }
+.bcx-adv-img--mask-squircle .bcx-adv-img__frame { border-radius: 24%; }
+.bcx-adv-img--mask-arch .bcx-adv-img__frame { border-start-start-radius: 9999px; border-start-end-radius: 9999px; border-end-start-radius: var(--bcx-radius); border-end-end-radius: var(--bcx-radius); }
+.bcx-adv-img--mask-pill .bcx-adv-img__frame { border-radius: 9999px; }
+.bcx-adv-img--mask-hexagon .bcx-adv-img__frame { clip-path: polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%); border-radius: 0; }
+.bcx-adv-img--mask-diamond .bcx-adv-img__frame { clip-path: polygon(50% 2%, 98% 50%, 50% 98%, 2% 50%); border-radius: 0; }
+.bcx-adv-img--mask-blob-1 .bcx-adv-img__frame { border-radius: 44% 56% 62% 38% / 44% 38% 62% 56%; }
+.bcx-adv-img--mask-blob-2 .bcx-adv-img__frame { border-radius: 63% 37% 41% 59% / 48% 58% 42% 52%; }
+.bcx-adv-img--mask-blob-3 .bcx-adv-img__frame { border-radius: 36% 64% 54% 46% / 59% 42% 58% 41%; }
+
+/* Image Overlay Card */
+.bcx-img-overlay {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--bcx-radius);
+  border: 1px solid var(--border);
+  background-color: #09090b;
+  color: #fafafa;
+  display: flex;
+  align-items: flex-end;
+}
+.bcx-img-overlay__bg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.bcx-img-overlay:hover .bcx-img-overlay__bg { transform: scale(1.04); }
+.bcx-img-overlay__scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(9, 9, 11, 0.85) 10%, rgba(9, 9, 11, 0.15) 75%); transition: opacity 0.25s ease; }
+.bcx-img-overlay__content { position: relative; z-index: 2; padding: var(--bcx-card-p, 1.5rem); display: flex; flex-direction: column; gap: 0.375rem; inline-size: 100%; transition: opacity 0.25s ease, transform 0.25s ease; }
+.bcx-img-overlay--hover-reveal .bcx-img-overlay__content,
+.bcx-img-overlay--hover-reveal .bcx-img-overlay__scrim { opacity: 0; }
+.bcx-img-overlay--hover-reveal:hover .bcx-img-overlay__content,
+.bcx-img-overlay--hover-reveal:hover .bcx-img-overlay__scrim,
+.bcx-img-overlay--hover-reveal:focus-within .bcx-img-overlay__content { opacity: 1; }
+
+/* Enhanced Editorial Text */
+.bcx-etext { column-count: var(--bcx-text-cols, 1); column-gap: 2rem; line-height: 1.7; font-size: 1rem; }
+.bcx-etext--lead { font-size: 1.1875rem; color: var(--muted-foreground); }
+.bcx-etext--highlight { padding: var(--bcx-card-p, 1.25rem); border-radius: var(--bcx-radius); background-color: var(--muted); border-inline-start: 3px solid var(--primary); }
+.bcx-etext--rule { column-rule: 1px solid var(--border); }
+.bcx-etext--dropcap::first-letter { float: inline-start; font-size: 3.1rem; line-height: 0.9; font-weight: 700; margin-inline-end: 0.5rem; margin-block-start: 0.15rem; color: var(--primary); }
+@media (max-width: 767px) { .bcx-etext { column-count: 1; } }
+
+/* Steps */
+.bcx-steps--horizontal { display: grid; gap: var(--bcx-gap, 1.25rem); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.bcx-steps--vertical { display: flex; flex-direction: column; gap: var(--bcx-gap, 1rem); }
+.bcx-steps__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2rem;
+  block-size: 2rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--bcx-badge-radius, 9999px);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Pure-CSS Tooltip & Hover Card */
+.bcx-tooltip-wrap, .bcx-hover-card-wrap { position: relative; display: inline-flex; align-items: center; }
+.bcx-tooltip {
+  position: absolute;
+  z-index: 650;
+  padding: 0.35rem 0.65rem;
+  border-radius: calc(var(--bcx-radius) - 2px);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+.bcx-tooltip--top { inset-block-end: calc(100% + 0.4rem); inset-inline-start: 50%; transform: translateX(-50%); }
+.bcx-tooltip--bottom { inset-block-start: calc(100% + 0.4rem); inset-inline-start: 50%; transform: translateX(-50%); }
+.bcx-tooltip--start { inset-inline-end: calc(100% + 0.4rem); inset-block-start: 50%; transform: translateY(-50%); }
+.bcx-tooltip--end { inset-inline-start: calc(100% + 0.4rem); inset-block-start: 50%; transform: translateY(-50%); }
+.bcx-tooltip-wrap:hover .bcx-tooltip,
+.bcx-tooltip-wrap:focus-within .bcx-tooltip { opacity: 1; visibility: visible; }
+
+.bcx-hover-card {
+  position: absolute;
+  inset-block-start: calc(100% + 0.45rem);
+  inset-inline-start: 0;
+  z-index: 650;
+  inline-size: min(20rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border-radius: var(--bcx-radius);
+  border: 1px solid var(--border);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--bcx-shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.25rem);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+.bcx-hover-card--end { inset-inline-start: auto; inset-inline-end: 0; }
+.bcx-hover-card-wrap:hover .bcx-hover-card,
+.bcx-hover-card-wrap:focus-within .bcx-hover-card { opacity: 1; visibility: visible; transform: translateY(0); }
+
+/* Empty State */
+.bcx-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: clamp(2rem, 5vw, 3.5rem) 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--bcx-radius);
+  background-color: var(--card);
+}
+.bcx-empty--dashed { border-style: dashed; background-color: transparent; }

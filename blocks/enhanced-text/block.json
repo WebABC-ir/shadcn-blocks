@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/enhanced-text",
+  "version": "0.5.0",
+  "title": "Enhanced Editorial Text",
+  "category": "shadcn-blocks",
+  "icon": "editor-alignleft",
+  "description": "Zero-JS multi-column body text with drop cap, column rules, and callout highlight variants.",
+  "supports": { "html": false },
+  "attributes": {
+    "content": { "type": "string", "default": "Shadcn Basecoat Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript." },
+    "columns": { "type": "number", "default": 1 },
+    "columnRule": { "type": "boolean", "default": false },
+    "dropCap": { "type": "boolean", "default": false },
+    "variant": { "type": "string", "default": "plain" }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

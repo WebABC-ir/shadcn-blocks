@@ -16,6 +16,8 @@ $card_mode = ! empty( $attributes['cardMode'] );
 $link_url  = (string) ( $attributes['linkUrl'] ?? '' );
 $title     = (string) ( $attributes['title'] ?? '' );
 $desc      = (string) ( $attributes['description'] ?? '' );
+$anims     = array( 'none', 'draw', 'pulse', 'float', 'spin-slow', 'scale-hover' );
+$anim      = in_array( $attributes['animation'] ?? 'none', $anims, true ) ? $attributes['animation'] : 'none';
 
 $wrap_cls  = 'bcx-icon-box' . ( $card_mode ? ' bcx-card bcx-card--hover bcx-card__inner' : '' );
 $badge_cls = 'bcx-icon-badge';
@@ -23,6 +25,9 @@ if ( 'circle' === $shape ) {
 	$badge_cls .= ' bcx-icon-badge--circle';
 } elseif ( 'primary' === $shape ) {
 	$badge_cls .= ' bcx-icon-badge--primary';
+}
+if ( 'none' !== $anim ) {
+	$badge_cls .= ' bcx-svg-anim--' . $anim;
 }
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => $wrap_cls ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>

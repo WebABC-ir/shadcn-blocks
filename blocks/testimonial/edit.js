@@ -1,12 +1,13 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, RangeControl, TextControl, TextareaControl, Button } from '@wordpress/components';
+import { PanelBody, RangeControl, SelectControl, TextControl, TextareaControl, Button } from '@wordpress/components';
 
 export default function Edit({ attributes, setAttributes }) {
-  const { items, columns } = attributes;
+  const { items, columns, layout } = attributes;
+  const isScroller = layout === 'scroller';
   const blockProps = useBlockProps({
-    className: 'bcx-row',
-    style: {
+    className: isScroller ? 'bcx-scroller' : 'bcx-row',
+    style: isScroller ? { '--bcx-scroller-item-w': '20rem' } : {
       '--bcx-cols-desktop': `repeat(${columns}, minmax(0, 1fr))`,
       '--bcx-cols-tablet': 'repeat(2, minmax(0, 1fr))',
       '--bcx-cols-mobile': '1fr'
@@ -19,7 +20,8 @@ export default function Edit({ attributes, setAttributes }) {
     <>
       <InspectorControls>
         <PanelBody title={__('Testimonials Settings', 'shadcn-blocks')}>
-          <RangeControl label={__('Columns', 'shadcn-blocks')} value={columns} min={1} max={3} onChange={(val) => setAttributes({ columns: val })} />
+          <SelectControl label={__('Layout', 'shadcn-blocks')} value={layout} options={[{ label: 'Grid', value: 'grid' }, { label: 'Horizontal Scroller', value: 'scroller' }]} onChange={(val) => setAttributes({ layout: val })} />
+          {!isScroller && <RangeControl label={__('Columns', 'shadcn-blocks')} value={columns} min={1} max={3} onChange={(val) => setAttributes({ columns: val })} />}
         </PanelBody>
         <PanelBody title={__('Testimonial Items', 'shadcn-blocks')}>
           {items.map((it, idx) => (
@@ -27,6 +29,7 @@ export default function Edit({ attributes, setAttributes }) {
               <TextareaControl label={__('Quote', 'shadcn-blocks')} value={it.quote} onChange={(v) => update(idx, 'quote', v)} />
               <TextControl label={__('Author', 'shadcn-blocks')} value={it.author} onChange={(v) => update(idx, 'author', v)} />
               <TextControl label={__('Role / Company', 'shadcn-blocks')} value={it.role} onChange={(v) => update(idx, 'role', v)} />
+              <TextControl label={__('Avatar Image URL (optional)', 'shadcn-blocks')} value={it.avatarUrl || ''} onChange={(v) => update(idx, 'avatarUrl', v)} />
               <RangeControl label={__('Rating (1-5)', 'shadcn-blocks')} value={it.rating || 5} min={1} max={5} onChange={(v) => update(idx, 'rating', v)} />
               <Button isDestructive variant="link" onClick={() => setAttributes({ items: items.filter((_, i) => i !== idx) })}>{__('Remove', 'shadcn-blocks')}</Button>
             </div>

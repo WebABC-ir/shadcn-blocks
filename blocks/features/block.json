@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/features",
+  "version": "0.5.0",
+  "title": "Features Showcase",
+  "category": "shadcn-blocks",
+  "icon": "screenoptions",
+  "description": "Zero-JS multi-column Features & Services Showcase grid with Lucide icons, badges, and action links.",
+  "supports": { "html": false, "align": ["wide", "full"] },
+  "attributes": {
+    "columns": { "type": "number", "default": 3 },
+    "surface": { "type": "string", "default": "card" },
+    "items": {
+      "type": "array",
+      "default": [
+        { "icon": "zap", "badge": "Fast", "title": "0 KB Static Pages", "description": "Zero React hydration overhead on public views.", "linkLabel": "Learn more", "linkUrl": "#" },
+        { "icon": "palette", "badge": "Styles", "title": "6 Shadcn Presets", "description": "Vega, Nova, Maia, Lyra, Mira, and Luma out of the box.", "linkLabel": "Explore", "linkUrl": "#" },
+        { "icon": "globe", "badge": "i18n", "title": "Native LTR & RTL", "description": "Built on pure CSS Logical Properties.", "linkLabel": "Read docs", "linkUrl": "#" }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

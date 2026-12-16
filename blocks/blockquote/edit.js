@@ -1,9 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls, RichText, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, TextControl, Button } from '@wordpress/components';
+import { PanelBody, SelectControl, TextControl, ToggleControl, Button } from '@wordpress/components';
 
 export default function Edit({ attributes, setAttributes }) {
-  const { quote, author, role, variant, avatarUrl } = attributes;
+  const { quote, author, role, variant, avatarUrl, enableShareX } = attributes;
   const cls = `bcx-quote${variant !== 'border' ? ` bcx-quote--${variant}` : ''}`;
   const blockProps = useBlockProps({ className: cls });
 
@@ -23,6 +23,7 @@ export default function Edit({ attributes, setAttributes }) {
           />
           <TextControl label={__('Author Name', 'shadcn-blocks')} value={author} onChange={(val) => setAttributes({ author: val })} />
           <TextControl label={__('Author Role / Source', 'shadcn-blocks')} value={role} onChange={(val) => setAttributes({ role: val })} />
+          <ToggleControl label={__('Show Click-to-Post on X Button', 'shadcn-blocks')} checked={enableShareX} onChange={(val) => setAttributes({ enableShareX: val })} />
           <MediaUploadCheck>
             <MediaUpload
               onSelect={(m) => setAttributes({ avatarUrl: m.url || '' })}

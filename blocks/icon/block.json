@@ -16,7 +16,8 @@
     "title": { "type": "string", "default": "Zero Runtime Overhead" },
     "description": { "type": "string", "default": "Pure Basecoat CSS and inline SVGs with zero icon-font requests." },
     "linkUrl": { "type": "string", "default": "" },
-    "cardMode": { "type": "boolean", "default": true }
+    "cardMode": { "type": "boolean", "default": true },
+    "animation": { "type": "string", "default": "none" }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

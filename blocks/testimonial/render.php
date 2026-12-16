@@ -3,17 +3,22 @@ defined( 'ABSPATH' ) || exit;
 
 shadcn_blocks_enqueue_block_assets();
 
-$items = is_array( $attributes['items'] ?? null ) ? $attributes['items'] : array();
-$cols  = max( 1, min( 3, absint( $attributes['columns'] ?? 2 ) ) );
-$style = sprintf( '--bcx-cols-desktop:repeat(%d, minmax(0, 1fr));--bcx-cols-tablet:repeat(%d, minmax(0, 1fr));--bcx-cols-mobile:1fr;', $cols, min( 2, $cols ) );
+$items    = is_array( $attributes['items'] ?? null ) ? $attributes['items'] : array();
+$scroller = 'scroller' === ( $attributes['layout'] ?? 'grid' );
+$cols     = max( 1, min( 3, absint( $attributes['columns'] ?? 2 ) ) );
+$cls      = $scroller ? 'bcx-scroller' : 'bcx-row';
+$style    = $scroller
+	? '--bcx-scroller-item-w:20rem;'
+	: sprintf( '--bcx-cols-desktop:repeat(%d, minmax(0, 1fr));--bcx-cols-tablet:repeat(%d, minmax(0, 1fr));--bcx-cols-mobile:1fr;', $cols, min( 2, $cols ) );
 ?>
-<div <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-row', 'style' => $style ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<div <?php echo get_block_wrapper_attributes( array( 'class' => $cls, 'style' => $style ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php foreach ( $items as $item ) : ?>
 		<?php
-		$author = (string) ( $item['author'] ?? '' );
-		$parts  = preg_split( '/\s+/', trim( $author ) ) ?: array();
-		$init   = strtoupper( substr( (string) ( $parts[0] ?? 'A' ), 0, 1 ) . substr( (string) ( $parts[1] ?? '' ), 0, 1 ) );
-		$stars  = max( 1, min( 5, absint( $item['rating'] ?? 5 ) ) );
+		$author     = (string) ( $item['author'] ?? '' );
+		$avatar_url = (string) ( $item['avatarUrl'] ?? '' );
+		$parts      = preg_split( '/\s+/', trim( $author ) ) ?: array();
+		$init       = strtoupper( substr( (string) ( $parts[0] ?? 'A' ), 0, 1 ) . substr( (string) ( $parts[1] ?? '' ), 0, 1 ) );
+		$stars      = max( 1, min( 5, absint( $item['rating'] ?? 5 ) ) );
 		?>
 		<article class="bcx-card bcx-card--hover bcx-card__inner" style="gap:0.875rem;">
 			<div style="display:flex;gap:0.2rem;color:var(--warning);" aria-label="<?php echo esc_attr( sprintf( __( '%d out of 5 stars', 'shadcn-blocks' ), $stars ) ); ?>">
@@ -23,7 +28,13 @@ $style = sprintf( '--bcx-cols-desktop:repeat(%d, minmax(0, 1fr));--bcx-cols-tabl
 			</div>
 			<p style="margin:0;font-size:0.9375rem;line-height:1.65;"><?php echo esc_html( (string) ( $item['quote'] ?? '' ) ); ?></p>
 			<div style="margin-block-start:auto;display:flex;align-items:center;gap:0.625rem;">
-				<span class="bcx-avatar bcx-avatar--sm" aria-hidden="true"><?php echo esc_html( $init ); ?></span>
+				<span class="bcx-avatar bcx-avatar--sm" aria-hidden="true">
+					<?php if ( '' !== $avatar_url ) : ?>
+						<img src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $author ); ?>" loading="lazy" decoding="async" />
+					<?php else : ?>
+						<?php echo esc_html( $init ); ?>
+					<?php endif; ?>
+				</span>
 				<div style="font-size:0.8125rem;">
 					<strong style="display:block;"><?php echo esc_html( $author ); ?></strong>
 					<?php if ( ! empty( $item['role'] ) ) : ?>

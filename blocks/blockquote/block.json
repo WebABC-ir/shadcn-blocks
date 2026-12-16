@@ -13,7 +13,8 @@
     "author": { "type": "string", "default": "Sara Jenkins" },
     "role": { "type": "string", "default": "Principal Engineer" },
     "variant": { "type": "string", "default": "border" },
-    "avatarUrl": { "type": "string", "default": "" }
+    "avatarUrl": { "type": "string", "default": "" },
+    "enableShareX": { "type": "boolean", "default": false }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

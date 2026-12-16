@@ -3,14 +3,15 @@ import { useBlockProps, InspectorControls, RichText } from '@wordpress/block-edi
 import { PanelBody, SelectControl, RangeControl, TextControl, TextareaControl, ToggleControl } from '@wordpress/components';
 
 export default function Edit({ attributes, setAttributes }) {
-  const { icon, customSvg, shape, size, title, description, linkUrl, cardMode } = attributes;
+  const { icon, customSvg, shape, size, title, description, linkUrl, cardMode, animation } = attributes;
   const icons = (window.shadcnBlocksConfig && window.shadcnBlocksConfig.icons) || ['sparkles', 'zap', 'shield', 'layers', 'code', 'rocket'];
   const blockProps = useBlockProps({ className: `bcx-icon-box${cardMode ? ' bcx-card bcx-card--hover bcx-card__inner' : ''}` });
 
   const badgeCls = [
     'bcx-icon-badge',
     shape === 'circle' ? 'bcx-icon-badge--circle' : '',
-    shape === 'primary' ? 'bcx-icon-badge--primary' : ''
+    shape === 'primary' ? 'bcx-icon-badge--primary' : '',
+    animation && animation !== 'none' ? `bcx-svg-anim--${animation}` : ''
   ].filter(Boolean).join(' ');
 
   return (
@@ -27,6 +28,19 @@ export default function Edit({ attributes, setAttributes }) {
               { label: 'Primary Filled', value: 'primary' }
             ]}
             onChange={(val) => setAttributes({ shape: val })}
+          />
+          <SelectControl
+            label={__('SVG Animation', 'shadcn-blocks')}
+            value={animation}
+            options={[
+              { label: 'None', value: 'none' },
+              { label: 'Stroke Draw', value: 'draw' },
+              { label: 'Pulse', value: 'pulse' },
+              { label: 'Float', value: 'float' },
+              { label: 'Spin Slow', value: 'spin-slow' },
+              { label: 'Scale Hover', value: 'scale-hover' }
+            ]}
+            onChange={(val) => setAttributes({ animation: val })}
           />
           <RangeControl label={__('Icon Size (px)', 'shadcn-blocks')} value={size} min={14} max={48} onChange={(val) => setAttributes({ size: val })} />
           <ToggleControl label={__('Render as Info Box Card', 'shadcn-blocks')} checked={cardMode} onChange={(val) => setAttributes({ cardMode: val })} />

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/tooltip",
+  "version": "0.5.0",
+  "title": "Tooltip",
+  "category": "shadcn-blocks",
+  "icon": "editor-help",
+  "description": "Zero-JS pure-CSS accessible hover & focus tooltip with logical placements.",
+  "supports": { "html": false },
+  "attributes": {
+    "triggerText": { "type": "string", "default": "Hover for details" },
+    "tooltipText": { "type": "string", "default": "Ships 0 KB of frontend JavaScript." },
+    "placement": { "type": "string", "default": "top" }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

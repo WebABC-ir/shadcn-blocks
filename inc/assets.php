@@ -30,6 +30,7 @@ function shadcn_blocks_get_script_handles(): array {
 		'shadcn-blocks-query-grid'     => '/assets/js/query-grid.js',
 		'shadcn-blocks-form'           => '/assets/js/form.js',
 		'shadcn-blocks-map'            => '/assets/js/map.js',
+		'shadcn-blocks-alert-dialog'   => '/assets/js/alert-dialog.js',
 	);
 }
 

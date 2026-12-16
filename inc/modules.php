@@ -194,6 +194,60 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '0 KB / < 0.5 KB',
 			'description' => __( 'OpenStreetMap or Google Maps embed with optional zero-KB click-to-load facade.', 'shadcn-blocks' ),
 		),
+		'advanced-image'      => array(
+			'title'       => __( 'Advanced Image & Mask', 'shadcn-blocks' ),
+			'category'    => 'media',
+			'js_budget'   => '0 KB / ~1.1 KB',
+			'description' => __( 'Image block with 10 CSS/SVG blob masks, overlays, hover filters, and optional lightbox.', 'shadcn-blocks' ),
+		),
+		'image-overlay'       => array(
+			'title'       => __( 'Image Overlay Card', 'shadcn-blocks' ),
+			'category'    => 'media',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Linked editorial media card with hover-reactive gradient overlay.', 'shadcn-blocks' ),
+		),
+		'enhanced-text'       => array(
+			'title'       => __( 'Enhanced Editorial Text', 'shadcn-blocks' ),
+			'category'    => 'typography',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Multi-column editorial text with column rules, drop caps, and highlight box.', 'shadcn-blocks' ),
+		),
+		'features'            => array(
+			'title'       => __( 'Features Showcase', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Multi-column product features and services showcase grid.', 'shadcn-blocks' ),
+		),
+		'steps'               => array(
+			'title'       => __( 'Numbered Steps', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Horizontal or vertical numbered process steps and onboarding stepper.', 'shadcn-blocks' ),
+		),
+		'alert-dialog'        => array(
+			'title'       => __( 'Alert Dialog', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '< 0.5 KB',
+			'description' => __( 'Shadcn confirmation/destructive modal dialog with explicit Cancel/Continue.', 'shadcn-blocks' ),
+		),
+		'tooltip'             => array(
+			'title'       => __( 'Tooltip', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Pure-CSS accessible hover and focus tooltip with logical placements.', 'shadcn-blocks' ),
+		),
+		'hover-card'          => array(
+			'title'       => __( 'Hover Card', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Pure-CSS floating profile or link preview card on hover/focus.', 'shadcn-blocks' ),
+		),
+		'empty-state'         => array(
+			'title'       => __( 'Empty State', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Shadcn empty-state card with icon, copy, and primary/secondary actions.', 'shadcn-blocks' ),
+		),
 	);
 }
 

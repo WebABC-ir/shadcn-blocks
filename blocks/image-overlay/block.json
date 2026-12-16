@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/image-overlay",
+  "version": "0.5.0",
+  "title": "Image Overlay Card",
+  "category": "shadcn-blocks",
+  "icon": "cover-image",
+  "description": "Zero-JS linked media card with eyebrow, title, subtitle, and hover-reactive gradient overlay.",
+  "supports": { "html": false },
+  "attributes": {
+    "imageUrl": { "type": "string", "default": "" },
+    "eyebrow": { "type": "string", "default": "Featured" },
+    "title": { "type": "string", "default": "Design Systems at Scale" },
+    "subtitle": { "type": "string", "default": "Zero runtime CSS tokens synced across WordPress." },
+    "linkUrl": { "type": "string", "default": "#" },
+    "variant": { "type": "string", "default": "gradient" },
+    "aspectRatio": { "type": "string", "default": "4/3" }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

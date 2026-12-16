@@ -12,10 +12,11 @@
     "items": {
       "type": "array",
       "default": [
-        { "quote": "Switching to Basecoat gave us 100/100 mobile Lighthouse scores overnight.", "author": "Maya Lin", "role": "CTO, Vercelio", "rating": 5 },
-        { "quote": "The 6 shadcn styles let us pivot from dense admin UI to spacious landing pages in one click.", "author": "David Park", "role": "Lead Designer", "rating": 5 }
+        { "quote": "Switching to Basecoat gave us 100/100 mobile Lighthouse scores overnight.", "author": "Maya Lin", "role": "CTO, Vercelio", "avatarUrl": "", "rating": 5 },
+        { "quote": "The 6 shadcn styles let us pivot from dense admin UI to spacious landing pages in one click.", "author": "David Park", "role": "Lead Designer", "avatarUrl": "", "rating": 5 }
       ]
     },
+    "layout": { "type": "string", "default": "grid" },
     "columns": { "type": "number", "default": 2 }
   },
   "editorScript": "file:./index.js",

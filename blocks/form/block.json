@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/form",
+  "version": "0.4.0",
+  "title": "Form Builder",
+  "category": "shadcn-blocks",
+  "icon": "feedback",
+  "description": "AJAX form builder with honeypot spam guard, CPT entry storage, email alerts, and webhooks.",
+  "supports": { "html": false },
+  "attributes": {
+    "formId": { "type": "string", "default": "contact-form" },
+    "fields": {
+      "type": "array",
+      "default": [
+        { "name": "name", "label": "Full Name", "type": "text", "placeholder": "Jane Doe", "required": true, "width": "half", "options": "" },
+        { "name": "email", "label": "Email Address", "type": "email", "placeholder": "jane@example.com", "required": true, "width": "half", "options": "" },
+        { "name": "message", "label": "Message", "type": "textarea", "placeholder": "How can we help?", "required": true, "width": "full", "options": "" }
+      ]
+    },
+    "submitLabel": { "type": "string", "default": "Send Message" },
+    "successMessage": { "type": "string", "default": "Thanks! Your message has been received." },
+    "recipientEmail": { "type": "string", "default": "" },
+    "webhookUrl": { "type": "string", "default": "" },
+    "redirectUrl": { "type": "string", "default": "" },
+    "saveEntry": { "type": "boolean", "default": true }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

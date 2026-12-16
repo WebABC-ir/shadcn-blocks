@@ -1,0 +1,298 @@
+<?php
+/**
+ * REST API Endpoints & Query Grid Card Renderer.
+ *
+ * @package ShadcnBlocks
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Render query cards HTML safely for SSR and REST AJAX filter/pagination.
+ *
+ * @param array<string, mixed> $args Query arguments.
+ * @return array{html: string, has_more: bool, found: int}
+ */
+function shadcn_blocks_render_query_cards( array $args ): array {
+	$public_types = get_post_types( array( 'public' => true ), 'names' );
+	$post_type    = sanitize_key( (string) ( $args['post_type'] ?? 'post' ) );
+	if ( ! in_array( $post_type, $public_types, true ) ) {
+		$post_type = 'post';
+	}
+
+	$taxonomy = sanitize_key( (string) ( $args['taxonomy'] ?? 'category' ) );
+	$term_id  = absint( $args['term'] ?? 0 );
+	$per_page = max( 1, min( 24, absint( $args['per_page'] ?? 6 ) ) );
+	$paged    = max( 1, absint( $args['paged'] ?? 1 ) );
+	$excerpt  = ! empty( $args['show_excerpt'] );
+	$meta     = ! empty( $args['show_meta'] );
+
+	$q_args = array(
+		'post_type'      => $post_type,
+		'post_status'    => 'publish',
+		'posts_per_page' => $per_page,
+		'paged'          => $paged,
+		'no_found_rows'  => false,
+	);
+
+	if ( $term_id > 0 && '' !== $taxonomy && taxonomy_exists( $taxonomy ) ) {
+		$q_args['tax_query'] = array(
+			array(
+				'taxonomy' => $taxonomy,
+				'field'    => 'term_id',
+				'terms'    => $term_id,
+			),
+		);
+	}
+
+	$query = new WP_Query( $q_args );
+	$html  = '';
+
+	if ( $query->have_posts() ) {
+		ob_start();
+		while ( $query->have_posts() ) {
+			$query->the_post();
+			$pid   = get_the_ID();
+			$thumb = get_the_post_thumbnail_url( $pid, 'medium_large' );
+			$words = str_word_count( wp_strip_all_tags( (string) get_post_field( 'post_content', $pid ) ) );
+			$mins  = max( 1, (int) ceil( $words / 200 ) );
+			$terms = ( '' !== $taxonomy && taxonomy_exists( $taxonomy ) ) ? get_the_terms( $pid, $taxonomy ) : array();
+			$badge = ( is_array( $terms ) && ! is_wp_error( $terms ) && ! empty( $terms ) ) ? $terms[0]->name : '';
+			?>
+			<article class="bcx-card bcx-card--hover">
+				<?php if ( $thumb ) : ?>
+					<div style="aspect-ratio:16/9;overflow:hidden;background:var(--muted);">
+						<img src="<?php echo esc_url( $thumb ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" style="inline-size:100%;block-size:100%;object-fit:cover;display:block;" loading="lazy" decoding="async" />
+					</div>
+				<?php endif; ?>
+				<div class="bcx-card__inner" style="display:flex;flex-direction:column;gap:0.625rem;flex:1;">
+					<?php if ( '' !== $badge ) : ?>
+						<span class="bcx-badge bcx-badge--secondary" style="align-self:flex-start;"><?php echo esc_html( $badge ); ?></span>
+					<?php endif; ?>
+					<h3 style="margin:0;font-size:1.0625rem;line-height:1.35;">
+						<a class="bcx-stretched-link" href="<?php the_permalink(); ?>" style="text-decoration:none;color:inherit;"><?php the_title(); ?></a>
+					</h3>
+					<?php if ( $excerpt ) : ?>
+						<p style="margin:0;font-size:0.875rem;color:var(--muted-foreground);line-height:1.55;"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 20 ) ); ?></p>
+					<?php endif; ?>
+					<?php if ( $meta ) : ?>
+						<div style="margin-block-start:auto;padding-block-start:0.5rem;font-size:0.75rem;color:var(--muted-foreground);display:flex;justify-content:space-between;gap:0.5rem;">
+							<span><?php echo esc_html( get_the_date() ); ?></span>
+							<span><?php echo esc_html( sprintf( __( '%d min read', 'shadcn-blocks' ), $mins ) ); ?></span>
+						</div>
+					<?php endif; ?>
+				</div>
+			</article>
+			<?php
+		}
+		wp_reset_postdata();
+		$html = (string) ob_get_clean();
+	}
+
+	return array(
+		'html'     => $html,
+		'has_more' => $paged < (int) $query->max_num_pages,
+		'found'    => (int) $query->found_posts,
+	);
+}
+
+/**
+ * Register shadcn-blocks/v1 REST routes.
+ */
+function shadcn_blocks_register_rest_routes(): void {
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/settings',
+		array(
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				'callback'            => static function (): WP_REST_Response {
+					return new WP_REST_Response(
+						array(
+							'settings'     => shadcn_blocks_get_settings(),
+							'active_style' => shadcn_blocks_get_active_style(),
+							'styles'       => shadcn_blocks_get_style_presets(),
+							'modules'      => shadcn_blocks_get_modules(),
+							'blocks'       => shadcn_blocks_get_enabled_blocks(),
+						),
+						200
+					);
+				},
+			),
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+					$body    = $request->get_json_params();
+					$body    = is_array( $body ) ? $body : array();
+					$current = shadcn_blocks_get_settings();
+
+					if ( ! empty( $body['settings'] ) && is_array( $body['settings'] ) ) {
+						$merged = array_merge( $current, $body['settings'] );
+					} else {
+						$merged = $current;
+					}
+
+					if ( ! empty( $body['css'] ) && is_string( $body['css'] ) ) {
+						$parsed = shadcn_blocks_parse_css_variables( $body['css'] );
+						if ( ! empty( $parsed['light'] ) ) {
+							$merged['custom_tokens_light'] = array_merge( (array) ( $merged['custom_tokens_light'] ?? array() ), $parsed['light'] );
+						}
+						if ( ! empty( $parsed['dark'] ) ) {
+							$merged['custom_tokens_dark'] = array_merge( (array) ( $merged['custom_tokens_dark'] ?? array() ), $parsed['dark'] );
+						}
+					}
+
+					$clean = shadcn_blocks_sanitize_settings( $merged );
+					update_option( 'shadcn_blocks_settings', $clean );
+
+					if ( ! empty( $body['modules'] ) && is_array( $body['modules'] ) ) {
+						$mods = shadcn_blocks_get_modules();
+						foreach ( $body['modules'] as $k => $v ) {
+							$key = sanitize_key( (string) $k );
+							if ( array_key_exists( $key, $mods ) ) {
+								$mods[ $key ] = (bool) $v;
+							}
+						}
+						update_option( 'shadcn_blocks_modules', $mods );
+					}
+
+					if ( ! empty( $body['blocks'] ) && is_array( $body['blocks'] ) ) {
+						foreach ( $body['blocks'] as $slug => $state ) {
+							shadcn_blocks_set_block_state( (string) $slug, (bool) $state );
+						}
+					}
+
+					shadcn_blocks_purge_jit_cache();
+
+					return new WP_REST_Response(
+						array(
+							'updated'  => true,
+							'settings' => $clean,
+							'modules'  => shadcn_blocks_get_modules(),
+							'blocks'   => shadcn_blocks_get_enabled_blocks(),
+						),
+						200
+					);
+				},
+			),
+		)
+	);
+
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/blocks',
+		array(
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				'callback'            => static fn(): WP_REST_Response => new WP_REST_Response(
+					array(
+						'catalog' => shadcn_blocks_get_block_catalog(),
+						'enabled' => shadcn_blocks_get_enabled_blocks(),
+					),
+					200
+				),
+			),
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+					$body   = $request->get_json_params();
+					$blocks = is_array( $body['blocks'] ?? null ) ? $body['blocks'] : array();
+					foreach ( $blocks as $slug => $state ) {
+						shadcn_blocks_set_block_state( (string) $slug, (bool) $state );
+					}
+					return new WP_REST_Response( array( 'enabled' => shadcn_blocks_get_enabled_blocks() ), 200 );
+				},
+			),
+		)
+	);
+
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/cache/purge',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+			'callback'            => static function (): WP_REST_Response {
+				shadcn_blocks_purge_jit_cache();
+				return new WP_REST_Response( array( 'purged' => true ), 200 );
+			},
+		)
+	);
+
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/query',
+		array(
+			'methods'             => WP_REST_Server::READABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				$result = shadcn_blocks_render_query_cards(
+					array(
+						'post_type'    => (string) $request->get_param( 'post_type' ),
+						'taxonomy'     => (string) $request->get_param( 'taxonomy' ),
+						'term'         => (int) $request->get_param( 'term' ),
+						'per_page'     => (int) $request->get_param( 'per_page' ),
+						'paged'        => (int) $request->get_param( 'paged' ),
+						'show_excerpt' => '1' === (string) $request->get_param( 'excerpt' ),
+						'show_meta'    => '1' === (string) $request->get_param( 'meta' ),
+					)
+				);
+				return new WP_REST_Response( $result, 200 );
+			},
+		)
+	);
+
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/form/submit',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				$payload = $request->get_json_params();
+				$payload = is_array( $payload ) ? $payload : array();
+				$form_id = sanitize_key( (string) ( $payload['form_id'] ?? '' ) );
+				$f_nonce = (string) ( $payload['nonce'] ?? '' );
+
+				if ( '' === $form_id || ! wp_verify_nonce( $f_nonce, 'shadcn_blocks_form_' . $form_id ) ) {
+					return new WP_REST_Response( array( 'success' => false, 'message' => __( 'Invalid security token.', 'shadcn-blocks' ) ), 403 );
+				}
+
+				$res = shadcn_blocks_process_form_submission( $payload );
+				if ( is_wp_error( $res ) ) {
+					$code = (int) ( $res->get_error_data()['status'] ?? 400 );
+					return new WP_REST_Response( array( 'success' => false, 'message' => $res->get_error_message() ), $code );
+				}
+				return new WP_REST_Response( $res, 200 );
+			},
+		)
+	);
+
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/form/entries',
+		array(
+			'methods'             => WP_REST_Server::READABLE,
+			'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+			'callback'            => static function (): WP_REST_Response {
+				$posts = get_posts( array( 'post_type' => 'shadcn_form_entry', 'posts_per_page' => 50, 'post_status' => 'publish' ) );
+				$out   = array();
+				foreach ( $posts as $p ) {
+					$out[] = array(
+						'id'      => $p->ID,
+						'title'   => $p->post_title,
+						'date'    => $p->post_date,
+						'form_id' => get_post_meta( $p->ID, '_shadcn_blocks_form_id', true ),
+						'fields'  => get_post_meta( $p->ID, '_shadcn_blocks_form_data', true ),
+					);
+				}
+				return new WP_REST_Response( array( 'entries' => $out ), 200 );
+			},
+		)
+	);
+}
+add_action( 'rest_api_init', 'shadcn_blocks_register_rest_routes' );

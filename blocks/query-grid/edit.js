@@ -1,0 +1,43 @@
+import { __ } from '@wordpress/i18n';
+import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
+import { PanelBody, TextControl, RangeControl, ToggleControl } from '@wordpress/components';
+
+export default function Edit({ attributes, setAttributes }) {
+  const { postType, taxonomy, postsPerPage, columns, showFilters, showLoadMore, showExcerpt, showMeta } = attributes;
+  const blockProps = useBlockProps({ className: 'bcx-query-wrap' });
+
+  return (
+    <>
+      <InspectorControls>
+        <PanelBody title={__('Query Grid Settings', 'shadcn-blocks')}>
+          <TextControl label={__('Post Type Slug', 'shadcn-blocks')} value={postType} onChange={(val) => setAttributes({ postType: val })} />
+          <TextControl label={__('Filter Taxonomy Slug', 'shadcn-blocks')} value={taxonomy} onChange={(val) => setAttributes({ taxonomy: val })} />
+          <RangeControl label={__('Posts Per Page', 'shadcn-blocks')} value={postsPerPage} min={1} max={24} onChange={(val) => setAttributes({ postsPerPage: val })} />
+          <RangeControl label={__('Desktop Columns', 'shadcn-blocks')} value={columns} min={1} max={4} onChange={(val) => setAttributes({ columns: val })} />
+          <ToggleControl label={__('Show Live Taxonomy Filters', 'shadcn-blocks')} checked={showFilters} onChange={(val) => setAttributes({ showFilters: val })} />
+          <ToggleControl label={__('Show Load More Button', 'shadcn-blocks')} checked={showLoadMore} onChange={(val) => setAttributes({ showLoadMore: val })} />
+          <ToggleControl label={__('Show Excerpt', 'shadcn-blocks')} checked={showExcerpt} onChange={(val) => setAttributes({ showExcerpt: val })} />
+          <ToggleControl label={__('Show Date & Reading Time', 'shadcn-blocks')} checked={showMeta} onChange={(val) => setAttributes({ showMeta: val })} />
+        </PanelBody>
+      </InspectorControls>
+      <div {...blockProps}>
+        {showFilters && (
+          <div className="bcx-filter-pills">
+            <span className="bcx-btn bcx-btn--sm">{__('All', 'shadcn-blocks')}</span>
+            <span className="bcx-btn bcx-btn--outline bcx-btn--sm">{__('Category 1', 'shadcn-blocks')}</span>
+            <span className="bcx-btn bcx-btn--outline bcx-btn--sm">{__('Category 2', 'shadcn-blocks')}</span>
+          </div>
+        )}
+        <div className="bcx-query-grid" style={{ '--bcx-q-cols-desktop': columns }}>
+          {[1, 2, 3].slice(0, columns).map((i) => (
+            <article key={i} className="bcx-card bcx-card--hover bcx-card__inner" style={{ gap: '0.5rem' }}>
+              <span className="bcx-badge bcx-badge--secondary" style={{ alignSelf: 'flex-start' }}>{postType}</span>
+              <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{sprintf ? `Sample ${postType} #${i}` : `Sample Entry #${i}`}</h3>
+              {showExcerpt && <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--muted-foreground)' }}>{__('Server-rendered post preview card.', 'shadcn-blocks')}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

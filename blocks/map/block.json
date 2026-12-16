@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/map",
+  "version": "0.4.0",
+  "title": "Privacy-First Map",
+  "category": "shadcn-blocks",
+  "icon": "location-alt",
+  "description": "OpenStreetMap or Google Maps embed with zero-KB click-to-load privacy facade.",
+  "supports": { "html": false },
+  "attributes": {
+    "provider": { "type": "string", "default": "osm" },
+    "query": { "type": "string", "default": "San Francisco, CA" },
+    "lat": { "type": "string", "default": "37.7749" },
+    "lng": { "type": "string", "default": "-122.4194" },
+    "zoom": { "type": "number", "default": 13 },
+    "height": { "type": "number", "default": 360 },
+    "facade": { "type": "boolean", "default": true }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

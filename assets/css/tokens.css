@@ -11,16 +11,16 @@
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
   --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted-foreground: #52525b;
   --accent: #f4f4f5;
   --accent-foreground: #18181b;
-  --destructive: #ef4444;
+  --destructive: #dc2626;
   --destructive-foreground: #fafafa;
   --info: #0284c7;
   --success: #16a34a;
   --warning: #d97706;
   --border: #e4e4e7;
-  --input: #e4e4e7;
+  --input: #71717a;
   --ring: #18181b;
   --radius: 0.5rem;
   --font-sans: var(--wp--preset--font-family--sans, ui-sans-serif, system-ui, -apple-system, sans-serif);
@@ -51,7 +51,7 @@
   --success: #4ade80;
   --warning: #fbbf24;
   --border: #27272a;
-  --input: #27272a;
+  --input: #71717a;
   --ring: #d4d4d8;
 }
 

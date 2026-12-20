@@ -705,3 +705,7 @@
 .bcx-hover-lift:hover { transform: translateY(-4px); box-shadow: var(--bcx-shadow-md); }
 .bcx-hover-scale:hover { transform: scale(1.02); }
 .bcx-hover-glow:hover { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent); }
+
+/* Accessibility focus & reduced-motion guards */
+[class^="bcx-"]:focus-visible, [class*=" bcx-"]:focus-visible { outline: 2px solid var(--ring, #18181b); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { [class^="bcx-"], [class*=" bcx-"] { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

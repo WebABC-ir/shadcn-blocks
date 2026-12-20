@@ -116,5 +116,12 @@
     <gutenberg-block type="shadcn-blocks/pagination" translate="1"><key name="prevLabel" /><key name="nextLabel" /></gutenberg-block>
     <gutenberg-block type="shadcn-blocks/menu-list" translate="1"><key name="sectionTitle" /><key name="items"><key name="*"><key name="name" /><key name="price" /><key name="description" /><key name="badge" /></key></key></gutenberg-block>
     <gutenberg-block type="shadcn-blocks/events" translate="1"><key name="items"><key name="*"><key name="title" /><key name="location" /></key></key></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/code-block" translate="1"><key name="filename" /><key name="code" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/data-table" translate="1"><key name="headers" /><key name="rows" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/gallery" translate="1"><key name="images"><key name="*"><key name="alt" /><key name="caption" /></key></key></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/map" translate="1"><key name="query" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/query-grid" translate="1"><key name="noResultsText" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/split-content" translate="1"><key name="mediaAlt" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/video-popup" translate="1"><key name="title" /></gutenberg-block>
   </gutenberg-blocks>
 </wpml-config>

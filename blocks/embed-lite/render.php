@@ -25,7 +25,7 @@ $wrapper = get_block_wrapper_attributes( array( 'class' => 'bcx-embed-lite' ) );
 	<?php if ( '' !== $poster ) : ?>
 		<img class="bcx-embed-lite__poster" src="<?php echo esc_url( $poster ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" decoding="async" />
 	<?php endif; ?>
-	<button type="button" class="bcx-embed-lite__play" aria-label="<?php echo esc_attr( $title ); ?>" onclick="var p=this.parentElement,f=document.createElement('iframe');f.src=p.getAttribute('data-embed-src');f.title=this.getAttribute('aria-label')||'Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;';p.replaceChildren(f);">
+	<button type="button" class="bcx-embed-lite__play" aria-label="<?php echo esc_attr( $title ); ?>">
 		<span aria-hidden="true">&#9654;</span>
 	</button>
 </div>

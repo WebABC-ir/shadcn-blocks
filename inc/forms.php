@@ -50,7 +50,7 @@ function shadcn_blocks_process_form_submission( array $payload ): array|WP_Error
 	}
 
 	// Simple IP rate limit (max 5 submissions per 60s).
-	$ip_hash  = md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) );
+	$ip_hash  = wp_hash( (string) ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) );
 	$rl_key   = 'shadcn_blocks_rl_' . $ip_hash;
 	$attempts = (int) get_transient( $rl_key );
 	if ( $attempts >= 5 ) {
@@ -125,7 +125,7 @@ function shadcn_blocks_process_form_submission( array $payload ): array|WP_Error
 	}
 
 	if ( '' !== $webhook && wp_http_validate_url( $webhook ) ) {
-		wp_remote_post(
+		wp_safe_remote_post(
 			$webhook,
 			array(
 				'timeout'  => 5,

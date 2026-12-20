@@ -4,16 +4,29 @@
 
   function renderResults(listEl, items) {
     if (!items.length) {
-      listEl.innerHTML = '<div style="padding:1rem;font-size:0.875rem;color:var(--muted-foreground);">No results found.</div>';
+      var empty = document.createElement('div');
+      empty.style.cssText = 'padding:1rem;font-size:0.875rem;color:var(--muted-foreground);';
+      empty.textContent = 'No results found.';
+      listEl.replaceChildren(empty);
       return;
     }
-    listEl.innerHTML = items.map(function (it) {
+    var nodes = items.map(function (it) {
       var a = document.createElement('a');
-      a.href = it.url || '#';
+      var href = '#';
+      if (it.url) {
+        try {
+          var parsed = new URL(it.url, window.location.origin);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            href = parsed.href;
+          }
+        } catch (_) {}
+      }
+      a.href = href;
       a.textContent = it.title || it.url || '';
       a.style.cssText = 'display:block;padding:0.55rem 0.75rem;border-radius:calc(var(--bcx-radius) - 2px);text-decoration:none;color:var(--foreground);font-size:0.875rem;';
-      return a.outerHTML;
-    }).join('');
+      return a;
+    });
+    listEl.replaceChildren.apply(listEl, nodes);
   }
 
   function wireSearch(root) {

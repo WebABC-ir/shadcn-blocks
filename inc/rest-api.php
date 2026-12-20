@@ -333,7 +333,7 @@ function shadcn_blocks_register_rest_routes(): void {
 					return new WP_REST_Response( array( 'success' => false, 'message' => __( 'Spam check failed.', 'shadcn-blocks' ) ), 400 );
 				}
 
-				$ip_hash = md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) );
+				$ip_hash = wp_hash( (string) ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) );
 				$rl_key  = 'shadcn_blocks_reg_rl_' . $ip_hash;
 				$tries   = (int) get_transient( $rl_key );
 				if ( $tries >= 5 ) {
@@ -364,7 +364,8 @@ function shadcn_blocks_register_rest_routes(): void {
 					return new WP_REST_Response( array( 'success' => false, 'message' => $user_id->get_error_message() ), 400 );
 				}
 
-				if ( ! empty( $body['auto_login'] ) ) {
+				// Do not trust client-supplied auto_login flags; require explicit server-side filter approval.
+				if ( apply_filters( 'shadcn_blocks_register_auto_login', false, (int) $user_id ) ) {
 					wp_set_current_user( (int) $user_id );
 					wp_set_auth_cookie( (int) $user_id );
 				}

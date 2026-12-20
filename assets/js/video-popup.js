@@ -4,11 +4,18 @@
 
   function toEmbedUrl(url) {
     if (!url) return '';
-    var yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
-    if (yt) return 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1';
-    var vm = url.match(/vimeo\.com\/(\d+)/);
-    if (vm) return 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1';
-    return url;
+    try {
+      var parsed = new URL(url, window.location.origin);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+      var safeHref = parsed.href;
+      var yt = safeHref.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+      if (yt) return 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1';
+      var vm = safeHref.match(/vimeo\.com\/(\d+)/);
+      if (vm) return 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1';
+      return safeHref;
+    } catch (_) {
+      return '';
+    }
   }
 
   document.addEventListener('click', function (e) {
@@ -22,10 +29,23 @@
     if (!dlg || !slot || !rawUrl) return;
 
     var embed = toEmbedUrl(rawUrl);
-    if (/\.(mp4|webm|ogg)(\?|$)/i.test(rawUrl)) {
-      slot.innerHTML = '<video src="' + embed.replace(/"/g, '&quot;') + '" controls autoplay playsinline style="width:100%;aspect-ratio:16/9;display:block;"></video>';
+    if (!embed) return;
+    slot.replaceChildren();
+    if (/\.(mp4|webm|ogg)(\?|$)/i.test(embed)) {
+      var video = document.createElement('video');
+      video.src = embed;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.style.cssText = 'width:100%;aspect-ratio:16/9;display:block;';
+      slot.appendChild(video);
     } else {
-      slot.innerHTML = '<iframe src="' + embed.replace(/"/g, '&quot;') + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;display:block;"></iframe>';
+      var iframe = document.createElement('iframe');
+      iframe.src = embed;
+      iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      iframe.allowFullscreen = true;
+      iframe.style.cssText = 'width:100%;aspect-ratio:16/9;border:0;display:block;';
+      slot.appendChild(iframe);
     }
 
     if (typeof dlg.showModal === 'function') dlg.showModal();

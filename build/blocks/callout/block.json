@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/callout",
+  "version": "0.8.0",
+  "title": "Callout",
+  "category": "shadcn-blocks",
+  "icon": "info-outline",
+  "description": "Inline editorial callout box for tips, notes, warnings, and destructive notices.",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "variant": {
+      "type": "string",
+      "default": "info"
+    },
+    "title": {
+      "type": "string",
+      "default": "Note"
+    },
+    "content": {
+      "type": "string",
+      "default": "Add helpful context or a warning message here."
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

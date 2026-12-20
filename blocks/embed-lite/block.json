@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/embed-lite",
+  "version": "0.8.0",
+  "title": "Lite Video Embed",
+  "category": "shadcn-blocks",
+  "icon": "video-alt3",
+  "description": "Zero-overhead facade embed for YouTube/Vimeo that loads iframe bytes only when clicked.",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide"
+    ]
+  },
+  "attributes": {
+    "url": {
+      "type": "string",
+      "default": ""
+    },
+    "posterUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "title": {
+      "type": "string",
+      "default": "Play video"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

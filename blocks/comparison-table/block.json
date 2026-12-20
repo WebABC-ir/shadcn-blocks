@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/comparison-table",
+  "version": "0.8.0",
+  "title": "Comparison Table",
+  "category": "shadcn-blocks",
+  "icon": "editor-table",
+  "description": "Responsive feature comparison matrix with check/cross indicators.",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "attributes": {
+    "columns": {
+      "type": "array",
+      "default": [
+        "Feature",
+        "Starter",
+        "Pro"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "default": [
+        [
+          "Custom domains",
+          "yes",
+          "yes"
+        ],
+        [
+          "Team roles",
+          "no",
+          "yes"
+        ],
+        [
+          "Priority support",
+          "no",
+          "yes"
+        ]
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

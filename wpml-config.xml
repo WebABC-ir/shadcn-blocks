@@ -123,5 +123,10 @@
     <gutenberg-block type="shadcn-blocks/query-grid" translate="1"><key name="noResultsText" /></gutenberg-block>
     <gutenberg-block type="shadcn-blocks/split-content" translate="1"><key name="mediaAlt" /></gutenberg-block>
     <gutenberg-block type="shadcn-blocks/video-popup" translate="1"><key name="title" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/callout" translate="1"><key name="title" /><key name="content" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/kbd" translate="1"><key name="label" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/comparison-table" translate="1"><key name="columns" /><key name="rows" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/before-after" translate="1"><key name="beforeAlt" /><key name="afterAlt" /></gutenberg-block>
+    <gutenberg-block type="shadcn-blocks/embed-lite" translate="1"><key name="title" /></gutenberg-block>
   </gutenberg-blocks>
 </wpml-config>

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/skeleton",
+  "version": "0.8.0",
+  "title": "Skeleton",
+  "category": "shadcn-blocks",
+  "icon": "editor-removeformatting",
+  "description": "Accessible loading placeholder primitive (text, card, avatar, or table rows).",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "variant": {
+      "type": "string",
+      "default": "card"
+    },
+    "lines": {
+      "type": "number",
+      "default": 3
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

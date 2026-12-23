@@ -1,0 +1,91 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/wc-product-grid",
+  "version": "0.9.2",
+  "title": "WC Product Grid",
+  "category": "shadcn-blocks",
+  "icon": "products",
+  "description": "Zero-React WooCommerce product grid with dynamic sale/stock/new badges, ratings, and optional Store API AJAX Add to Cart.",
+  "keywords": [
+    "woocommerce",
+    "products",
+    "shop",
+    "grid",
+    "shadcn"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "styles": [
+    {
+      "name": "default",
+      "label": "Card Grid",
+      "isDefault": true
+    },
+    {
+      "name": "minimal",
+      "label": "Minimal"
+    },
+    {
+      "name": "compact",
+      "label": "Compact"
+    }
+  ],
+  "attributes": {
+    "columns": {
+      "type": "number",
+      "default": 3
+    },
+    "perPage": {
+      "type": "number",
+      "default": 6
+    },
+    "source": {
+      "type": "string",
+      "default": "newest"
+    },
+    "category": {
+      "type": "string",
+      "default": ""
+    },
+    "showBadges": {
+      "type": "boolean",
+      "default": true
+    },
+    "showRating": {
+      "type": "boolean",
+      "default": true
+    },
+    "showAddToCart": {
+      "type": "boolean",
+      "default": true
+    },
+    "aspectRatio": {
+      "type": "string",
+      "default": "4/5"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

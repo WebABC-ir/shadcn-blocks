@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/wc-free-shipping-bar",
+  "version": "0.9.2",
+  "title": "WC Free Shipping Progress",
+  "category": "shadcn-blocks",
+  "icon": "awards",
+  "description": "Zero-JS WooCommerce free-shipping threshold progress bar computed from the live cart subtotal.",
+  "keywords": [
+    "woocommerce",
+    "shipping",
+    "progress",
+    "cart",
+    "shadcn"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true
+    }
+  },
+  "attributes": {
+    "threshold": {
+      "type": "number",
+      "default": 100
+    },
+    "remainingText": {
+      "type": "string",
+      "default": "Add {amount} more to unlock Free Shipping!"
+    },
+    "unlockedText": {
+      "type": "string",
+      "default": "You have unlocked Free Shipping!"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

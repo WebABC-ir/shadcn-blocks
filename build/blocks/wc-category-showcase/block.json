@@ -1,0 +1,75 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/wc-category-showcase",
+  "version": "0.9.2",
+  "title": "WC Category Showcase",
+  "category": "shadcn-blocks",
+  "icon": "category",
+  "description": "Zero-JS responsive WooCommerce product categories grid with thumbnails, product counts, and Shadcn style variations.",
+  "keywords": [
+    "woocommerce",
+    "categories",
+    "taxonomy",
+    "shop",
+    "shadcn"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "styles": [
+    {
+      "name": "default",
+      "label": "Card Grid",
+      "isDefault": true
+    },
+    {
+      "name": "pills",
+      "label": "Pill Strip"
+    }
+  ],
+  "attributes": {
+    "columns": {
+      "type": "number",
+      "default": 4
+    },
+    "limit": {
+      "type": "number",
+      "default": 8
+    },
+    "hideEmpty": {
+      "type": "boolean",
+      "default": true
+    },
+    "showCount": {
+      "type": "boolean",
+      "default": true
+    },
+    "parentOnly": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

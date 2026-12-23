@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/wc-mini-cart",
+  "version": "0.9.2",
+  "title": "WC Mini Cart Drawer",
+  "category": "shadcn-blocks",
+  "icon": "cart",
+  "description": "Zero-React slide-over WooCommerce cart drawer powered by native dialog and Store API with free-shipping meter.",
+  "keywords": [
+    "woocommerce",
+    "cart",
+    "mini-cart",
+    "drawer",
+    "shadcn"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    }
+  },
+  "attributes": {
+    "label": {
+      "type": "string",
+      "default": "Cart"
+    },
+    "title": {
+      "type": "string",
+      "default": "Your Cart"
+    },
+    "freeShippingThreshold": {
+      "type": "number",
+      "default": 100
+    },
+    "autoOpenOnAdd": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

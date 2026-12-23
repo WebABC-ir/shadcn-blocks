@@ -59,6 +59,18 @@
     return dialog;
   }
 
+  var preloaded = Object.create(null);
+
+  function preloadIdx(idx) {
+    if (items.length < 2) return;
+    var target = items[(idx + items.length) % items.length];
+    if (!target || !target.src || preloaded[target.src]) return;
+    preloaded[target.src] = true;
+    var im = new Image();
+    im.decoding = 'async';
+    im.src = target.src;
+  }
+
   function show(idx) {
     if (!items.length) return;
     activeIdx = (idx + items.length) % items.length;
@@ -70,6 +82,8 @@
     if (statusEl) {
       statusEl.textContent = (activeIdx + 1) + ' / ' + items.length;
     }
+    preloadIdx(activeIdx + 1);
+    preloadIdx(activeIdx - 1);
   }
 
   document.addEventListener('click', function (e) {

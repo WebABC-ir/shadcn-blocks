@@ -45,10 +45,17 @@
     }));
   }
 
+  var controllers = new WeakMap();
+
   function fetchGrid(wrap, termId, page, append) {
     var grid = wrap.querySelector('.bcx-query-grid');
     var url = buildUrl(wrap, termId, page);
     if (!grid || !url) return;
+
+    var prev = controllers.get(wrap);
+    if (prev) prev.abort();
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (ctrl) controllers.set(wrap, ctrl);
 
     var noResults = wrap.getAttribute('data-no-results') || 'No matching posts found.';
     var sortEl = wrap.querySelector('[data-bcx-q-sort]');
@@ -58,7 +65,7 @@
 
     var reqPromise = prefetchCache.has(url)
       ? prefetchCache.get(url)
-      : fetch(url).then(function (r) { return r.json(); });
+      : fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function (r) { return r.json(); });
     prefetchCache.delete(url);
 
     reqPromise.then(function (data) {
@@ -87,6 +94,8 @@
       if (loadBtn) {
         loadBtn.style.display = data.has_more ? '' : 'none';
       }
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') return;
     });
   }
 

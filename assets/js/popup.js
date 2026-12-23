@@ -51,12 +51,18 @@
     if (trig === 'delay') {
       setTimeout(function () { openPopup(wrap, dlg, uid, capHours); }, delay);
     } else if (trig === 'scroll') {
+      var ticking = false;
       var onScroll = function () {
-        var docH = document.documentElement.scrollHeight - window.innerHeight;
-        if (docH > 0 && (window.scrollY / docH) * 100 >= scrollPct) {
-          openPopup(wrap, dlg, uid, capHours);
-          window.removeEventListener('scroll', onScroll);
-        }
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          if (docH > 0 && (window.scrollY / docH) * 100 >= scrollPct) {
+            openPopup(wrap, dlg, uid, capHours);
+            window.removeEventListener('scroll', onScroll);
+          }
+        });
       };
       window.addEventListener('scroll', onScroll, { passive: true });
     } else if (trig === 'exit') {

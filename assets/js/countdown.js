@@ -57,8 +57,40 @@
       return true;
     }
 
+    var id = null;
+    var inView = true;
+
+    function stop() {
+      if (id) {
+        clearInterval(id);
+        id = null;
+      }
+    }
+
+    function sync() {
+      if (inView && !document.hidden) {
+        if (!tick()) {
+          stop();
+          return;
+        }
+        if (!id) {
+          id = setInterval(function () { if (!tick()) stop(); }, 1000);
+        }
+      } else {
+        stop();
+      }
+    }
+
     if (tick()) {
-      var id = setInterval(function () { if (!tick()) clearInterval(id); }, 1000);
+      document.addEventListener('visibilitychange', sync);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          inView = !!(entries[0] && entries[0].isIntersecting);
+          sync();
+        }, { threshold: 0.01 }).observe(wrap);
+      } else {
+        sync();
+      }
     }
   });
 })();

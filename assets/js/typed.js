@@ -20,8 +20,21 @@
     var wordIdx = 0;
     var charIdx = words[0].length;
     var deleting = true;
+    var timer = null;
+    var inView = true;
+
+    function schedule(ms) {
+      if (timer) clearTimeout(timer);
+      if (!inView || document.hidden) {
+        timer = null;
+        return;
+      }
+      timer = setTimeout(tick, ms);
+    }
 
     function tick() {
+      timer = null;
+      if (!inView || document.hidden) return;
       var current = String(words[wordIdx] || '');
       if (deleting) {
         charIdx--;
@@ -29,22 +42,39 @@
         if (charIdx <= 0) {
           deleting = false;
           wordIdx = (wordIdx + 1) % words.length;
-          setTimeout(tick, 320);
+          schedule(320);
           return;
         }
-        setTimeout(tick, 45);
+        schedule(45);
       } else {
         charIdx++;
         el.textContent = current.slice(0, charIdx);
         if (charIdx >= current.length) {
           deleting = true;
-          setTimeout(tick, 1800);
+          schedule(1800);
           return;
         }
-        setTimeout(tick, 75);
+        schedule(75);
       }
     }
 
-    setTimeout(tick, 1600);
+    function sync() {
+      if (inView && !document.hidden) {
+        if (!timer) schedule(320);
+      } else if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = !!(entries[0] && entries[0].isIntersecting);
+        sync();
+      }, { threshold: 0.01 }).observe(el);
+    } else {
+      schedule(1600);
+    }
   });
 })();

@@ -3,6 +3,17 @@
   window.__bcxVideoPopupInit = true;
 
   var lastTrigger = null;
+  var warmed = Object.create(null);
+
+  function preconnect(origin) {
+    if (!origin || warmed[origin]) return;
+    warmed[origin] = true;
+    var link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = origin;
+    link.crossOrigin = 'anonymous';
+    document.head.appendChild(link);
+  }
 
   function toEmbedUrl(url) {
     if (!url) return '';
@@ -19,6 +30,19 @@
       return '';
     }
   }
+
+  function warmVideo(target) {
+    var btn = target && target.closest ? target.closest('[data-bcx-video-open]') : null;
+    if (!btn) return;
+    var embed = toEmbedUrl(btn.getAttribute('data-video-url') || '');
+    if (!embed || /\.(mp4|webm|ogg)(\?|$)/i.test(embed)) return;
+    try {
+      preconnect(new URL(embed, window.location.origin).origin);
+    } catch (_) {}
+  }
+
+  document.addEventListener('pointerenter', function (e) { warmVideo(e.target); }, true);
+  document.addEventListener('focusin', function (e) { warmVideo(e.target); }, true);
 
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-bcx-video-open]');

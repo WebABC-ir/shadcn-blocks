@@ -102,16 +102,43 @@
       });
     }
 
-    function openDrawer() {
-      dialog.showModal();
-      req('/cart', 'GET').then(render);
+    var cartPromise = null;
+    var cartPromiseAt = 0;
+
+    function invalidateCartCache() {
+      cartPromise = null;
+      cartPromiseAt = 0;
     }
 
+    function prefetchCart() {
+      var now = Date.now();
+      if (cartPromise && (now - cartPromiseAt) < 5000) {
+        return cartPromise;
+      }
+      cartPromiseAt = now;
+      cartPromise = req('/cart', 'GET').catch(function () {
+        invalidateCartCache();
+        return null;
+      });
+      return cartPromise;
+    }
+
+    function openDrawer() {
+      dialog.showModal();
+      prefetchCart().then(function (data) {
+        invalidateCartCache();
+        if (data) render(data);
+      });
+    }
+
+    trigger.addEventListener('pointerenter', prefetchCart, { passive: true });
+    trigger.addEventListener('focusin', prefetchCart, { passive: true });
     trigger.addEventListener('click', openDrawer);
     if (closeBtn) closeBtn.addEventListener('click', function () { dialog.close(); });
     dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
 
     window.addEventListener('bcx:wc-cart-updated', function (e) {
+      invalidateCartCache();
       render(e.detail);
       if (root.getAttribute('data-auto-open') === '1' && !dialog.open) {
         dialog.showModal();

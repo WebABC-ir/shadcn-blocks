@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/accordion",
+  "version": "0.9.0",
+  "title": "Accordion & FAQ",
+  "category": "shadcn-blocks",
+  "icon": "list-view",
+  "description": "Zero-JS accessible accordion using native HTML details/summary with optional exclusive mode and FAQPage JSON-LD schema.",
+  "keywords": [
+    "accordion",
+    "faq",
+    "collapse",
+    "details",
+    "shadcn"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "styles": [
+    {
+      "name": "default",
+      "label": "Divided",
+      "isDefault": true
+    },
+    {
+      "name": "cards",
+      "label": "Separated Cards"
+    },
+    {
+      "name": "bordered",
+      "label": "Bordered Box"
+    }
+  ],
+  "attributes": {
+    "exclusive": {
+      "type": "boolean",
+      "default": true
+    },
+    "firstOpen": {
+      "type": "boolean",
+      "default": true
+    },
+    "faqSchema": {
+      "type": "boolean",
+      "default": false
+    },
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "question": "Does this load React on the frontend?",
+          "answer": "No. Every block renders on the server with clean HTML and zero frontend React runtime."
+        },
+        {
+          "question": "Does it support RTL languages?",
+          "answer": "Yes. All layout, spacing, borders, and icons use CSS logical properties for native RTL support."
+        }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php",
+  "style": "file:./style.css"
+}

@@ -1,0 +1,7 @@
+.bcx-reading-progress{position:fixed;inset-inline:0;block-size:var(--bcx-rp-h,3px);z-index:9999;pointer-events:none;background:transparent;}
+.bcx-reading-progress--top{inset-block-start:0;}
+.bcx-reading-progress--bottom{inset-block-end:0;}
+.bcx-reading-progress__bar{inline-size:100%;block-size:100%;background:var(--primary,#18181b);transform-origin:0 50%;transform:scaleX(0);}
+[dir="rtl"] .bcx-reading-progress__bar{transform-origin:100% 50%;}
+@supports (animation-timeline: scroll()){@keyframes bcx-scroll-progress{from{transform:scaleX(0);}to{transform:scaleX(1);}}.bcx-reading-progress__bar{animation:bcx-scroll-progress linear both;animation-timeline:scroll(root block);}}
+@media (prefers-reduced-motion:reduce){.bcx-reading-progress{display:none;}}

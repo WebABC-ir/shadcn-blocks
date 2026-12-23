@@ -1,0 +1,107 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+shadcn_blocks_enqueue_block_assets();
+
+$home_label    = (string) ( $attributes['homeLabel'] ?? __( 'Home', 'shadcn-blocks' ) );
+$separator     = (string) ( $attributes['separator'] ?? '/' );
+$show_current  = ! empty( $attributes['showCurrent'] );
+$output_schema = ! empty( $attributes['outputSchema'] );
+
+$trail = array(
+	array(
+		'name' => $home_label,
+		'url'  => home_url( '/' ),
+	),
+);
+
+if ( is_singular() ) {
+	$post_id = get_queried_object_id();
+	$pt      = get_post_type( $post_id );
+	if ( 'post' === $pt ) {
+		$cats = get_the_category( $post_id );
+		if ( ! empty( $cats ) ) {
+			$trail[] = array(
+				'name' => $cats[0]->name,
+				'url'  => (string) get_category_link( $cats[0]->term_id ),
+			);
+		}
+	} elseif ( 'page' === $pt ) {
+		$ancestors = array_reverse( get_post_ancestors( $post_id ) );
+		foreach ( $ancestors as $anc_id ) {
+			$trail[] = array(
+				'name' => get_the_title( $anc_id ),
+				'url'  => (string) get_permalink( $anc_id ),
+			);
+		}
+	} elseif ( $pt ) {
+		$pt_obj = get_post_type_object( $pt );
+		$arch   = get_post_type_archive_link( $pt );
+		if ( $pt_obj && $arch ) {
+			$trail[] = array(
+				'name' => $pt_obj->labels->name,
+				'url'  => (string) $arch,
+			);
+		}
+	}
+	if ( $show_current ) {
+		$trail[] = array(
+			'name' => get_the_title( $post_id ),
+			'url'  => '',
+		);
+	}
+} elseif ( is_category() || is_tag() || is_tax() ) {
+	$term = get_queried_object();
+	if ( $term instanceof WP_Term && $show_current ) {
+		$trail[] = array(
+			'name' => $term->name,
+			'url'  => '',
+		);
+	}
+} elseif ( is_search() && $show_current ) {
+	$trail[] = array(
+		'name' => sprintf( __( 'Search: %s', 'shadcn-blocks' ), get_search_query() ),
+		'url'  => '',
+	);
+} elseif ( is_archive() && $show_current ) {
+	$trail[] = array(
+		'name' => wp_strip_all_tags( get_the_archive_title() ),
+		'url'  => '',
+	);
+}
+
+$wrapper = get_block_wrapper_attributes( array(
+	'class'      => 'bcx-breadcrumbs',
+	'aria-label' => __( 'Breadcrumb', 'shadcn-blocks' ),
+) );
+$total = count( $trail );
+$schema_items = array();
+?>
+<nav <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<ol class="bcx-breadcrumbs__list">
+		<?php foreach ( $trail as $i => $crumb ) : ?>
+			<?php
+			$is_last = ( $i === $total - 1 );
+			$schema_items[] = array_filter( array(
+				'@type'    => 'ListItem',
+				'position' => $i + 1,
+				'name'     => wp_strip_all_tags( (string) $crumb['name'] ),
+				'item'     => ! empty( $crumb['url'] ) ? esc_url_raw( (string) $crumb['url'] ) : null,
+			) );
+			?>
+			<?php if ( $i > 0 ) : ?>
+				<li class="bcx-breadcrumbs__sep" aria-hidden="true"><?php echo esc_html( $separator ); ?></li>
+			<?php endif; ?>
+			<li<?php echo $is_last ? ' class="is-current" aria-current="page"' : ''; ?>>
+				<?php if ( ! $is_last && ! empty( $crumb['url'] ) ) : ?>
+					<a href="<?php echo esc_url( (string) $crumb['url'] ); ?>"><?php echo esc_html( (string) $crumb['name'] ); ?></a>
+				<?php else : ?>
+					<span><?php echo esc_html( (string) $crumb['name'] ); ?></span>
+				<?php endif; ?>
+			</li>
+		<?php endforeach; ?>
+	</ol>
+</nav>
+<?php if ( $output_schema && count( $schema_items ) > 1 ) : ?>
+	<script type="application/ld+json"><?php echo wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $schema_items ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?></script>
+<?php endif; ?>

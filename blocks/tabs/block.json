@@ -1,0 +1,81 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/tabs",
+  "version": "0.9.0",
+  "title": "Tabs",
+  "category": "shadcn-blocks",
+  "icon": "table-row-before",
+  "description": "Accessible shadcn/ui tabs with keyboard navigation, RTL arrow support, and optional URL hash sync.",
+  "keywords": [
+    "tabs",
+    "switcher",
+    "panels",
+    "shadcn"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "styles": [
+    {
+      "name": "default",
+      "label": "Segmented Pill",
+      "isDefault": true
+    },
+    {
+      "name": "underline",
+      "label": "Underline"
+    },
+    {
+      "name": "vertical",
+      "label": "Vertical"
+    }
+  ],
+  "attributes": {
+    "syncHash": {
+      "type": "boolean",
+      "default": false
+    },
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "label": "Overview",
+          "slug": "overview",
+          "content": "Clean server-rendered tabs styled with Basecoat tokens."
+        },
+        {
+          "label": "Features",
+          "slug": "features",
+          "content": "Full keyboard navigation with ArrowLeft, ArrowRight, Home, and End."
+        },
+        {
+          "label": "Specs",
+          "slug": "specs",
+          "content": "Zero React on the frontend and native RTL support."
+        }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php",
+  "style": "file:./style.css"
+}

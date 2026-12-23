@@ -1,0 +1,104 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/pricing-table",
+  "version": "0.9.0",
+  "title": "Pricing Table",
+  "category": "shadcn-blocks",
+  "icon": "money-alt",
+  "description": "SaaS pricing cards with optional Monthly/Annual billing toggle, highlighted tier badge, feature checkmarks, and CTA buttons.",
+  "keywords": [
+    "pricing",
+    "plans",
+    "saas",
+    "tiers",
+    "shadcn"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "attributes": {
+    "showBillingToggle": {
+      "type": "boolean",
+      "default": true
+    },
+    "monthlyLabel": {
+      "type": "string",
+      "default": "Monthly"
+    },
+    "annualLabel": {
+      "type": "string",
+      "default": "Annual"
+    },
+    "annualBadge": {
+      "type": "string",
+      "default": "Save 20%"
+    },
+    "plans": {
+      "type": "array",
+      "default": [
+        {
+          "name": "Starter",
+          "description": "For personal sites and quick launches.",
+          "monthlyPrice": "$0",
+          "annualPrice": "$0",
+          "monthlyPeriod": "/mo",
+          "annualPeriod": "/yr",
+          "badge": "",
+          "featured": false,
+          "features": "60 Gutenberg blocks\n8 Shadcn structural styles\nZero frontend React",
+          "ctaLabel": "Get Started",
+          "ctaUrl": "#"
+        },
+        {
+          "name": "Pro",
+          "description": "For agencies and high-converting stores.",
+          "monthlyPrice": "$29",
+          "annualPrice": "$279",
+          "monthlyPeriod": "/mo",
+          "annualPeriod": "/yr",
+          "badge": "Most Popular",
+          "featured": true,
+          "features": "Everything in Starter\nDynamic data & ACF bindings\nPriority support & updates",
+          "ctaLabel": "Start Free Trial",
+          "ctaUrl": "#"
+        },
+        {
+          "name": "Enterprise",
+          "description": "Custom SLAs and multi-site governance.",
+          "monthlyPrice": "$99",
+          "annualPrice": "$949",
+          "monthlyPeriod": "/mo",
+          "annualPeriod": "/yr",
+          "badge": "",
+          "featured": false,
+          "features": "Unlimited WordPress sites\nRole-based design lock\nDedicated engineering channel",
+          "ctaLabel": "Contact Sales",
+          "ctaUrl": "#"
+        }
+      ]
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php",
+  "style": "file:./style.css"
+}

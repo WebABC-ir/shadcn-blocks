@@ -1,0 +1,5 @@
+.bcx-breadcrumbs__list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;font-size:0.875rem;color:var(--muted-foreground);}
+.bcx-breadcrumbs__list a{color:inherit;text-decoration:none;}
+.bcx-breadcrumbs__list a:hover{color:var(--foreground);text-decoration:underline;}
+.bcx-breadcrumbs__list .is-current{color:var(--foreground);font-weight:500;}
+.bcx-breadcrumbs__sep{opacity:0.55;}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/drawer",
+  "version": "0.9.0",
+  "title": "Drawer / Sheet",
+  "category": "shadcn-blocks",
+  "icon": "align-pull-right",
+  "description": "Accessible slide-over sheet/drawer using native HTML dialog with InnerBlocks content and RTL-logical slide direction.",
+  "keywords": [
+    "drawer",
+    "sheet",
+    "offcanvas",
+    "sidebar",
+    "dialog",
+    "shadcn"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "attributes": {
+    "triggerLabel": {
+      "type": "string",
+      "default": "Open Drawer"
+    },
+    "triggerVariant": {
+      "type": "string",
+      "default": "outline"
+    },
+    "title": {
+      "type": "string",
+      "default": "Panel Details"
+    },
+    "description": {
+      "type": "string",
+      "default": ""
+    },
+    "side": {
+      "type": "string",
+      "default": "end"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php",
+  "style": "file:./style.css"
+}

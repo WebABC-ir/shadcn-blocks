@@ -5,6 +5,11 @@ import { InspectorControls, BlockControls } from '@wordpress/block-editor';
 import { PanelBody, SelectControl, ToggleControl, TextControl, TextareaControl, RangeControl, ToolbarGroup, ToolbarButton } from '@wordpress/components';
 
 const STYLE_CLIPBOARD_KEY = 'shadcn_blocks_copied_style';
+const BCX_EXT_KEYS = [
+  'bcxStylePreset', 'bcxSurface', 'bcxHideDesktop', 'bcxHideTablet', 'bcxHideMobile',
+  'bcxAnimation', 'bcxAnimDelay', 'bcxHoverEffect', 'bcxPosition', 'bcxTop',
+  'bcxInlineStart', 'bcxOverflow', 'bcxZIndex', 'bcxMaxWidth', 'bcxCustomCss'
+];
 
 addFilter(
   'blocks.registerBlockType',
@@ -16,6 +21,7 @@ addFilter(
       attributes: {
         ...settings.attributes,
         bcxStylePreset: { type: 'string', default: 'inherit' },
+        bcxSurface: { type: 'string', default: 'none' },
         bcxHideDesktop: { type: 'boolean', default: false },
         bcxHideTablet: { type: 'boolean', default: false },
         bcxHideMobile: { type: 'boolean', default: false },
@@ -55,13 +61,20 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
 
     const copyStyles = () => {
       try {
-        const copyable = { ...attributes };
-        delete copyable.text;
-        delete copyable.title;
-        delete copyable.description;
-        delete copyable.items;
-        delete copyable.fields;
-        delete copyable.anchor;
+        const copyable = {};
+        if (isPluginBlock) {
+          Object.assign(copyable, attributes);
+          delete copyable.text;
+          delete copyable.title;
+          delete copyable.description;
+          delete copyable.items;
+          delete copyable.fields;
+          delete copyable.anchor;
+        } else {
+          BCX_EXT_KEYS.forEach((k) => {
+            if (attributes[k] !== undefined) copyable[k] = attributes[k];
+          });
+        }
         localStorage.setItem(STYLE_CLIPBOARD_KEY, JSON.stringify({ blockName: name, attrs: copyable }));
       } catch (e) {}
     };
@@ -71,8 +84,15 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
         const raw = localStorage.getItem(STYLE_CLIPBOARD_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.attrs) {
+        if (!parsed || !parsed.attrs) return;
+        if (parsed.blockName === name) {
           setAttributes(parsed.attrs);
+        } else {
+          const shared = {};
+          BCX_EXT_KEYS.forEach((k) => {
+            if (parsed.attrs[k] !== undefined) shared[k] = parsed.attrs[k];
+          });
+          if (Object.keys(shared).length) setAttributes(shared);
         }
       } catch (e) {}
     };
@@ -80,7 +100,7 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
     return (
       <>
         <BlockEdit {...props} />
-        {isSelected && isPluginBlock && mods['copy-paste-styles'] !== false && (
+        {isSelected && mods['copy-paste-styles'] !== false && (
           <BlockControls>
             <ToolbarGroup>
               <ToolbarButton icon="admin-page" label={__('Copy Shadcn Styles', 'shadcn-blocks')} onClick={copyStyles} />
@@ -97,6 +117,18 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
                   value={attributes.bcxStylePreset || 'inherit'}
                   options={styleOptions}
                   onChange={(val) => setAttributes({ bcxStylePreset: val })}
+                />
+                <SelectControl
+                  label={__('Shadcn Surface Variant', 'shadcn-blocks')}
+                  value={attributes.bcxSurface || 'none'}
+                  options={[
+                    { label: __('None', 'shadcn-blocks'), value: 'none' },
+                    { label: __('Card Surface', 'shadcn-blocks'), value: 'card' },
+                    { label: __('Muted Surface', 'shadcn-blocks'), value: 'muted' },
+                    { label: __('Bordered Frame', 'shadcn-blocks'), value: 'bordered' },
+                    { label: __('Subtle Glass', 'shadcn-blocks'), value: 'glass' }
+                  ]}
+                  onChange={(val) => setAttributes({ bcxSurface: val })}
                 />
                 {mods['scroll-animations'] !== false && (
                   <>
@@ -233,6 +265,7 @@ const withEditorPreviewWrapper = createHigherOrderComponent((BlockListBlock) => 
       wrapperProps['data-shadcn-style'] = preset;
     }
     const extraClasses = [
+      attributes && attributes.bcxSurface && attributes.bcxSurface !== 'none' ? `bcx-surface-${attributes.bcxSurface}` : '',
       attributes && attributes.bcxHideDesktop ? 'bcx-hidden-desktop' : '',
       attributes && attributes.bcxHideTablet ? 'bcx-hidden-tablet' : '',
       attributes && attributes.bcxHideMobile ? 'bcx-hidden-mobile' : ''

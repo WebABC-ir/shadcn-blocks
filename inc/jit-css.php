@@ -1,6 +1,6 @@
 <?php
 /**
- * JIT Scoped CSS Engine with 1-Day TTL Cache and Auto-Invalidation.
+ * JIT Scoped CSS Engine with Zero-Write Frontend Emission and Auto-Invalidation.
  *
  * @package ShadcnBlocks
  */
@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Collects per-block scoped CSS rules and emits one minified <style> block.
+ * Collects per-block scoped CSS rules and emits one minified, sanitized <style> block.
  */
 class Shadcn_Blocks_JIT_CSS {
 
@@ -20,7 +20,14 @@ class Shadcn_Blocks_JIT_CSS {
 	private static array $rules = array();
 
 	/**
-	 * Whether wp_footer hook has been registered.
+	 * Keys already emitted in wp_head so wp_footer only flushes late-rendered rules.
+	 *
+	 * @var array<string, bool>
+	 */
+	private static array $emitted = array();
+
+	/**
+	 * Whether head/footer hooks have been registered.
 	 */
 	private static bool $hooked = false;
 
@@ -37,7 +44,10 @@ class Shadcn_Blocks_JIT_CSS {
 		}
 
 		$clean_key = preg_replace( '/[^a-zA-Z0-9_\-]/', '', $key );
-		$clean_css = self::minify( $css );
+		$sanitized = function_exists( 'shadcn_blocks_sanitize_custom_css' )
+			? shadcn_blocks_sanitize_custom_css( $css )
+			: wp_strip_all_tags( $css );
+		$clean_css = self::minify( $sanitized );
 		if ( ! is_string( $clean_key ) || '' === $clean_key || '' === $clean_css ) {
 			return;
 		}
@@ -46,6 +56,7 @@ class Shadcn_Blocks_JIT_CSS {
 
 		if ( ! self::$hooked ) {
 			self::$hooked = true;
+			add_action( 'wp_head', array( __CLASS__, 'render_head' ), 95 );
 			add_action( 'wp_footer', array( __CLASS__, 'render' ), 90 );
 		}
 	}
@@ -61,37 +72,41 @@ class Shadcn_Blocks_JIT_CSS {
 	}
 
 	/**
-	 * Compute cache key for the current post/URI and JIT salt.
+	 * Emit already-collected JIT CSS inside <head> (zero CLS on FSE block themes).
 	 */
-	private static function get_cache_key(): string {
-		$salt   = (string) get_option( 'shadcn_blocks_jit_salt', '1' );
-		$target = is_singular() ? 'post_' . (string) get_queried_object_id() : 'url_' . md5( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ) );
-		return 'shadcn_blocks_jit_' . md5( $salt . '|' . $target );
+	public static function render_head(): void {
+		self::flush_rules( 'shadcn-blocks-jit-css-head' );
 	}
 
 	/**
-	 * Render collected JIT CSS once in wp_footer and cache with 1-day TTL.
+	 * Emit any remaining late-rendered JIT CSS rules in wp_footer.
 	 */
 	public static function render(): void {
-		$cache_key = self::get_cache_key();
-		$compiled  = '';
+		self::flush_rules( 'shadcn-blocks-jit-css' );
+	}
 
-		if ( ! empty( self::$rules ) ) {
-			$compiled = implode( '', self::$rules );
-			set_transient( $cache_key, $compiled, DAY_IN_SECONDS );
-			wp_cache_set( $cache_key, $compiled, 'shadcn_blocks_jit', DAY_IN_SECONDS );
-		} else {
-			$cached = wp_cache_get( $cache_key, 'shadcn_blocks_jit' );
-			if ( false === $cached ) {
-				$cached = get_transient( $cache_key );
-			}
-			if ( is_string( $cached ) ) {
-				$compiled = $cached;
+	/**
+	 * Flush un-emitted JIT CSS rules as a single sanitized <style> tag.
+	 */
+	private static function flush_rules( string $style_id ): void {
+		$pending = array();
+		foreach ( self::$rules as $k => $css ) {
+			if ( ! isset( self::$emitted[ $k ] ) ) {
+				$pending[ $k ]         = $css;
+				self::$emitted[ $k ] = true;
 			}
 		}
 
+		if ( empty( $pending ) ) {
+			return;
+		}
+
+		$compiled = implode( '', $pending );
 		if ( '' !== $compiled ) {
-			echo '<style id="shadcn-blocks-jit-css">' . wp_strip_all_tags( $compiled ) . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$safe = function_exists( 'shadcn_blocks_sanitize_custom_css' )
+				? shadcn_blocks_sanitize_custom_css( $compiled )
+				: wp_strip_all_tags( $compiled );
+			echo '<style id="' . esc_attr( $style_id ) . '">' . $safe . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Strictly sanitized CSS output.
 		}
 	}
 
@@ -120,12 +135,16 @@ class Shadcn_Blocks_JIT_CSS {
 }
 
 /**
- * Purge all JIT CSS transients and bump cache salt.
+ * Purge any legacy JIT CSS transients and bump cache salt.
  */
-function shadcn_blocks_purge_jit_cache(): void {
+function shadcn_blocks_purge_jit_cache( int $post_id = 0 ): void {
+	if ( $post_id > 0 && ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) ) {
+		return;
+	}
+
 	global $wpdb;
 
-	update_option( 'shadcn_blocks_jit_salt', (string) time() );
+	update_option( 'shadcn_blocks_jit_salt', (string) time(), false );
 
 	if ( $wpdb instanceof wpdb ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -144,4 +163,6 @@ function shadcn_blocks_purge_jit_cache(): void {
 }
 
 add_action( 'save_post', 'shadcn_blocks_purge_jit_cache' );
-add_action( 'update_option_shadcn_blocks_settings', 'shadcn_blocks_purge_jit_cache' );
+add_action( 'update_option_shadcn_blocks_settings', static function (): void {
+	shadcn_blocks_purge_jit_cache();
+} );

@@ -26,7 +26,9 @@ function shadcn_blocks_register_page_css_metabox(): void {
 		);
 	}
 }
-add_action( 'add_meta_boxes', 'shadcn_blocks_register_page_css_metabox' );
+if ( is_admin() ) {
+	add_action( 'add_meta_boxes', 'shadcn_blocks_register_page_css_metabox' );
+}
 
 /**
  * Render meta box HTML.
@@ -55,7 +57,9 @@ function shadcn_blocks_save_page_css( int $post_id ): void {
 		return;
 	}
 	if ( isset( $_POST['shadcn_blocks_page_css'] ) ) {
-		$raw = wp_strip_all_tags( wp_unslash( (string) $_POST['shadcn_blocks_page_css'] ) );
+		$raw = function_exists( 'shadcn_blocks_sanitize_custom_css' )
+			? shadcn_blocks_sanitize_custom_css( wp_unslash( (string) $_POST['shadcn_blocks_page_css'] ) )
+			: wp_strip_all_tags( wp_unslash( (string) $_POST['shadcn_blocks_page_css'] ) );
 		if ( '' === trim( $raw ) ) {
 			delete_post_meta( $post_id, '_shadcn_blocks_page_css' );
 		} else {
@@ -63,7 +67,9 @@ function shadcn_blocks_save_page_css( int $post_id ): void {
 		}
 	}
 }
-add_action( 'save_post', 'shadcn_blocks_save_page_css' );
+if ( is_admin() ) {
+	add_action( 'save_post', 'shadcn_blocks_save_page_css' );
+}
 
 /**
  * Print page-specific CSS only on singular views that define it.
@@ -78,7 +84,10 @@ function shadcn_blocks_output_page_css(): void {
 	}
 	$css = trim( (string) get_post_meta( $pid, '_shadcn_blocks_page_css', true ) );
 	if ( '' !== $css ) {
-		echo '<style id="shadcn-blocks-page-css">' . wp_strip_all_tags( Shadcn_Blocks_JIT_CSS::minify( $css ) ) . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$safe = function_exists( 'shadcn_blocks_sanitize_custom_css' )
+			? shadcn_blocks_sanitize_custom_css( Shadcn_Blocks_JIT_CSS::minify( $css ) )
+			: wp_strip_all_tags( Shadcn_Blocks_JIT_CSS::minify( $css ) );
+		echo '<style id="shadcn-blocks-page-css">' . $safe . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Strictly sanitized CSS output.
 	}
 }
 add_action( 'wp_head', 'shadcn_blocks_output_page_css', 95 );

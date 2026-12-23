@@ -1,7 +1,7 @@
 <?php
 /**
  * Server-Side Global Block Extensions:
- * Per-Block Shadcn Style Override, Positioning, Hover Motion, Custom CSS, Responsive Visibility & Conditional Display.
+ * Per-Block Shadcn Style Override, Surface Variants, Positioning, Hover Motion, Custom CSS, Responsive Visibility & Conditional Display.
  *
  * @package ShadcnBlocks
  */
@@ -78,7 +78,7 @@ function shadcn_blocks_evaluate_conditions( array $attrs ): bool {
 }
 
 /**
- * Filter rendered blocks to apply Conditional Display, Per-Block Style, Positioning, Hover Motion, Visibility & Scoped CSS.
+ * Filter rendered blocks to apply Conditional Display, Per-Block Style, Surface Variant, Positioning, Hover Motion, Visibility & Scoped CSS.
  *
  * @param string               $block_content Rendered block HTML.
  * @param array<string, mixed> $block         Parsed block data.
@@ -101,24 +101,35 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 	$extra_attrs   = array();
 	$jit_decls     = array();
 	$jit_custom    = '';
+	$needs_css     = false;
 
 	if ( shadcn_blocks_is_module_enabled( 'shadcn-styles' ) ) {
 		$style_preset = sanitize_key( (string) ( $attrs['bcxStylePreset'] ?? 'inherit' ) );
 		$valid_styles = array_keys( shadcn_blocks_get_style_presets() );
 		if ( '' !== $style_preset && 'inherit' !== $style_preset && in_array( $style_preset, $valid_styles, true ) ) {
 			$extra_attrs['data-shadcn-style'] = $style_preset;
+			$needs_css                        = true;
+		}
+
+		$surface = sanitize_key( (string) ( $attrs['bcxSurface'] ?? 'none' ) );
+		if ( in_array( $surface, array( 'card', 'muted', 'bordered', 'glass' ), true ) ) {
+			$extra_classes[] = 'bcx-surface-' . $surface;
+			$needs_css       = true;
 		}
 	}
 
 	if ( shadcn_blocks_is_module_enabled( 'responsive-visibility' ) ) {
 		if ( ! empty( $attrs['bcxHideDesktop'] ) ) {
 			$extra_classes[] = 'bcx-hide-desktop';
+			$needs_css       = true;
 		}
 		if ( ! empty( $attrs['bcxHideTablet'] ) ) {
 			$extra_classes[] = 'bcx-hide-tablet';
+			$needs_css       = true;
 		}
 		if ( ! empty( $attrs['bcxHideMobile'] ) ) {
 			$extra_classes[] = 'bcx-hide-mobile';
+			$needs_css       = true;
 		}
 	}
 
@@ -137,10 +148,16 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 		$hover = sanitize_key( (string) ( $attrs['bcxHoverEffect'] ?? 'none' ) );
 		if ( in_array( $hover, array( 'lift', 'scale', 'glow' ), true ) ) {
 			$extra_classes[] = 'bcx-hover-' . $hover;
+			$needs_css       = true;
 		} elseif ( 'tilt-3d' === $hover ) {
 			shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-tilt' );
 			$extra_attrs['data-bcx-hover'] = 'tilt-3d';
 		}
+	}
+
+	// Ensure plugin stylesheet is enqueued when core/third-party blocks use CSS-based extensions.
+	if ( $needs_css ) {
+		shadcn_blocks_enqueue_block_assets();
 	}
 
 	// Custom Positioning (CST-LAY-04).
@@ -176,7 +193,9 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 	}
 
 	if ( ! empty( $attrs['bcxCustomCss'] ) && is_string( $attrs['bcxCustomCss'] ) ) {
-		$jit_custom = wp_strip_all_tags( $attrs['bcxCustomCss'] );
+		$jit_custom = function_exists( 'shadcn_blocks_sanitize_custom_css' )
+			? shadcn_blocks_sanitize_custom_css( $attrs['bcxCustomCss'] )
+			: wp_strip_all_tags( $attrs['bcxCustomCss'] );
 	}
 
 	if ( ! empty( $jit_decls ) || '' !== trim( $jit_custom ) ) {

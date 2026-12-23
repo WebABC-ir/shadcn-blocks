@@ -62,7 +62,35 @@ function shadcn_blocks_get_style_presets(): array {
 			'density'     => __( 'Breathable', 'shadcn-blocks' ),
 			'description' => __( 'Smoothly rounded surfaces with layered soft elevation inspired by modern OS aesthetics.', 'shadcn-blocks' ),
 		),
+		'sera' => array(
+			'slug'        => 'sera',
+			'label'       => 'Sera',
+			'tagline'     => __( 'Editorial Serif', 'shadcn-blocks' ),
+			'radius'      => '0.125rem',
+			'density'     => __( 'Editorial', 'shadcn-blocks' ),
+			'description' => __( 'Editorial typographic preset with sharp corners, serif display headings, and calm reading cadence.', 'shadcn-blocks' ),
+		),
+		'rhea' => array(
+			'slug'        => 'rhea',
+			'label'       => 'Rhea',
+			'tagline'     => __( 'Compact Rounded', 'shadcn-blocks' ),
+			'radius'      => '0.625rem',
+			'density'     => __( 'Compact', 'shadcn-blocks' ),
+			'description' => __( 'Compact rounded surfaces pairing tight controls with soft curves and light elevation.', 'shadcn-blocks' ),
+		),
 	);
+}
+
+/**
+ * Sanitize custom CSS strictly against </style> breakout and dangerous CSS constructs.
+ */
+function shadcn_blocks_sanitize_custom_css( string $css ): string {
+	$css = wp_strip_all_tags( $css );
+	$css = str_ireplace( array( '</style', '<style', '<script', '</script' ), '', $css );
+	$css = preg_replace( '/@import\b[^;]*;?/i', '', $css ) ?? $css;
+	$css = preg_replace( '/(expression|javascript|vbscript|behavior|-moz-binding)\s*[:(]/i', '', $css ) ?? $css;
+	$css = preg_replace( '/url\s*\(\s*[\'"]?\s*(javascript|data:text\/html)/i', 'url(blocked:', $css ) ?? $css;
+	return trim( $css );
 }
 
 /**
@@ -103,17 +131,33 @@ function shadcn_blocks_default_settings(): array {
 }
 
 /**
- * Retrieve merged plugin settings.
+ * Retrieve merged plugin settings with per-request static memoization.
  *
+ * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, mixed>
  */
-function shadcn_blocks_get_settings(): array {
+function shadcn_blocks_get_settings( bool $fresh = false ): array {
+	static $cached = null;
+	if ( ! $fresh && is_array( $cached ) ) {
+		return $cached;
+	}
 	$saved = get_option( 'shadcn_blocks_settings', array() );
 	if ( ! is_array( $saved ) ) {
 		$saved = array();
 	}
-	return wp_parse_args( $saved, shadcn_blocks_default_settings() );
+	$cached = wp_parse_args( $saved, shadcn_blocks_default_settings() );
+	return $cached;
 }
+
+/**
+ * Invalidate memoized plugin settings whenever the option changes.
+ */
+function shadcn_blocks_reset_settings_cache(): void {
+	shadcn_blocks_get_settings( true );
+}
+add_action( 'add_option_shadcn_blocks_settings', 'shadcn_blocks_reset_settings_cache' );
+add_action( 'update_option_shadcn_blocks_settings', 'shadcn_blocks_reset_settings_cache' );
+add_action( 'delete_option_shadcn_blocks_settings', 'shadcn_blocks_reset_settings_cache' );
 
 /**
  * Sanitize plugin settings array.
@@ -139,7 +183,7 @@ function shadcn_blocks_sanitize_settings( array $input ): array {
 	$out['content_width']       = sanitize_text_field( (string) ( $input['content_width'] ?? $defaults['content_width'] ) );
 	$out['wide_width']          = sanitize_text_field( (string) ( $input['wide_width'] ?? $defaults['wide_width'] ) );
 	$out['editor_canvas_width'] = sanitize_text_field( (string) ( $input['editor_canvas_width'] ?? '' ) );
-	$out['global_custom_css']   = wp_strip_all_tags( (string) ( $input['global_custom_css'] ?? '' ) );
+	$out['global_custom_css']   = shadcn_blocks_sanitize_custom_css( (string) ( $input['global_custom_css'] ?? '' ) );
 
 	foreach ( array( 'custom_tokens_light', 'custom_tokens_dark' ) as $bucket ) {
 		$clean = array();
@@ -175,6 +219,9 @@ function shadcn_blocks_sanitize_settings( array $input ): array {
  * @return array{light: array<string, string>, dark: array<string, string>}
  */
 function shadcn_blocks_parse_css_variables( string $css ): array {
+	if ( function_exists( 'shadcn_parse_shadcn_css_variables' ) ) {
+		return shadcn_parse_shadcn_css_variables( $css );
+	}
 	$light   = array();
 	$dark    = array();
 	$allowed = array(
@@ -220,8 +267,14 @@ function shadcn_blocks_parse_css_variables( string $css ): array {
  * Get the active global shadcn style preset slug.
  */
 function shadcn_blocks_get_active_style(): string {
+	$styles = shadcn_blocks_get_style_presets();
+	if ( shadcn_blocks_is_theme_active() && function_exists( 'shadcn_get_active_style' ) ) {
+		$theme_style = sanitize_key( (string) shadcn_get_active_style() );
+		if ( isset( $styles[ $theme_style ] ) ) {
+			return $theme_style;
+		}
+	}
 	$settings = shadcn_blocks_get_settings();
-	$styles   = shadcn_blocks_get_style_presets();
 	$preset   = (string) ( $settings['style_preset'] ?? 'vega' );
 	return isset( $styles[ $preset ] ) ? $preset : 'vega';
 }

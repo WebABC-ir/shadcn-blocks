@@ -485,6 +485,33 @@ function shadcn_blocks_enqueue_editor_iframe_assets(): void {
 add_action( 'enqueue_block_assets', 'shadcn_blocks_enqueue_editor_iframe_assets' );
 
 /**
+ * Register the single consolidated Gutenberg editor blocks bundle (replaces 65 per-block editor requests).
+ * Only registered in admin/editor contexts so public frontend incurs zero overhead.
+ */
+function shadcn_blocks_register_editor_bundle(): void {
+	if ( ! is_admin() ) {
+		return;
+	}
+	$bundle_js    = SHADCN_BLOCKS_DIR . '/build/editor/blocks.js';
+	$bundle_asset = SHADCN_BLOCKS_DIR . '/build/editor/blocks.asset.php';
+	if ( ! file_exists( $bundle_js ) ) {
+		return;
+	}
+	$meta = file_exists( $bundle_asset ) ? require $bundle_asset : array(
+		'dependencies' => array( 'react-jsx-runtime', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		'version'      => SHADCN_BLOCKS_VERSION,
+	);
+	wp_register_script(
+		'shadcn-blocks-editor-bundle',
+		SHADCN_BLOCKS_URI . '/build/editor/blocks.js',
+		(array) ( $meta['dependencies'] ?? array() ),
+		(string) ( $meta['version'] ?? SHADCN_BLOCKS_VERSION ),
+		true
+	);
+}
+add_action( 'init', 'shadcn_blocks_register_editor_bundle', 5 );
+
+/**
  * Enqueue global editor extensions bundle and localize plugin configuration.
  */
 function shadcn_blocks_enqueue_block_editor_assets(): void {
@@ -523,6 +550,8 @@ function shadcn_blocks_enqueue_block_editor_assets(): void {
 				'modules'       => shadcn_blocks_get_modules(),
 				'roleLocked'    => ! empty( $settings['role_lock_non_admins'] ) && ! current_user_can( 'manage_options' ),
 				'isThemeActive' => shadcn_blocks_is_theme_active(),
+				'enabledBlocks' => shadcn_blocks_get_enabled_blocks(),
+				'wcReady'       => class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'woocommerce' ),
 				'icons'         => array_keys( shadcn_blocks_get_icon_paths() ),
 			)
 		) . ';',

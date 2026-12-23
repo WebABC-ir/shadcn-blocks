@@ -55,7 +55,7 @@
       "default": "Trusted by 2,400+ WordPress teams"
     }
   },
-  "editorScript": "file:./index.js",
+  "editorScript": "shadcn-blocks-editor-bundle",
   "render": "file:./render.php",
   "style": "file:./style.css"
 }

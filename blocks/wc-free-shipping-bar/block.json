@@ -40,7 +40,7 @@
       "default": "You have unlocked Free Shipping!"
     }
   },
-  "editorScript": "file:./index.js",
+  "editorScript": "shadcn-blocks-editor-bundle",
   "style": "file:./style.css",
   "render": "file:./render.php"
 }

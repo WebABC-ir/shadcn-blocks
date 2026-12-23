@@ -98,7 +98,7 @@
       "default": "Thanks for contacting us. Our team will reply shortly."
     }
   },
-  "editorScript": "file:./index.js",
+  "editorScript": "shadcn-blocks-editor-bundle",
   "render": "file:./render.php",
   "style": "file:./style.css"
 }

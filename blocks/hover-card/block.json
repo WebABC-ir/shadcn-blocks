@@ -58,7 +58,7 @@
       "default": "start"
     }
   },
-  "editorScript": "file:./index.js",
+  "editorScript": "shadcn-blocks-editor-bundle",
   "render": "file:./render.php",
   "style": "file:./style.css"
 }

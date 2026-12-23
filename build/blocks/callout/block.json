@@ -38,7 +38,7 @@
       "default": "Add helpful context or a warning message here."
     }
   },
-  "editorScript": "file:./index.js",
+  "editorScript": "shadcn-blocks-editor-bundle",
   "render": "file:./render.php",
   "styles": [
     {

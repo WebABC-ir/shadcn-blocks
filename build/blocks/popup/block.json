@@ -58,6 +58,6 @@
       "default": "32rem"
     }
   },
-  "editorScript": "file:./index.js",
+  "editorScript": "shadcn-blocks-editor-bundle",
   "render": "file:./render.php"
 }

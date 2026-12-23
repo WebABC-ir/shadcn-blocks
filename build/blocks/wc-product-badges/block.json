@@ -36,7 +36,7 @@
       "default": 3
     }
   },
-  "editorScript": "file:./index.js",
+  "editorScript": "shadcn-blocks-editor-bundle",
   "style": "file:./style.css",
   "render": "file:./render.php"
 }

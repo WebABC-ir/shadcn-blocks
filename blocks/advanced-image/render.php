@@ -8,9 +8,11 @@ if ( $lightbox ) {
 	shadcn_blocks_enqueue_block_assets();
 }
 
+$img_id  = absint( $attributes['id'] ?? ( $attributes['imageId'] ?? 0 ) );
 $url     = (string) ( $attributes['url'] ?? '' );
 $alt     = (string) ( $attributes['alt'] ?? '' );
 $caption = (string) ( $attributes['caption'] ?? '' );
+$is_lcp  = ! empty( $attributes['isLcp'] ) || ! empty( $attributes['priority'] );
 $ratio   = sanitize_text_field( (string) ( $attributes['aspectRatio'] ?? '16/9' ) );
 $masks   = array( 'none', 'circle', 'squircle', 'arch', 'pill', 'hexagon', 'diamond', 'blob-1', 'blob-2', 'blob-3' );
 $mask    = in_array( $attributes['mask'] ?? 'none', $masks, true ) ? $attributes['mask'] : 'none';
@@ -24,16 +26,25 @@ $wrap_attrs = array( 'class' => $cls, 'style' => 'margin:0;' );
 if ( $lightbox ) {
 	$wrap_attrs['data-bcx-lightbox'] = '1';
 }
+$img_html = shadcn_blocks_render_responsive_img(
+	array(
+		'id'       => $img_id,
+		'url'      => $url,
+		'size'     => 'large',
+		'alt'      => $alt,
+		'priority' => $is_lcp,
+	)
+);
 ?>
 <figure <?php echo get_block_wrapper_attributes( $wrap_attrs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<div class="bcx-adv-img__frame" style="aspect-ratio:<?php echo esc_attr( $ratio ); ?>;">
-		<?php if ( '' !== $url ) : ?>
-			<?php if ( $lightbox ) : ?>
+		<?php if ( '' !== $img_html ) : ?>
+			<?php if ( $lightbox && '' !== $url ) : ?>
 				<a href="<?php echo esc_url( $url ); ?>" data-bcx-lightbox-trigger data-alt="<?php echo esc_attr( $alt ); ?>" data-caption="<?php echo esc_attr( $caption ); ?>">
-					<img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $alt ); ?>" loading="lazy" decoding="async" />
+					<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 			<?php else : ?>
-				<img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $alt ); ?>" loading="lazy" decoding="async" />
+				<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php endif; ?>
 		<?php endif; ?>
 		<?php if ( '' !== $ov_col && $ov_op > 0 ) : ?>

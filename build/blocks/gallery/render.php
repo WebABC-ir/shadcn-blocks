@@ -26,25 +26,34 @@ if ( $lightbox ) {
 <div <?php echo get_block_wrapper_attributes( $wrap_attrs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php foreach ( $images as $img ) : ?>
 		<?php
+		$img_id   = absint( $img['id'] ?? 0 );
 		$url      = (string) ( $img['url'] ?? '' );
 		$alt      = (string) ( $img['alt'] ?? '' );
 		$cap      = (string) ( $img['caption'] ?? '' );
 		$link_url = (string) ( $img['linkUrl'] ?? '' );
-		if ( '' === $url ) {
+		$img_html = shadcn_blocks_render_responsive_img(
+			array(
+				'id'   => $img_id,
+				'url'  => $url,
+				'size' => 'medium_large',
+				'alt'  => $alt,
+			)
+		);
+		if ( '' === $img_html ) {
 			continue;
 		}
 		?>
 		<figure class="bcx-gallery__item"<?php echo in_array( $layout, array( 'grid', 'carousel' ), true ) ? ' style="aspect-ratio:' . esc_attr( $ratio ) . ';"' : ''; ?>>
 			<?php if ( '' !== $link_url && ! $lightbox ) : ?>
 				<a href="<?php echo esc_url( $link_url ); ?>">
-					<img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $alt ); ?>" loading="lazy" decoding="async" />
+					<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
-			<?php elseif ( $lightbox ) : ?>
+			<?php elseif ( $lightbox && '' !== $url ) : ?>
 				<a href="<?php echo esc_url( $url ); ?>" data-bcx-lightbox-trigger data-alt="<?php echo esc_attr( $alt ); ?>" data-caption="<?php echo esc_attr( $cap ); ?>">
-					<img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $alt ); ?>" loading="lazy" decoding="async" />
+					<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 			<?php else : ?>
-				<img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $alt ); ?>" loading="lazy" decoding="async" />
+				<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php endif; ?>
 			<?php if ( '' !== $cap ) : ?>
 				<figcaption class="bcx-gallery__cap"><?php echo esc_html( $cap ); ?></figcaption>

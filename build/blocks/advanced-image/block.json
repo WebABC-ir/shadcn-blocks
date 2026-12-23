@@ -63,6 +63,10 @@
     "enableLightbox": {
       "type": "boolean",
       "default": false
+    },
+    "isLcp": {
+      "type": "boolean",
+      "default": false
     }
   },
   "editorScript": "file:./index.js",

@@ -42,14 +42,12 @@ switch ( $source ) {
 		$args['include'] = ! empty( $sale_ids ) ? array_slice( $sale_ids, 0, $per_page ) : array( 0 );
 		break;
 	case 'best_selling':
-		$args['orderby']  = 'meta_value_num';
-		$args['meta_key'] = 'total_sales';
-		$args['order']    = 'DESC';
+		$args['orderby'] = 'popularity';
+		$args['order']   = 'DESC';
 		break;
 	case 'price_asc':
-		$args['orderby']  = 'meta_value_num';
-		$args['meta_key'] = '_price';
-		$args['order']    = 'ASC';
+		$args['orderby'] = 'price';
+		$args['order']   = 'ASC';
 		break;
 	default:
 		$args['orderby'] = 'date';
@@ -62,6 +60,7 @@ if ( empty( $products ) ) {
 	return;
 }
 
+$is_lcp  = ! empty( $attributes['isLcp'] );
 $wrapper = get_block_wrapper_attributes(
 	array(
 		'class' => 'bcx-wc-grid-wrap',
@@ -71,16 +70,27 @@ $wrapper = get_block_wrapper_attributes(
 ?>
 <div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<div class="bcx-wc-grid">
-		<?php foreach ( $products as $product ) : ?>
+		<?php foreach ( $products as $idx => $product ) : ?>
 			<?php
 			if ( ! $product instanceof WC_Product ) {
 				continue;
 			}
-			$pid    = $product->get_id();
-			$img_id = $product->get_image_id();
-			$img    = $img_id ? wp_get_attachment_image_url( $img_id, 'woocommerce_thumbnail' ) : ( function_exists( 'wc_placeholder_img_src' ) ? wc_placeholder_img_src( 'woocommerce_thumbnail' ) : '' );
-			$badges = ( $show_badges && function_exists( 'shadcn_blocks_wc_compute_badges' ) ) ? shadcn_blocks_wc_compute_badges( $product ) : array();
-			$can_ajax = $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock();
+			$pid        = $product->get_id();
+			$img_id     = (int) $product->get_image_id();
+			$fallback   = ( 0 === $img_id && function_exists( 'wc_placeholder_img_src' ) ) ? wc_placeholder_img_src( 'woocommerce_thumbnail' ) : '';
+			$card_prio  = $is_lcp && $idx < $cols;
+			$img_html   = shadcn_blocks_render_responsive_img(
+				array(
+					'id'       => $img_id,
+					'url'      => $fallback,
+					'size'     => 'woocommerce_thumbnail',
+					'alt'      => $product->get_name(),
+					'class'    => 'bcx-wc-card__img',
+					'priority' => $card_prio,
+				)
+			);
+			$badges     = ( $show_badges && function_exists( 'shadcn_blocks_wc_compute_badges' ) ) ? shadcn_blocks_wc_compute_badges( $product ) : array();
+			$can_ajax   = $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock();
 			?>
 			<article class="bcx-card bcx-card--hover bcx-wc-card">
 				<div class="bcx-wc-card__media">
@@ -91,9 +101,9 @@ $wrapper = get_block_wrapper_attributes(
 							<?php endforeach; ?>
 						</div>
 					<?php endif; ?>
-					<?php if ( $img ) : ?>
+					<?php if ( '' !== $img_html ) : ?>
 						<a href="<?php echo esc_url( $product->get_permalink() ); ?>">
-							<img class="bcx-wc-card__img" src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $product->get_name() ); ?>" loading="lazy" decoding="async" />
+							<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</a>
 					<?php endif; ?>
 				</div>

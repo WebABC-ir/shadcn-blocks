@@ -76,3 +76,5 @@
 .is-style-minimal .bcx-wc-card__body { padding-inline: 0; }
 .is-style-compact .bcx-wc-grid { gap: 0.75rem; }
 .is-style-compact .bcx-wc-card__body { padding: 0.75rem; }
+
+.bcx-wc-grid-wrap{content-visibility:auto;contain-intrinsic-size:auto 420px;}

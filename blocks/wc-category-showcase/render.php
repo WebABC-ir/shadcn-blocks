@@ -44,12 +44,19 @@ $wrapper = get_block_wrapper_attributes(
 				continue;
 			}
 			$thumb_id = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
-			$thumb    = $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'medium' ) : '';
+			$img_html = $thumb_id > 0 ? shadcn_blocks_render_responsive_img(
+				array(
+					'id'    => $thumb_id,
+					'size'  => 'medium',
+					'alt'   => $term->name,
+					'class' => 'bcx-wc-cat__img',
+				)
+			) : '';
 			?>
 			<a class="bcx-card bcx-card--hover bcx-wc-cat" href="<?php echo esc_url( $link ); ?>">
-				<?php if ( $thumb ) : ?>
+				<?php if ( '' !== $img_html ) : ?>
 					<div class="bcx-wc-cat__media">
-						<img class="bcx-wc-cat__img" src="<?php echo esc_url( $thumb ); ?>" alt="<?php echo esc_attr( $term->name ); ?>" loading="lazy" decoding="async" />
+						<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 				<?php endif; ?>
 				<div class="bcx-card__inner bcx-wc-cat__body">

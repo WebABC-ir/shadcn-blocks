@@ -31,6 +31,7 @@ $result = shadcn_blocks_render_query_cards(
 		'paged'        => 1,
 		'show_excerpt' => $excerpt,
 		'show_meta'    => $meta,
+		'need_found'   => ( $show_count || $show_load_more ),
 	)
 );
 

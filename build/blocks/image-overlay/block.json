@@ -52,6 +52,10 @@
     "aspectRatio": {
       "type": "string",
       "default": "4/3"
+    },
+    "isLcp": {
+      "type": "boolean",
+      "default": false
     }
   },
   "editorScript": "file:./index.js",

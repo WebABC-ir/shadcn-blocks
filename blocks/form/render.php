@@ -104,13 +104,22 @@ $captcha_site_key = trim( (string) ( $plugin_settings['captcha_site_key'] ?? '' 
 	<?php if ( 'none' !== $captcha_provider && '' !== $captcha_site_key ) : ?>
 		<div class="bcx-form-captcha" style="margin-block-start:1rem;">
 			<?php if ( 'turnstile' === $captcha_provider ) : ?>
-				<?php wp_enqueue_script( 'shadcn-blocks-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) ); ?>
+				<?php
+				shadcn_blocks_add_preconnect_origin( 'https://challenges.cloudflare.com' );
+				wp_enqueue_script( 'shadcn-blocks-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+				?>
 				<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( $captcha_site_key ); ?>"></div>
 			<?php elseif ( 'hcaptcha' === $captcha_provider ) : ?>
-				<?php wp_enqueue_script( 'shadcn-blocks-hcaptcha', 'https://js.hcaptcha.com/1/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) ); ?>
+				<?php
+				shadcn_blocks_add_preconnect_origin( 'https://js.hcaptcha.com' );
+				wp_enqueue_script( 'shadcn-blocks-hcaptcha', 'https://js.hcaptcha.com/1/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+				?>
 				<div class="h-captcha" data-sitekey="<?php echo esc_attr( $captcha_site_key ); ?>"></div>
 			<?php elseif ( 'recaptcha' === $captcha_provider ) : ?>
-				<?php wp_enqueue_script( 'shadcn-blocks-recaptcha', 'https://www.google.com/recaptcha/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) ); ?>
+				<?php
+				shadcn_blocks_add_preconnect_origin( 'https://www.google.com' );
+				wp_enqueue_script( 'shadcn-blocks-recaptcha', 'https://www.google.com/recaptcha/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+				?>
 				<div class="g-recaptcha" data-sitekey="<?php echo esc_attr( $captcha_site_key ); ?>"></div>
 			<?php endif; ?>
 		</div>

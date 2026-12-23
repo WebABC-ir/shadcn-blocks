@@ -34,3 +34,5 @@
 .is-style-pills .bcx-wc-cat { flex-direction: row; border-radius: 9999px; }
 .is-style-pills .bcx-wc-cat__media { display: none; }
 .is-style-pills .bcx-wc-cat__body { padding: 0.45rem 0.95rem; }
+
+.bcx-wc-cats-wrap{content-visibility:auto;contain-intrinsic-size:auto 420px;}

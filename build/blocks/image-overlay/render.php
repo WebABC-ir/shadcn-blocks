@@ -3,17 +3,29 @@ defined( 'ABSPATH' ) || exit;
 
 shadcn_blocks_enqueue_block_assets();
 
+$img_id   = absint( $attributes['imageId'] ?? 0 );
 $img      = (string) ( $attributes['imageUrl'] ?? '' );
+$is_lcp   = ! empty( $attributes['isLcp'] ) || ! empty( $attributes['priority'] );
 $eyebrow  = (string) ( $attributes['eyebrow'] ?? '' );
 $title    = (string) ( $attributes['title'] ?? '' );
 $subtitle = (string) ( $attributes['subtitle'] ?? '' );
 $link     = (string) ( $attributes['linkUrl'] ?? '' );
 $variant  = 'hover-reveal' === ( $attributes['variant'] ?? 'gradient' ) ? 'hover-reveal' : 'gradient';
 $ratio    = sanitize_text_field( (string) ( $attributes['aspectRatio'] ?? '4/3' ) );
+$img_html = shadcn_blocks_render_responsive_img(
+	array(
+		'id'       => $img_id,
+		'url'      => $img,
+		'size'     => 'large',
+		'alt'      => wp_strip_all_tags( $title ),
+		'class'    => 'bcx-img-overlay__bg',
+		'priority' => $is_lcp,
+	)
+);
 ?>
 <article <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-img-overlay bcx-img-overlay--' . $variant, 'style' => 'aspect-ratio:' . esc_attr( $ratio ) . ';' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<?php if ( '' !== $img ) : ?>
-		<img class="bcx-img-overlay__bg" src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( $title ) ); ?>" loading="lazy" decoding="async" />
+	<?php if ( '' !== $img_html ) : ?>
+		<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<?php endif; ?>
 	<div class="bcx-img-overlay__scrim" aria-hidden="true"></div>
 	<?php if ( '' !== $link ) : ?>

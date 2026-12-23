@@ -14,3 +14,5 @@
 .bcx-gallery__item img{display:block;inline-size:100%;block-size:100%;object-fit:cover;transition:transform 0.25s ease;}
 .bcx-gallery__item:hover img{transform:scale(1.03);}
 .bcx-gallery__cap{padding:0.5rem 0.75rem;font-size:0.8125rem;color:var(--muted-foreground);background:var(--card);border-block-start:1px solid var(--border);}
+
+.bcx-gallery{content-visibility:auto;contain-intrinsic-size:auto 420px;}

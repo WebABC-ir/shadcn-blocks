@@ -1,58 +1,63 @@
-# AGENTS.md — Shadcn Basecoat Blocks
+# AGENTS.md — Shadcn Basecoat Blocks (`shadcn-blocks` v0.9.2)
 
-Guide for AI coding agents working inside `wp-content/plugins/shadcn-blocks`.
+Authoritative guide for AI coding agents working inside `wp-content/plugins/shadcn-blocks`.
 
 ## 1. Architecture & Core Principles
 
-- **Zero Frontend React Runtime:** Public pages NEVER load React, `@wordpress/element`, or jQuery. Every one of the 48 blocks uses `block.json` (`apiVersion: 3`) with `render.php` (SSR) and optional deferred vanilla ES2022+ `assets/js/*.js` loaded conditionally ONLY when a block requires interactivity.
-- **100/100 Lighthouse Budget:**
-  - `assets.php` registers styles/scripts without unconditionally enqueuing them on the frontend.
-  - Each block's `render.php` calls `shadcn_blocks_enqueue_block_assets( ...$script_handles )`.
-  - Pages with zero `shadcn-blocks/*` blocks ship **0 KB** of plugin CSS and **0 KB** of plugin JS.
-  - Static blocks ship **0 KB** of frontend JS.
-- **Companion + Standalone Dual Mode:**
-  - When `defined( 'SHADCN_VERSION' )` is true (the `wp-content/themes/shadcn` theme is active), the plugin inherits the theme's `:root` / `.dark` color tokens and avoids duplicating `tokens.css`.
-  - When any other WordPress theme is active, the plugin enqueues `build/css/tokens.css` and inline token overrides automatically.
-- **Official Shadcn Structural Styles (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`):**
-  - Structural styles live in `assets/css/styles.css` keyed by `[data-shadcn-style="<slug>"]`.
-  - Applied globally on `<html>` (`language_attributes`) and `body_class` (`shadcn-style-<slug>`), synced into the Block Editor iframe, and overridable per block via `bcxStylePreset`.
-  - Styles use CSS custom properties (`--bcx-radius`, `--bcx-btn-radius`, `--bcx-control-h`, `--bcx-control-fs`, `--bcx-card-p`, `--bcx-gap`, `--bcx-shadow-sm`, `--bcx-shadow-md`) so both `.bcx-*` plugin blocks and `.bc-*` theme blocks adapt uniformly.
-- **Native LTR & RTL via CSS Logical Properties:**
-  - Never use physical `left`, `right`, `margin-left`, `padding-right`, or `border-left`.
-  - Always use `margin-inline-*`, `padding-inline-*`, `inset-inline-*`, `border-inline-*`, `text-align: start/end`, and `.bc-rtl-flip` for directional icons.
+- **Zero Frontend React Runtime**: Public pages never load React, `@wordpress/element`, or jQuery. All **65 Gutenberg blocks** use `block.json` (`apiVersion: 3`) with server-rendered `render.php` and optional deferred vanilla ES2022+ scripts (`assets/js/*.js` → `build/js/*.js`).
+- **Zero-Payload Modularity (PHP, CSS & JS)**:
+  - **PHP**: Disabled blocks are skipped in `inc/blocks.php` without disk stats; optional PHP files are conditionally loaded in `shadcn-blocks.php` (`/inc/dynamic-data.php`, `/inc/forms.php`, `/inc/patterns.php`, `/inc/maintenance.php`, `/inc/abilities-mcp.php`, `/inc/admin.php`, `/inc/cli.php`, and `/inc/woocommerce.php`). Heading anchor injection (`the_content`) only hooks when `table-of-contents` is enabled. Public REST routes in `inc/rest-api.php` and patterns in `inc/patterns.php` are gated per enabled block.
+  - **CSS**: Shared primitives live in `build/css/base.css` (11.6 KB minified). Block-specific styles live in per-block `blocks/<slug>/style.css` + `build/blocks/<slug>/style.css` declared via `"style": "file:./style.css"` in `block.json` and `blocks-manifest.php`, paired with `should_load_separate_core_block_assets` (`__return_true`). Disabled or unused blocks ship **0 B** of CSS.
+  - **JS**: `inc/assets.php` maps all **30** deferred vanilla JS handles in `shadcn_blocks_get_script_owners()` and checks `shadcn_blocks_is_script_needed()`. When all owning blocks/modules are disabled (or WooCommerce is inactive for `requires_wc` scripts), the script handle is never registered.
+- **Companion + Standalone Dual Mode**:
+  - When `shadcn-wp-theme` is active (`defined( 'SHADCN_VERSION' )`), the plugin inherits the theme's `:root` / `.dark` tokens and skips `tokens.css`.
+  - On any other theme, `build/css/tokens.css` and inline token overrides enqueue lazily only when a plugin block renders.
+- **8 Shadcn Structural Styles**: `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea` — keyed by `[data-shadcn-style="<slug>"]`, synced into the editor iframe, and overridable per block via `bcxStylePreset`.
+- **Native LTR & RTL**: Strictly CSS Logical Properties (`margin-inline-*`, `padding-inline-*`, `inset-inline-*`, `border-inline-*`, `inline-size`, `block-size`, `text-align: start/end`). Never introduce physical `margin-left`, `margin-right`, `padding-left`, `padding-right`, `border-left`, `border-right`, or `text-align: left|right`.
 
-## 2. Coding Conventions
+## 2. Directory & Module Map
 
-- **PHP 8.1+ / PHP 8.5 Strict Compatibility:**
-  - Guard every PHP file with `defined( 'ABSPATH' ) || exit;`.
-  - Always declare explicit nullable parameter types (`?int $post_id = null`, `?string $file = null`).
-  - Prefix all globals with `shadcn_blocks_` / `SHADCN_BLOCKS_` / `Shadcn_Blocks_` — never collide with `shadcn_*` from the theme.
-  - Sanitize inputs early (`sanitize_key`, `sanitize_text_field`, `esc_url_raw`, `absint`) and escape outputs late (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`).
-  - All mutating REST / admin-post / MCP / Abilities handlers must verify nonces and capabilities (`manage_options`).
-- **Gutenberg Blocks (`blocks/<slug>/`):**
-  - Must use `"apiVersion": 3` in `block.json`.
-  - Category: `"shadcn-blocks"`, namespace: `"shadcn-blocks/<slug>"`.
-  - Editor JS uses `@wordpress/block-editor`, `@wordpress/components`, `@wordpress/i18n` with `useBlockProps()`.
-  - Container blocks using `InnerBlocks` save `() => <InnerBlocks.Content />`; leaf/dynamic blocks save `() => null`.
-  - Server-side `render.php` must use `get_block_wrapper_attributes()` and call `shadcn_blocks_enqueue_block_assets(...)`.
+- `shadcn-blocks.php` — Plugin bootstrap, activation/deactivation, HPOS/Blocks compatibility declaration, and conditional module loader.
+- `inc/modules.php` — Canonical registry of all **65 blocks** and **11 extension modules** (memoized per request with automatic option-update invalidation).
+- `inc/blocks.php` — Block category, `wp_register_block_metadata_collection()` manifest registration, `should_load_separate_core_block_assets`, and `table-of-contents` heading anchor filter.
+- `inc/assets.php` — Lazy style/script registration, `shadcn_blocks_get_script_owners()`, editor iframe assets, and gated UCSS safelists.
+- `inc/block-extensions.php` — Global `render_block` extensions (`bcxStylePreset`, `bcxSurface`, responsive visibility, conditional display, scroll animations, 3D tilt, positioning, scoped JIT CSS).
+- `inc/jit-css.php` — Scoped JIT CSS collector flushed in `wp_head` (priority 95) with `wp_footer` fallback (zero CLS on FSE themes).
+- `inc/tokens.php` — Style presets, color palettes, CSS variable importer, and inline token generator.
+- `inc/dynamic-data.php` — Dynamic field resolver (WP core, post meta, ACF, Meta Box, Pods, Taxonomy, WooCommerce).
+- `inc/forms.php` — Form submission processor, Turnstile/hCaptcha/reCAPTCHA verification, CPT entry storage, webhook dispatch, and CWE-1236-safe CSV export.
+- `inc/rest-api.php` — `shadcn-blocks/v1` REST endpoints (admin settings/blocks/cache + gated public `/query`, `/form/submit`, `/form/entries`, `/auth/register`).
+- `inc/patterns.php` — 14 Shadcn Basecoat patterns (admin/REST/CLI only; skips any pattern referencing a disabled block).
+- `inc/woocommerce.php` — Loaded on `plugins_loaded` (priority 20) only when WooCommerce is active and the `woocommerce` module is enabled. Dequeues unused WC styles/cart-fragments on non-shop pages, registers Shadcn Block Style Variations on 7 built-in `woocommerce/*` blocks, lazy-enqueues `build/css/woocommerce-blocks.css`, and upgrades `woocommerce/product-sale-badge` to `-XX%`.
+- `inc/admin.php` — Admin Dashboard with category-filterable 65-block manager (showing per-block CSS & JS budgets), live style preview, governance, forms, performance audit, MCP/WP-CLI reference, and JSON import/export.
+- `blocks/<slug>/` & `build/blocks/<slug>/` — Source and built block directories (`block.json`, `index.js`, `render.php`, optional `style.css`, and `build/blocks/<slug>/index.asset.php`), indexed by `blocks-manifest.php`.
 
-## 3. Local WordPress Agent Skills
+## 3. Rules for Adding or Modifying a Block
 
-This repository includes official WordPress agent skills under `.agents/skills/`:
-- `wordpress-router` — repo triage & routing
-- `wp-project-triage` — `node .agents/skills/wp-project-triage/scripts/detect_wp_project.mjs .`
-- `wp-block-development` — `node .agents/skills/wp-block-development/scripts/list_blocks.mjs .`
-- `wp-block-themes`, `wp-patterns`, `wp-interactivity-api`, `wp-performance`, `wp-rest-api`, `wp-wpcli-and-ops`
+1. Create/update both `blocks/<slug>/` and `build/blocks/<slug>/` (`block.json` with `"apiVersion": 3`, `supports.anchor: true`, `render.php`, `index.js`, and `build/blocks/<slug>/index.asset.php`).
+2. Put block-specific CSS in `blocks/<slug>/style.css` (minified to `build/blocks/<slug>/style.css`) and declare `"style": "file:./style.css"` in both `block.json` files. Do **not** bloat `base.css` with single-block styles.
+3. Call `shadcn_blocks_enqueue_block_assets( ...$script_handles )` inside `render.php` and output root attributes via `get_block_wrapper_attributes()`.
+4. If the block needs frontend JS, add a deferred vanilla script to `assets/js/<name>.js` + minified `build/js/<name>.js`, register the handle in `shadcn_blocks_get_script_handles()`, and add its owning block/module (plus `'requires_wc' => true` for WooCommerce scripts) in `shadcn_blocks_get_script_owners()` inside `inc/assets.php`.
+5. Register the block in `shadcn_blocks_get_block_catalog()` inside `inc/modules.php`.
+6. Regenerate `build/blocks/blocks-manifest.php` (and `blocks/blocks-manifest.php`) whenever any `block.json` changes.
 
-## 4. Build & Verification Commands
+## 4. Coding Conventions & Security Checklist
+
+- **PHP 8.1+ Strict**: Every PHP file starts with `defined( 'ABSPATH' ) || exit;`, uses explicit nullable types (`?int $post_id = null`), and prefixes all globals with `shadcn_blocks_` / `SHADCN_BLOCKS_` / `Shadcn_Blocks_`.
+- **Sanitize Early, Escape Late**: Use `sanitize_key`, `sanitize_text_field`, `esc_url_raw`, `absint` on input and `esc_html`, `esc_attr`, `esc_url`, `wp_kses_post` on output.
+- **CSP-Safe Frontend**: Never emit inline `onclick`/`oninput` handlers in `render.php`; use delegated event listeners in deferred `assets/js/*.js`.
+- **Forms & Auth**: Never write transients on frontend `render.php` (use change-checked non-autoloaded options); neutralize CSV formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`); verify nonces, rate limits, and `manage_options` capability on mutating endpoints.
+- **WooCommerce**: Always guard WC calls with `class_exists( 'WooCommerce' )` and `function_exists(...)`; use WooCommerce Store API (`/wc/store/v1`) with `wc_store_api` nonce instead of legacy `wc-ajax` cart fragments.
+
+## 5. Build, Lint & Verification Commands
 
 ```bash
 # Install dependencies & build blocks, global extensions, and minified CSS
 npm install
 npm run build
 
-# PHP syntax lint across all plugin PHP files (PowerShell)
-Get-ChildItem -Recurse -Filter *.php -Exclude node_modules | ForEach-Object { php -l $_.FullName }
+# PHP syntax lint across all plugin PHP files (macOS/Linux)
+find . -name '*.php' -not -path './node_modules/*' -exec php -l {} +
 
 # WP-CLI checks (from site root)
 wp plugin activate shadcn-blocks
@@ -60,3 +65,8 @@ wp shadcn-blocks list
 wp shadcn-blocks style luma
 wp shadcn-blocks cache flush
 ```
+
+## 6. Local WordPress Agent Skills
+
+This repository includes official WordPress agent skills under `.agents/skills/`:
+- `wordpress-router`, `wp-project-triage`, `wp-block-development`, `wp-block-themes`, `wp-patterns`, `wp-interactivity-api`, `wp-performance`, `wp-rest-api`, `wp-wpcli-and-ops`

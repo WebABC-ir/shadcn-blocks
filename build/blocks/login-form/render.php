@@ -8,13 +8,14 @@ $subtitle = (string) ( $attributes['subtitle'] ?? '' );
 $submit   = (string) ( $attributes['submitLabel'] ?? __( 'Sign In', 'shadcn-blocks' ) );
 $redirect = ! empty( $attributes['redirectUrl'] ) ? esc_url_raw( (string) $attributes['redirectUrl'] ) : ( get_permalink() ?: home_url( '/' ) );
 $lost_pw  = ! empty( $attributes['showLostPassword'] );
+$uid      = wp_unique_id( 'bcx-login-' );
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-card bcx-card__inner', 'style' => 'max-inline-size:26rem;' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php if ( is_user_logged_in() ) : ?>
 		<?php $user = wp_get_current_user(); ?>
 		<div style="display:flex;align-items:center;gap:0.875rem;margin-block-end:1rem;">
 			<span class="bcx-avatar bcx-avatar--md">
-				<img src="<?php echo esc_url( get_avatar_url( $user->ID, array( 'size' => 96 ) ) ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>" />
+				<img src="<?php echo esc_url( get_avatar_url( $user->ID, array( 'size' => 96 ) ) ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>" width="96" height="96" loading="lazy" decoding="async" />
 			</span>
 			<div>
 				<strong style="display:block;"><?php echo esc_html( $user->display_name ); ?></strong>
@@ -34,12 +35,12 @@ $lost_pw  = ! empty( $attributes['showLostPassword'] );
 		<?php endif; ?>
 		<form method="post" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" style="display:grid;gap:0.875rem;">
 			<div>
-				<label class="bcx-label" for="bcx-login-user"><?php esc_html_e( 'Username or Email', 'shadcn-blocks' ); ?></label>
-				<input id="bcx-login-user" type="text" name="log" class="bcx-input" autocomplete="username" required />
+				<label class="bcx-label" for="<?php echo esc_attr( $uid . '-user' ); ?>"><?php esc_html_e( 'Username or Email', 'shadcn-blocks' ); ?></label>
+				<input id="<?php echo esc_attr( $uid . '-user' ); ?>" type="text" name="log" class="bcx-input" autocomplete="username" required />
 			</div>
 			<div>
-				<label class="bcx-label" for="bcx-login-pass"><?php esc_html_e( 'Password', 'shadcn-blocks' ); ?></label>
-				<input id="bcx-login-pass" type="password" name="pwd" class="bcx-input" autocomplete="current-password" required />
+				<label class="bcx-label" for="<?php echo esc_attr( $uid . '-pass' ); ?>"><?php esc_html_e( 'Password', 'shadcn-blocks' ); ?></label>
+				<input id="<?php echo esc_attr( $uid . '-pass' ); ?>" type="password" name="pwd" class="bcx-input" autocomplete="current-password" required />
 			</div>
 			<div style="display:flex;align-items:center;justify-content:space-between;font-size:0.8125rem;">
 				<label style="display:flex;align-items:center;gap:0.4rem;">

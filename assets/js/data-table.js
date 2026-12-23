@@ -17,10 +17,15 @@
       });
     }
 
-    wrap.querySelectorAll('[data-bcx-dt-sort]').forEach(function (btn, colIdx) {
+    var sortBtns = Array.prototype.slice.call(wrap.querySelectorAll('[data-bcx-dt-sort]'));
+    sortBtns.forEach(function (btn, colIdx) {
       var dir = 1;
       btn.addEventListener('click', function () {
         dir = -dir;
+        sortBtns.forEach(function (other) {
+          var th = other.closest('th');
+          if (th) th.setAttribute('aria-sort', other === btn ? (dir === 1 ? 'ascending' : 'descending') : 'none');
+        });
         rows.sort(function (a, b) {
           var av = (a.children[colIdx] ? a.children[colIdx].textContent : '').trim();
           var bv = (b.children[colIdx] ? b.children[colIdx].textContent : '').trim();

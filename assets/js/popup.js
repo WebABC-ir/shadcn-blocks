@@ -28,14 +28,22 @@
     var delay = parseInt(wrap.getAttribute('data-delay') || '2000', 10);
     var scrollPct = parseInt(wrap.getAttribute('data-scroll') || '50', 10);
     var capHours = parseInt(wrap.getAttribute('data-cap-hours') || '24', 10);
+    var lastTrigger = null;
 
     var closeBtns = wrap.querySelectorAll('[data-bcx-popup-close]');
     closeBtns.forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', function () {
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+        lastTrigger = null;
+      }
+    });
 
     var openBtn = wrap.querySelector('[data-bcx-popup-open]');
     if (openBtn) {
       openBtn.addEventListener('click', function () {
+        lastTrigger = openBtn;
         if (typeof dlg.showModal === 'function') dlg.showModal();
       });
     }

@@ -19,7 +19,7 @@ $init   = strtoupper( substr( wp_strip_all_tags( $title ?: 'S' ), 0, 2 ) );
 		<span style="display:flex;align-items:center;gap:0.75rem;margin-block-end:0.5rem;">
 			<span class="bcx-avatar bcx-avatar--sm">
 				<?php if ( '' !== $avatar ) : ?>
-					<img src="<?php echo esc_url( $avatar ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" />
+					<img src="<?php echo esc_url( $avatar ); ?>" alt="<?php echo esc_attr( $title ); ?>" width="32" height="32" loading="lazy" decoding="async" />
 				<?php else : ?>
 					<?php echo esc_html( $init ); ?>
 				<?php endif; ?>

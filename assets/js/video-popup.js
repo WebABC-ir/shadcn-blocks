@@ -2,6 +2,8 @@
   if (window.__bcxVideoPopupInit) return;
   window.__bcxVideoPopupInit = true;
 
+  var lastTrigger = null;
+
   function toEmbedUrl(url) {
     if (!url) return '';
     try {
@@ -30,6 +32,7 @@
 
     var embed = toEmbedUrl(rawUrl);
     if (!embed) return;
+    lastTrigger = btn;
     slot.replaceChildren();
     if (/\.(mp4|webm|ogg)(\?|$)/i.test(embed)) {
       var video = document.createElement('video');
@@ -42,6 +45,7 @@
     } else {
       var iframe = document.createElement('iframe');
       iframe.src = embed;
+      iframe.title = btn.getAttribute('aria-label') || 'Embedded video player';
       iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
       iframe.allowFullscreen = true;
       iframe.style.cssText = 'width:100%;aspect-ratio:16/9;border:0;display:block;';
@@ -53,7 +57,11 @@
     if (!dlg.dataset.bound) {
       dlg.dataset.bound = '1';
       dlg.addEventListener('close', function () {
-        slot.innerHTML = '';
+        slot.replaceChildren();
+        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+          lastTrigger.focus();
+          lastTrigger = null;
+        }
       });
       dlg.addEventListener('click', function (ev) {
         if (ev.target === dlg || ev.target.closest('[data-bcx-video-close]')) {

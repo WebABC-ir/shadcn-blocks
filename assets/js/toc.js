@@ -7,8 +7,13 @@
 
   var map = new Map();
   links.forEach(function (a) {
-    var id = a.getAttribute('href').slice(1);
-    var target = id ? document.getElementById(id) : null;
+    var raw = a.getAttribute('href').slice(1);
+    var target = raw ? document.getElementById(raw) : null;
+    if (!target && raw) {
+      try {
+        target = document.getElementById(decodeURIComponent(raw));
+      } catch (e) {}
+    }
     if (target) map.set(target, a);
   });
 

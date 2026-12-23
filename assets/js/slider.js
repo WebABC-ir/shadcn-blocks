@@ -37,6 +37,19 @@
       update();
     }
 
+    function stopAutoplay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startAutoplay() {
+      if (autoplayMs > 0 && !timer) {
+        timer = setInterval(function () { go(index + 1); }, autoplayMs);
+      }
+    }
+
     if (dotsWrap) {
       for (var i = 0; i <= maxIndex; i++) {
         (function (idx) {
@@ -55,6 +68,17 @@
     if (prevBtn) prevBtn.addEventListener('click', function () { go(index - 1); });
     if (nextBtn) nextBtn.addEventListener('click', function () { go(index + 1); });
 
+    slider.addEventListener('keydown', function (e) {
+      var isRtl = document.documentElement.dir === 'rtl';
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        go(index + (isRtl ? -1 : 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        go(index + (isRtl ? 1 : -1));
+      }
+    });
+
     var startX = 0;
     track.addEventListener('pointerdown', function (e) { startX = e.clientX; });
     track.addEventListener('pointerup', function (e) {
@@ -64,9 +88,11 @@
     });
 
     if (autoplayMs > 0) {
-      timer = setInterval(function () { go(index + 1); }, autoplayMs);
-      slider.addEventListener('mouseenter', function () { clearInterval(timer); });
-      slider.addEventListener('mouseleave', function () { timer = setInterval(function () { go(index + 1); }, autoplayMs); });
+      startAutoplay();
+      slider.addEventListener('mouseenter', stopAutoplay);
+      slider.addEventListener('mouseleave', startAutoplay);
+      slider.addEventListener('focusin', stopAutoplay);
+      slider.addEventListener('focusout', startAutoplay);
     }
 
     update();

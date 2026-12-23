@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+shadcn_blocks_enqueue_block_assets();
+
 $columns = is_array( $attributes['columns'] ?? null ) ? $attributes['columns'] : array();
 $rows    = is_array( $attributes['rows'] ?? null ) ? $attributes['rows'] : array();
 $wrapper = get_block_wrapper_attributes( array( 'class' => 'bcx-comparison-wrap' ) );

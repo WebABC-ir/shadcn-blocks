@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+shadcn_blocks_enqueue_block_assets();
+
 $allowed  = array( 'info', 'tip', 'success', 'warning', 'destructive' );
 $variant  = in_array( (string) ( $attributes['variant'] ?? 'info' ), $allowed, true ) ? (string) $attributes['variant'] : 'info';
 $title    = (string) ( $attributes['title'] ?? '' );

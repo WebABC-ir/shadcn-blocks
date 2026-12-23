@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+shadcn_blocks_enqueue_block_assets();
+
 $keys_raw = (string) ( $attributes['keys'] ?? 'Cmd + K' );
 $label    = (string) ( $attributes['label'] ?? '' );
 $parts    = array_filter( array_map( 'trim', explode( '+', $keys_raw ) ) );

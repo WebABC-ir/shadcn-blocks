@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+shadcn_blocks_enqueue_block_assets();
+
 $allowed = array( 'text', 'card', 'avatar', 'table' );
 $variant = in_array( (string) ( $attributes['variant'] ?? 'card' ), $allowed, true ) ? (string) $attributes['variant'] : 'card';
 $lines   = max( 1, min( 10, (int) ( $attributes['lines'] ?? 3 ) ) );

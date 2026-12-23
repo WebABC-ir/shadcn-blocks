@@ -235,6 +235,166 @@ function shadcn_blocks_enqueue_block_assets( string ...$scripts ): void {
 }
 
 /**
+ * Expand WordPress's inline CSS budget to 32 KB when plugin styles are enqueued
+ * so base.css (11.6 KB) + tokens.css (3.5 KB) + small per-block style.css chunks
+ * inline cleanly instead of falling back to extra render-blocking <link> requests.
+ *
+ * @param int $limit Default byte limit (20000).
+ * @return int
+ */
+function shadcn_blocks_styles_inline_size_limit( int $limit ): int {
+	if ( wp_style_is( 'shadcn-blocks-css', 'enqueued' ) || wp_style_is( 'shadcn-blocks-wc-bridge', 'enqueued' ) ) {
+		return max( $limit, 32768 );
+	}
+	return $limit;
+}
+add_filter( 'styles_inline_size_limit', 'shadcn_blocks_styles_inline_size_limit' );
+
+/**
+ * Queue a single LCP image <link rel="preload"> or third-party <link rel="preconnect">
+ * for emission in wp_head (works on FSE block themes where blocks render before wp_head).
+ *
+ * @param array<string, mixed>|null $entry Preload/preconnect entry or null to flush.
+ */
+function shadcn_blocks_resource_hint_queue( ?array $entry = null ): void {
+	static $lcp_preload = null;
+	static $preconnects = array();
+	static $hooked      = false;
+
+	if ( is_array( $entry ) ) {
+		$type = (string) ( $entry['type'] ?? '' );
+		if ( 'lcp' === $type && null === $lcp_preload && ! empty( $entry['href'] ) ) {
+			$lcp_preload = $entry;
+		} elseif ( 'preconnect' === $type && ! empty( $entry['origin'] ) ) {
+			$preconnects[ (string) $entry['origin'] ] = true;
+		}
+
+		if ( ! $hooked ) {
+			$hooked = true;
+			add_action(
+				'wp_head',
+				static function (): void {
+					shadcn_blocks_resource_hint_queue( null );
+				},
+				2
+			);
+		}
+		return;
+	}
+
+	foreach ( array_keys( $preconnects ) as $origin ) {
+		echo '<link rel="preconnect" href="' . esc_url( $origin ) . '" crossorigin />' . "\n";
+	}
+	$preconnects = array();
+
+	if ( is_array( $lcp_preload ) && ! empty( $lcp_preload['href'] ) ) {
+		$attrs = 'rel="preload" as="image" href="' . esc_url( (string) $lcp_preload['href'] ) . '" fetchpriority="high"';
+		if ( ! empty( $lcp_preload['srcset'] ) ) {
+			$attrs .= ' imagesrcset="' . esc_attr( (string) $lcp_preload['srcset'] ) . '"';
+		}
+		if ( ! empty( $lcp_preload['sizes'] ) ) {
+			$attrs .= ' imagesizes="' . esc_attr( (string) $lcp_preload['sizes'] ) . '"';
+		}
+		echo '<link ' . $attrs . ' />' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped per attribute above.
+		$lcp_preload = false;
+	}
+}
+
+/**
+ * Queue a third-party origin for <link rel="preconnect"> on the current page.
+ */
+function shadcn_blocks_add_preconnect_origin( string $origin ): void {
+	$origin = esc_url_raw( $origin );
+	if ( '' !== $origin ) {
+		shadcn_blocks_resource_hint_queue(
+			array(
+				'type'   => 'preconnect',
+				'origin' => $origin,
+			)
+		);
+	}
+}
+
+/**
+ * Render a responsive, CLS-safe, LCP-aware <img> element.
+ * Uses wp_get_attachment_image() for full srcset/sizes/width/height when an attachment ID exists.
+ *
+ * @param array{id?: int, url?: string, size?: string, alt?: string, class?: string, priority?: bool, sizes?: string} $args Image config.
+ * @return string
+ */
+function shadcn_blocks_render_responsive_img( array $args ): string {
+	$id       = absint( $args['id'] ?? 0 );
+	$url      = (string) ( $args['url'] ?? '' );
+	$size     = (string) ( $args['size'] ?? 'large' );
+	$alt      = (string) ( $args['alt'] ?? '' );
+	$class    = (string) ( $args['class'] ?? '' );
+	$priority = ! empty( $args['priority'] );
+
+	$img_attrs = array(
+		'alt'      => $alt,
+		'loading'  => $priority ? 'eager' : 'lazy',
+		'decoding' => $priority ? 'sync' : 'async',
+	);
+	if ( '' !== $class ) {
+		$img_attrs['class'] = $class;
+	}
+	if ( $priority ) {
+		$img_attrs['fetchpriority'] = 'high';
+	}
+	if ( ! empty( $args['sizes'] ) ) {
+		$img_attrs['sizes'] = (string) $args['sizes'];
+	}
+
+	if ( $id > 0 ) {
+		if ( $priority ) {
+			$src    = wp_get_attachment_image_url( $id, $size );
+			$srcset = wp_get_attachment_image_srcset( $id, $size );
+			$sizes  = ! empty( $args['sizes'] ) ? (string) $args['sizes'] : (string) wp_get_attachment_image_sizes( $id, $size );
+			if ( $src ) {
+				shadcn_blocks_resource_hint_queue(
+					array(
+						'type'   => 'lcp',
+						'href'   => $src,
+						'srcset' => is_string( $srcset ) ? $srcset : '',
+						'sizes'  => $sizes,
+					)
+				);
+			}
+		}
+		$html = wp_get_attachment_image( $id, $size, false, $img_attrs );
+		if ( '' !== $html ) {
+			return $html;
+		}
+	}
+
+	if ( '' === $url ) {
+		return '';
+	}
+
+	if ( $priority ) {
+		shadcn_blocks_resource_hint_queue(
+			array(
+				'type' => 'lcp',
+				'href' => $url,
+			)
+		);
+	}
+
+	$attr_str = '';
+	if ( '' !== $class ) {
+		$attr_str .= ' class="' . esc_attr( $class ) . '"';
+	}
+	$attr_str .= ' src="' . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . '"';
+	$attr_str .= ' loading="' . ( $priority ? 'eager' : 'lazy' ) . '"';
+	$attr_str .= ' decoding="' . ( $priority ? 'sync' : 'async' ) . '"';
+	if ( $priority ) {
+		$attr_str .= ' fetchpriority="high"';
+	}
+
+	return '<img' . $attr_str . ' />';
+}
+
+/**
  * Enqueue shared base CSS inside the WP 7.2 iframed block editor.
  * Individual enabled block styles are loaded automatically via each block.json's "style" field.
  */

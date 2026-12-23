@@ -26,15 +26,18 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 	$paged    = max( 1, absint( $args['paged'] ?? 1 ) );
 	$search   = sanitize_text_field( (string) ( $args['search'] ?? '' ) );
 	$orderby  = sanitize_key( (string) ( $args['orderby'] ?? 'date_desc' ) );
-	$excerpt  = ! empty( $args['show_excerpt'] );
-	$meta     = ! empty( $args['show_meta'] );
+	$excerpt    = ! empty( $args['show_excerpt'] );
+	$meta       = ! empty( $args['show_meta'] );
+	$need_found = array_key_exists( 'need_found', $args ) ? (bool) $args['need_found'] : true;
+	$has_tax    = '' !== $taxonomy && taxonomy_exists( $taxonomy );
 
 	$q_args = array(
-		'post_type'      => $post_type,
-		'post_status'    => 'publish',
-		'posts_per_page' => $per_page,
-		'paged'          => $paged,
-		'no_found_rows'  => false,
+		'post_type'              => $post_type,
+		'post_status'            => 'publish',
+		'posts_per_page'         => $per_page,
+		'paged'                  => $paged,
+		'no_found_rows'          => ! $need_found,
+		'update_post_term_cache' => $has_tax,
 	);
 
 	if ( '' !== $search ) {
@@ -51,7 +54,7 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 		$q_args['order']   = 'DESC';
 	}
 
-	if ( $term_id > 0 && '' !== $taxonomy && taxonomy_exists( $taxonomy ) ) {
+	if ( $term_id > 0 && $has_tax ) {
 		$q_args['tax_query'] = array(
 			array(
 				'taxonomy' => $taxonomy,
@@ -68,18 +71,30 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 		ob_start();
 		while ( $query->have_posts() ) {
 			$query->the_post();
-			$pid   = get_the_ID();
-			$thumb = get_the_post_thumbnail_url( $pid, 'medium_large' );
-			$plain = wp_strip_all_tags( (string) get_post_field( 'post_content', $pid ) );
-			$words = (int) preg_match_all( '/[\p{L}\p{N}]+/u', $plain );
-			$mins  = max( 1, (int) ceil( $words / 200 ) );
-			$terms = ( '' !== $taxonomy && taxonomy_exists( $taxonomy ) ) ? get_the_terms( $pid, $taxonomy ) : array();
+			$pid      = get_the_ID();
+			$thumb_id = (int) get_post_thumbnail_id( $pid );
+			$mins     = 1;
+			if ( $meta ) {
+				$plain = wp_strip_all_tags( (string) get_post_field( 'post_content', $pid ) );
+				$words = (int) preg_match_all( '/[\p{L}\p{N}]+/u', $plain );
+				$mins  = max( 1, (int) ceil( $words / 200 ) );
+			}
+			$terms = $has_tax ? get_the_terms( $pid, $taxonomy ) : array();
 			$badge = ( is_array( $terms ) && ! is_wp_error( $terms ) && ! empty( $terms ) ) ? $terms[0]->name : '';
 			?>
 			<article class="bcx-card bcx-card--hover bcx-qcard">
-				<?php if ( $thumb ) : ?>
+				<?php if ( $thumb_id > 0 ) : ?>
 					<div class="bcx-qcard__media">
-						<img class="bcx-qcard__img" src="<?php echo esc_url( $thumb ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" decoding="async" />
+						<?php
+						echo shadcn_blocks_render_responsive_img(
+							array(
+								'id'    => $thumb_id,
+								'size'  => 'medium_large',
+								'alt'   => get_the_title(),
+								'class' => 'bcx-qcard__img',
+							)
+						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						?>
 					</div>
 				<?php endif; ?>
 				<div class="bcx-card__inner bcx-qcard__body">
@@ -108,8 +123,8 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 
 	return array(
 		'html'     => $html,
-		'has_more' => $paged < (int) $query->max_num_pages,
-		'found'    => (int) $query->found_posts,
+		'has_more' => $need_found ? ( $paged < (int) $query->max_num_pages ) : false,
+		'found'    => $need_found ? (int) $query->found_posts : (int) $query->post_count,
 	);
 }
 

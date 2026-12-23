@@ -93,6 +93,18 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 		return $block_content;
 	}
 
+	// Fast O(k) bailout for core/third-party blocks with zero bcx* extension attributes.
+	$has_bcx = false;
+	foreach ( $attrs as $attr_key => $unused_val ) {
+		if ( 0 === strpos( (string) $attr_key, 'bcx' ) ) {
+			$has_bcx = true;
+			break;
+		}
+	}
+	if ( ! $has_bcx ) {
+		return $block_content;
+	}
+
 	if ( ! shadcn_blocks_evaluate_conditions( $attrs ) ) {
 		return '';
 	}

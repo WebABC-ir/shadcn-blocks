@@ -60,10 +60,8 @@ function shadcn_blocks_wc_optimize_assets(): void {
 		wp_dequeue_style( $handle );
 	}
 
-	// Avoid uncached AJAX hit from wc-cart-fragments on non-shop marketing/blog pages.
-	if ( ! shadcn_blocks_is_block_enabled( 'wc-mini-cart' ) ) {
-		wp_dequeue_script( 'wc-cart-fragments' );
-	}
+	// Always dequeue legacy wc-cart-fragments on non-shop pages; our wc-mini-cart uses Store API directly on demand.
+	wp_dequeue_script( 'wc-cart-fragments' );
 }
 add_action( 'wp_enqueue_scripts', 'shadcn_blocks_wc_optimize_assets', 99 );
 

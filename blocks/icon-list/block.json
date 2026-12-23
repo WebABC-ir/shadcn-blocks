@@ -7,19 +7,54 @@
   "category": "shadcn-blocks",
   "icon": "editor-ul",
   "description": "Zero-JS multi-column Lucide icon list with semantic color tokens.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
     "items": {
       "type": "array",
       "default": [
-        { "icon": "check-circle", "text": "Zero React runtime on public pages", "subtext": "" },
-        { "icon": "check-circle", "text": "6 official shadcn/ui structural styles", "subtext": "" },
-        { "icon": "check-circle", "text": "Native LTR & RTL logical CSS", "subtext": "" }
+        {
+          "icon": "check-circle",
+          "text": "Zero React runtime on public pages",
+          "subtext": ""
+        },
+        {
+          "icon": "check-circle",
+          "text": "6 official shadcn/ui structural styles",
+          "subtext": ""
+        },
+        {
+          "icon": "check-circle",
+          "text": "Native LTR & RTL logical CSS",
+          "subtext": ""
+        }
       ]
     },
-    "columns": { "type": "number", "default": 1 },
-    "iconColor": { "type": "string", "default": "primary" }
+    "columns": {
+      "type": "number",
+      "default": 1
+    },
+    "iconColor": {
+      "type": "string",
+      "default": "primary"
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

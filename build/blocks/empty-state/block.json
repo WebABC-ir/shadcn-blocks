@@ -8,7 +8,21 @@
   "icon": "archive",
   "description": "Zero-JS shadcn Empty State card with Lucide icon, copy, and primary/secondary actions.",
   "supports": {
-    "html": false
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
   },
   "attributes": {
     "icon": {
@@ -45,5 +59,6 @@
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

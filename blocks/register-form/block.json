@@ -7,13 +7,44 @@
   "category": "shadcn-blocks",
   "icon": "admin-users",
   "description": "Front-end WordPress user registration card with honeypot, nonce, auto-login, and subscriber role guard.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "title": { "type": "string", "default": "Create an account" },
-    "subtitle": { "type": "string", "default": "Enter your details below to register." },
-    "submitLabel": { "type": "string", "default": "Create Account" },
-    "autoLogin": { "type": "boolean", "default": true },
-    "redirectUrl": { "type": "string", "default": "" }
+    "title": {
+      "type": "string",
+      "default": "Create an account"
+    },
+    "subtitle": {
+      "type": "string",
+      "default": "Enter your details below to register."
+    },
+    "submitLabel": {
+      "type": "string",
+      "default": "Create Account"
+    },
+    "autoLogin": {
+      "type": "boolean",
+      "default": true
+    },
+    "redirectUrl": {
+      "type": "string",
+      "default": ""
+    }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

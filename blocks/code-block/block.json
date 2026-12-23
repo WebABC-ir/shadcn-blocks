@@ -7,13 +7,44 @@
   "category": "shadcn-blocks",
   "icon": "editor-code",
   "description": "Shadcn syntax-framed code block with language badge, 1-click Copy, or GitHub Gist embed.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "filename": { "type": "string", "default": "theme-tokens.css" },
-    "language": { "type": "string", "default": "css" },
-    "code": { "type": "string", "default": ":root {\n  --primary: #18181b;\n  --radius: 0.5rem;\n}" },
-    "gistUrl": { "type": "string", "default": "" },
-    "showCopy": { "type": "boolean", "default": true }
+    "filename": {
+      "type": "string",
+      "default": "theme-tokens.css"
+    },
+    "language": {
+      "type": "string",
+      "default": "css"
+    },
+    "code": {
+      "type": "string",
+      "default": ":root {\n  --primary: #18181b;\n  --radius: 0.5rem;\n}"
+    },
+    "gistUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "showCopy": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

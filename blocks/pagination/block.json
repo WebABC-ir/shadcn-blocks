@@ -7,13 +7,42 @@
   "category": "shadcn-blocks",
   "icon": "leftright",
   "description": "Zero-JS semantic archive/query pagination styled with Basecoat buttons and RTL-mirrored arrows.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "align": { "type": "string", "default": "center" },
-    "prevLabel": { "type": "string", "default": "Previous" },
-    "nextLabel": { "type": "string", "default": "Next" },
-    "midSize": { "type": "number", "default": 2 }
+    "align": {
+      "type": "string",
+      "default": "center"
+    },
+    "prevLabel": {
+      "type": "string",
+      "default": "Previous"
+    },
+    "nextLabel": {
+      "type": "string",
+      "default": "Next"
+    },
+    "midSize": {
+      "type": "number",
+      "default": 2
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

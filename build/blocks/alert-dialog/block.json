@@ -8,7 +8,21 @@
   "icon": "warning",
   "description": "Shadcn confirmation/destructive modal dialog requiring explicit user acknowledgement.",
   "supports": {
-    "html": false
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
   },
   "attributes": {
     "triggerLabel": {

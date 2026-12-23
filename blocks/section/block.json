@@ -9,19 +9,61 @@
   "description": "Zero-JS Basecoat container with max-width, semantic surface, sticky mode, background overlay, and clickable link.",
   "supports": {
     "html": false,
-    "align": ["wide", "full"],
-    "anchor": true
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
   },
   "attributes": {
-    "maxWidth": { "type": "string", "default": "wide" },
-    "surface": { "type": "string", "default": "transparent" },
-    "padding": { "type": "string", "default": "md" },
-    "sticky": { "type": "boolean", "default": false },
-    "stickyOffset": { "type": "number", "default": 0 },
-    "clickableUrl": { "type": "string", "default": "" },
-    "bgImage": { "type": "string", "default": "" },
-    "overlayOpacity": { "type": "number", "default": 50 }
+    "maxWidth": {
+      "type": "string",
+      "default": "wide"
+    },
+    "surface": {
+      "type": "string",
+      "default": "transparent"
+    },
+    "padding": {
+      "type": "string",
+      "default": "md"
+    },
+    "sticky": {
+      "type": "boolean",
+      "default": false
+    },
+    "stickyOffset": {
+      "type": "number",
+      "default": 0
+    },
+    "clickableUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "bgImage": {
+      "type": "string",
+      "default": ""
+    },
+    "overlayOpacity": {
+      "type": "number",
+      "default": 50
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

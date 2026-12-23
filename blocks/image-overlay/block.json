@@ -7,16 +7,54 @@
   "category": "shadcn-blocks",
   "icon": "cover-image",
   "description": "Zero-JS linked media card with eyebrow, title, subtitle, and hover-reactive gradient overlay.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "imageUrl": { "type": "string", "default": "" },
-    "eyebrow": { "type": "string", "default": "Featured" },
-    "title": { "type": "string", "default": "Design Systems at Scale" },
-    "subtitle": { "type": "string", "default": "Zero runtime CSS tokens synced across WordPress." },
-    "linkUrl": { "type": "string", "default": "#" },
-    "variant": { "type": "string", "default": "gradient" },
-    "aspectRatio": { "type": "string", "default": "4/3" }
+    "imageUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "eyebrow": {
+      "type": "string",
+      "default": "Featured"
+    },
+    "title": {
+      "type": "string",
+      "default": "Design Systems at Scale"
+    },
+    "subtitle": {
+      "type": "string",
+      "default": "Zero runtime CSS tokens synced across WordPress."
+    },
+    "linkUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "variant": {
+      "type": "string",
+      "default": "gradient"
+    },
+    "aspectRatio": {
+      "type": "string",
+      "default": "4/3"
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

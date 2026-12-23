@@ -7,15 +7,50 @@
   "category": "shadcn-blocks",
   "icon": "bell",
   "description": "Dismissible semantic toast notification triggered on click or page load.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "triggerLabel": { "type": "string", "default": "Show Toast" },
-    "title": { "type": "string", "default": "Saved to library" },
-    "description": { "type": "string", "default": "Your Basecoat component changes are live." },
-    "position": { "type": "string", "default": "bottom-end" },
-    "durationMs": { "type": "number", "default": 4500 },
-    "autoShow": { "type": "boolean", "default": false }
+    "triggerLabel": {
+      "type": "string",
+      "default": "Show Toast"
+    },
+    "title": {
+      "type": "string",
+      "default": "Saved to library"
+    },
+    "description": {
+      "type": "string",
+      "default": "Your Basecoat component changes are live."
+    },
+    "position": {
+      "type": "string",
+      "default": "bottom-end"
+    },
+    "durationMs": {
+      "type": "number",
+      "default": 4500
+    },
+    "autoShow": {
+      "type": "boolean",
+      "default": false
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

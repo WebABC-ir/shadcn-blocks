@@ -7,18 +7,67 @@
   "category": "shadcn-blocks",
   "icon": "heading",
   "description": "Semantic heading with eyebrow badge, gradient text, dynamic field binding, and optional typed strings.",
-  "supports": { "html": false, "align": ["left", "center", "right"], "anchor": true },
+  "supports": {
+    "html": false,
+    "align": [
+      "left",
+      "center",
+      "right"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "tag": { "type": "string", "default": "h2" },
-    "text": { "type": "string", "default": "Build modern interfaces faster" },
-    "eyebrow": { "type": "string", "default": "" },
-    "size": { "type": "string", "default": "lg" },
-    "align": { "type": "string", "default": "start" },
-    "gradient": { "type": "boolean", "default": false },
-    "typedWords": { "type": "string", "default": "" },
-    "dynamicSource": { "type": "string", "default": "none" },
-    "dynamicKey": { "type": "string", "default": "" }
+    "tag": {
+      "type": "string",
+      "default": "h2"
+    },
+    "text": {
+      "type": "string",
+      "default": "Build modern interfaces faster"
+    },
+    "eyebrow": {
+      "type": "string",
+      "default": ""
+    },
+    "size": {
+      "type": "string",
+      "default": "lg"
+    },
+    "align": {
+      "type": "string",
+      "default": "start"
+    },
+    "gradient": {
+      "type": "boolean",
+      "default": false
+    },
+    "typedWords": {
+      "type": "string",
+      "default": ""
+    },
+    "dynamicSource": {
+      "type": "string",
+      "default": "none"
+    },
+    "dynamicKey": {
+      "type": "string",
+      "default": ""
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

@@ -7,16 +7,56 @@
   "category": "shadcn-blocks",
   "icon": "warning",
   "description": "Shadcn confirmation/destructive modal dialog requiring explicit user acknowledgement.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "triggerLabel": { "type": "string", "default": "Delete Account" },
-    "triggerVariant": { "type": "string", "default": "outline" },
-    "title": { "type": "string", "default": "Are you absolutely sure?" },
-    "description": { "type": "string", "default": "This action cannot be undone. This will permanently delete your data from our servers." },
-    "cancelLabel": { "type": "string", "default": "Cancel" },
-    "confirmLabel": { "type": "string", "default": "Continue" },
-    "confirmUrl": { "type": "string", "default": "#" },
-    "destructive": { "type": "boolean", "default": true }
+    "triggerLabel": {
+      "type": "string",
+      "default": "Delete Account"
+    },
+    "triggerVariant": {
+      "type": "string",
+      "default": "outline"
+    },
+    "title": {
+      "type": "string",
+      "default": "Are you absolutely sure?"
+    },
+    "description": {
+      "type": "string",
+      "default": "This action cannot be undone. This will permanently delete your data from our servers."
+    },
+    "cancelLabel": {
+      "type": "string",
+      "default": "Cancel"
+    },
+    "confirmLabel": {
+      "type": "string",
+      "default": "Continue"
+    },
+    "confirmUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "destructive": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

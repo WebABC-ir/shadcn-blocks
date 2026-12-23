@@ -7,13 +7,42 @@
   "category": "shadcn-blocks",
   "icon": "arrow-down-alt2",
   "description": "Collapsible content area with optional fade gradient and accessible expand/collapse button.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "collapsedHeight": { "type": "number", "default": 160 },
-    "moreLabel": { "type": "string", "default": "Show more" },
-    "lessLabel": { "type": "string", "default": "Show less" },
-    "fadeMask": { "type": "boolean", "default": true }
+    "collapsedHeight": {
+      "type": "number",
+      "default": 160
+    },
+    "moreLabel": {
+      "type": "string",
+      "default": "Show more"
+    },
+    "lessLabel": {
+      "type": "string",
+      "default": "Show less"
+    },
+    "fadeMask": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

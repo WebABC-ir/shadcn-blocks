@@ -7,15 +7,45 @@
   "category": "shadcn-blocks",
   "icon": "chart-area",
   "description": "Zero-JS multi-layer SVG section transition divider with semantic token colors.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
   "attributes": {
-    "shape": { "type": "string", "default": "wave" },
-    "layers": { "type": "number", "default": 2 },
-    "height": { "type": "number", "default": 72 },
-    "colorToken": { "type": "string", "default": "muted" },
-    "flipX": { "type": "boolean", "default": false },
-    "flipY": { "type": "boolean", "default": false }
+    "shape": {
+      "type": "string",
+      "default": "wave"
+    },
+    "layers": {
+      "type": "number",
+      "default": 2
+    },
+    "height": {
+      "type": "number",
+      "default": 72
+    },
+    "colorToken": {
+      "type": "string",
+      "default": "muted"
+    },
+    "flipX": {
+      "type": "boolean",
+      "default": false
+    },
+    "flipY": {
+      "type": "boolean",
+      "default": false
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

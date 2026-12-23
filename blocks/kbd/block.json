@@ -8,7 +8,21 @@
   "icon": "editor-code",
   "description": "Display a keyboard shortcut sequence using semantic <kbd> keycaps.",
   "supports": {
-    "html": false
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
   },
   "attributes": {
     "keys": {
@@ -21,5 +35,6 @@
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

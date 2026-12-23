@@ -1,0 +1,4 @@
+.bcx-spacer{display:flex;align-items:center;block-size:var(--bcx-space-desktop,3rem);}
+@media (max-width:1023px){.bcx-spacer{block-size:var(--bcx-space-tablet,var(--bcx-space-desktop,2.25rem));}}
+@media (max-width:767px){.bcx-spacer{block-size:var(--bcx-space-mobile,var(--bcx-space-tablet,1.5rem));}}
+.bcx-spacer__line{inline-size:100%;border-block-start:1px solid var(--border);}

@@ -1,0 +1,10 @@
+.bcx-callout{padding:1rem 1.25rem;border:1px solid var(--border,#e4e4e7);border-inline-start-width:4px;border-radius:var(--radius,0.5rem);background:var(--card,#fff);color:var(--card-foreground,#09090b);}
+.bcx-callout--info{border-inline-start-color:var(--info,#0284c7);}
+.bcx-callout--tip,.bcx-callout--success{border-inline-start-color:var(--success,#16a34a);}
+.bcx-callout--warning{border-inline-start-color:var(--warning,#d97706);}
+.bcx-callout--destructive{border-inline-start-color:var(--destructive,#dc2626);}
+.bcx-callout__title{margin:0 0 0.25rem;font-weight:600;font-size:0.9375rem;}
+.bcx-callout__body{font-size:0.875rem;color:var(--muted-foreground,#52525b);line-height:1.6;}
+.bcx-callout.is-style-soft{border-inline-start-width:1px;border-radius:var(--bcx-radius,var(--radius,0.5rem));}
+.bcx-callout.is-style-minimal{background:transparent;border:1px solid var(--border);border-inline-start-width:1px;}
+.bcx-callout.is-style-solid{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);}

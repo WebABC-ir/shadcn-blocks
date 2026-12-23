@@ -12,7 +12,12 @@
     "align": [
       "wide",
       "full"
-    ]
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
   },
   "attributes": {
     "beforeUrl": {
@@ -37,5 +42,6 @@
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

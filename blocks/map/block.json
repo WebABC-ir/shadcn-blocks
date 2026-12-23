@@ -7,16 +7,45 @@
   "category": "shadcn-blocks",
   "icon": "location-alt",
   "description": "OpenStreetMap or Google Maps embed with zero-KB click-to-load privacy facade.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
   "attributes": {
-    "provider": { "type": "string", "default": "osm" },
-    "query": { "type": "string", "default": "San Francisco, CA" },
-    "lat": { "type": "string", "default": "37.7749" },
-    "lng": { "type": "string", "default": "-122.4194" },
-    "zoom": { "type": "number", "default": 13 },
-    "height": { "type": "number", "default": 360 },
-    "facade": { "type": "boolean", "default": true }
+    "provider": {
+      "type": "string",
+      "default": "osm"
+    },
+    "query": {
+      "type": "string",
+      "default": "San Francisco, CA"
+    },
+    "lat": {
+      "type": "string",
+      "default": "37.7749"
+    },
+    "lng": {
+      "type": "string",
+      "default": "-122.4194"
+    },
+    "zoom": {
+      "type": "number",
+      "default": 13
+    },
+    "height": {
+      "type": "number",
+      "default": 360
+    },
+    "facade": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

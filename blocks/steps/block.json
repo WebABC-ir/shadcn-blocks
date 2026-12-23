@@ -7,18 +7,58 @@
   "category": "shadcn-blocks",
   "icon": "editor-ol",
   "description": "Zero-JS horizontal or vertical numbered process steps and onboarding stepper.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "layout": { "type": "string", "default": "horizontal" },
+    "layout": {
+      "type": "string",
+      "default": "horizontal"
+    },
     "items": {
       "type": "array",
       "default": [
-        { "number": "01", "badge": "Install", "title": "Activate Plugin", "description": "Works alongside Shadcn theme or any WordPress block theme." },
-        { "number": "02", "badge": "Style", "title": "Pick Shadcn Style", "description": "Choose Vega, Nova, Maia, Lyra, Mira, or Luma globally or per block." },
-        { "number": "03", "badge": "Ship", "title": "100/100 Lighthouse", "description": "Zero React frontend runtime and deferred vanilla JS." }
+        {
+          "number": "01",
+          "badge": "Install",
+          "title": "Activate Plugin",
+          "description": "Works alongside Shadcn theme or any WordPress block theme."
+        },
+        {
+          "number": "02",
+          "badge": "Style",
+          "title": "Pick Shadcn Style",
+          "description": "Choose Vega, Nova, Maia, Lyra, Mira, or Luma globally or per block."
+        },
+        {
+          "number": "03",
+          "badge": "Ship",
+          "title": "100/100 Lighthouse",
+          "description": "Zero React frontend runtime and deferred vanilla JS."
+        }
       ]
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

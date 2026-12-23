@@ -7,16 +7,56 @@
   "category": "shadcn-blocks",
   "icon": "admin-page",
   "description": "Native dialog popup with Click, Delay, Scroll %, or Exit-Intent triggers and frequency capping.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "triggerType": { "type": "string", "default": "click" },
-    "buttonLabel": { "type": "string", "default": "Open Offer" },
-    "title": { "type": "string", "default": "Special Announcement" },
-    "description": { "type": "string", "default": "Subscribe or claim your offer below." },
-    "delayMs": { "type": "number", "default": 3000 },
-    "scrollPct": { "type": "number", "default": 50 },
-    "frequencyHours": { "type": "number", "default": 24 },
-    "maxWidth": { "type": "string", "default": "32rem" }
+    "triggerType": {
+      "type": "string",
+      "default": "click"
+    },
+    "buttonLabel": {
+      "type": "string",
+      "default": "Open Offer"
+    },
+    "title": {
+      "type": "string",
+      "default": "Special Announcement"
+    },
+    "description": {
+      "type": "string",
+      "default": "Subscribe or claim your offer below."
+    },
+    "delayMs": {
+      "type": "number",
+      "default": 3000
+    },
+    "scrollPct": {
+      "type": "number",
+      "default": 50
+    },
+    "frequencyHours": {
+      "type": "number",
+      "default": 24
+    },
+    "maxWidth": {
+      "type": "string",
+      "default": "32rem"
+    }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

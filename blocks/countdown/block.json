@@ -7,15 +7,50 @@
   "category": "shadcn-blocks",
   "icon": "clock",
   "description": "Fixed target date or Evergreen per-visitor countdown timer with expiry actions.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "mode": { "type": "string", "default": "evergreen" },
-    "targetDate": { "type": "string", "default": "2027-01-01T00:00:00Z" },
-    "evergreenHours": { "type": "number", "default": 48 },
-    "expiryAction": { "type": "string", "default": "message" },
-    "expiryMessage": { "type": "string", "default": "This offer has ended." },
-    "redirectUrl": { "type": "string", "default": "" }
+    "mode": {
+      "type": "string",
+      "default": "evergreen"
+    },
+    "targetDate": {
+      "type": "string",
+      "default": "2027-01-01T00:00:00Z"
+    },
+    "evergreenHours": {
+      "type": "number",
+      "default": 48
+    },
+    "expiryAction": {
+      "type": "string",
+      "default": "message"
+    },
+    "expiryMessage": {
+      "type": "string",
+      "default": "This offer has ended."
+    },
+    "redirectUrl": {
+      "type": "string",
+      "default": ""
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

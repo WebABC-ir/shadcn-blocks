@@ -7,12 +7,40 @@
   "category": "shadcn-blocks",
   "icon": "list-view",
   "description": "Zero-JS dynamic repeating list for categories, tags, taxonomies, post meta, or ACF/Meta Box repeaters.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "source": { "type": "string", "default": "categories" },
-    "key": { "type": "string", "default": "" },
-    "subKey": { "type": "string", "default": "" },
-    "display": { "type": "string", "default": "badges" }
+    "source": {
+      "type": "string",
+      "default": "categories"
+    },
+    "key": {
+      "type": "string",
+      "default": ""
+    },
+    "subKey": {
+      "type": "string",
+      "default": ""
+    },
+    "display": {
+      "type": "string",
+      "default": "badges"
+    }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

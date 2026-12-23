@@ -7,21 +7,59 @@
   "category": "shadcn-blocks",
   "icon": "images-alt2",
   "description": "Zero-JS client logo grid or pure-CSS infinite marquee respecting prefers-reduced-motion.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    }
+  },
   "attributes": {
-    "title": { "type": "string", "default": "Trusted by engineering teams worldwide" },
-    "mode": { "type": "string", "default": "grid" },
+    "title": {
+      "type": "string",
+      "default": "Trusted by engineering teams worldwide"
+    },
+    "mode": {
+      "type": "string",
+      "default": "grid"
+    },
     "logos": {
       "type": "array",
       "default": [
-        { "name": "Acme Corp", "url": "" },
-        { "name": "Basecoat UI", "url": "" },
-        { "name": "CloudGrid", "url": "" },
-        { "name": "Vertex Labs", "url": "" },
-        { "name": "NovaStack", "url": "" }
+        {
+          "name": "Acme Corp",
+          "url": ""
+        },
+        {
+          "name": "Basecoat UI",
+          "url": ""
+        },
+        {
+          "name": "CloudGrid",
+          "url": ""
+        },
+        {
+          "name": "Vertex Labs",
+          "url": ""
+        },
+        {
+          "name": "NovaStack",
+          "url": ""
+        }
       ]
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

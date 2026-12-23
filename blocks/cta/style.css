@@ -1,0 +1,7 @@
+.bcx-cta{padding:clamp(2rem,4vw,3.5rem);border-radius:var(--bcx-radius);border:1px solid var(--border);background-color:var(--card);color:var(--card-foreground);box-shadow:var(--bcx-shadow-sm);}
+.bcx-cta--muted{background-color:var(--muted);}
+.bcx-cta--primary{background-color:var(--primary);color:var(--primary-foreground);border-color:transparent;}
+.bcx-cta--centered{text-align:center;}
+.bcx-cta--split{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;}
+.bcx-cta.is-style-glass{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.bcx-cta.is-style-banner{padding-block:1.25rem;padding-inline:1.75rem;}

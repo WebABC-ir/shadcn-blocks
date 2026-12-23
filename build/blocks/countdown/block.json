@@ -8,7 +8,21 @@
   "icon": "clock",
   "description": "Fixed target date or Evergreen per-visitor countdown timer with expiry actions.",
   "supports": {
-    "html": false
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
   },
   "attributes": {
     "mode": {
@@ -37,5 +51,6 @@
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

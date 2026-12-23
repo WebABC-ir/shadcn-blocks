@@ -7,12 +7,38 @@
   "category": "shadcn-blocks",
   "icon": "editor-help",
   "description": "Zero-JS pure-CSS accessible hover & focus tooltip with logical placements.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "triggerText": { "type": "string", "default": "Hover for details" },
-    "tooltipText": { "type": "string", "default": "Ships 0 KB of frontend JavaScript." },
-    "placement": { "type": "string", "default": "top" }
+    "triggerText": {
+      "type": "string",
+      "default": "Hover for details"
+    },
+    "tooltipText": {
+      "type": "string",
+      "default": "Ships 0 KB of frontend JavaScript."
+    },
+    "placement": {
+      "type": "string",
+      "default": "top"
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

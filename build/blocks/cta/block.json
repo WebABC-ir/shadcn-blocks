@@ -12,7 +12,21 @@
     "align": [
       "wide",
       "full"
-    ]
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
   },
   "attributes": {
     "eyebrow": {
@@ -53,5 +67,25 @@
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "styles": [
+    {
+      "name": "default",
+      "label": "Card",
+      "isDefault": true
+    },
+    {
+      "name": "split",
+      "label": "Split"
+    },
+    {
+      "name": "banner",
+      "label": "Slim Banner"
+    },
+    {
+      "name": "glass",
+      "label": "Glass"
+    }
+  ],
+  "style": "file:./style.css"
 }

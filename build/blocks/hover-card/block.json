@@ -8,7 +8,21 @@
   "icon": "id-alt",
   "description": "Zero-JS pure-CSS floating profile/link preview card on hover or keyboard focus.",
   "supports": {
-    "html": false
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
   },
   "attributes": {
     "triggerLabel": {
@@ -33,7 +47,7 @@
     },
     "footerMeta": {
       "type": "string",
-      "default": "48 Blocks · 0 KB React"
+      "default": "48 Blocks \u00b7 0 KB React"
     },
     "avatarUrl": {
       "type": "string",
@@ -45,5 +59,6 @@
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

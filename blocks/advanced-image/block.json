@@ -7,18 +7,65 @@
   "category": "shadcn-blocks",
   "icon": "format-image",
   "description": "Image block with 10 CSS/SVG blob masks, overlays, hover filters, captions, and optional lightbox.",
-  "supports": { "html": false, "align": ["left", "center", "right", "wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "left",
+      "center",
+      "right",
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    }
+  },
   "attributes": {
-    "url": { "type": "string", "default": "" },
-    "alt": { "type": "string", "default": "" },
-    "caption": { "type": "string", "default": "" },
-    "aspectRatio": { "type": "string", "default": "16/9" },
-    "mask": { "type": "string", "default": "none" },
-    "hoverFilter": { "type": "string", "default": "zoom" },
-    "overlayColor": { "type": "string", "default": "" },
-    "overlayOpacity": { "type": "number", "default": 0 },
-    "enableLightbox": { "type": "boolean", "default": false }
+    "url": {
+      "type": "string",
+      "default": ""
+    },
+    "alt": {
+      "type": "string",
+      "default": ""
+    },
+    "caption": {
+      "type": "string",
+      "default": ""
+    },
+    "aspectRatio": {
+      "type": "string",
+      "default": "16/9"
+    },
+    "mask": {
+      "type": "string",
+      "default": "none"
+    },
+    "hoverFilter": {
+      "type": "string",
+      "default": "zoom"
+    },
+    "overlayColor": {
+      "type": "string",
+      "default": ""
+    },
+    "overlayOpacity": {
+      "type": "number",
+      "default": 0
+    },
+    "enableLightbox": {
+      "type": "boolean",
+      "default": false
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

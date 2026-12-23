@@ -7,21 +7,55 @@
   "category": "shadcn-blocks",
   "icon": "groups",
   "description": "Zero-JS overlapping avatar stack with initials fallback, sizes, and overflow badge.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    }
+  },
   "attributes": {
     "avatars": {
       "type": "array",
       "default": [
-        { "name": "Alice Chen", "url": "" },
-        { "name": "Liam Patel", "url": "" },
-        { "name": "Noah Kim", "url": "" },
-        { "name": "Emma Ross", "url": "" }
+        {
+          "name": "Alice Chen",
+          "url": ""
+        },
+        {
+          "name": "Liam Patel",
+          "url": ""
+        },
+        {
+          "name": "Noah Kim",
+          "url": ""
+        },
+        {
+          "name": "Emma Ross",
+          "url": ""
+        }
       ]
     },
-    "size": { "type": "string", "default": "md" },
-    "overflowCount": { "type": "string", "default": "+12" },
-    "caption": { "type": "string", "default": "Trusted by 2,400+ WordPress teams" }
+    "size": {
+      "type": "string",
+      "default": "md"
+    },
+    "overflowCount": {
+      "type": "string",
+      "default": "+12"
+    },
+    "caption": {
+      "type": "string",
+      "default": "Trusted by 2,400+ WordPress teams"
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

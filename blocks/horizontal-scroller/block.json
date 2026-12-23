@@ -7,13 +7,47 @@
   "category": "shadcn-blocks",
   "icon": "slides",
   "description": "Touch-friendly CSS scroll-snap horizontal track with optional prev/next arrows.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "itemWidth": { "type": "string", "default": "18rem" },
-    "gap": { "type": "string", "default": "1rem" },
-    "hideScrollbar": { "type": "boolean", "default": true },
-    "showArrows": { "type": "boolean", "default": true }
+    "itemWidth": {
+      "type": "string",
+      "default": "18rem"
+    },
+    "gap": {
+      "type": "string",
+      "default": "1rem"
+    },
+    "hideScrollbar": {
+      "type": "boolean",
+      "default": true
+    },
+    "showArrows": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

@@ -7,22 +7,83 @@
   "category": "shadcn-blocks",
   "icon": "grid-view",
   "description": "Zero-JS static post/CPT grid with optional live REST taxonomy filters and Load More pagination.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "postType": { "type": "string", "default": "post" },
-    "taxonomy": { "type": "string", "default": "category" },
-    "postsPerPage": { "type": "number", "default": 6 },
-    "columns": { "type": "number", "default": 3 },
-    "layout": { "type": "string", "default": "grid" },
-    "showFilters": { "type": "boolean", "default": true },
-    "showSearch": { "type": "boolean", "default": false },
-    "showSort": { "type": "boolean", "default": false },
-    "showCount": { "type": "boolean", "default": false },
-    "showLoadMore": { "type": "boolean", "default": true },
-    "showExcerpt": { "type": "boolean", "default": true },
-    "showMeta": { "type": "boolean", "default": true },
-    "noResultsText": { "type": "string", "default": "No matching posts found." }
+    "postType": {
+      "type": "string",
+      "default": "post"
+    },
+    "taxonomy": {
+      "type": "string",
+      "default": "category"
+    },
+    "postsPerPage": {
+      "type": "number",
+      "default": 6
+    },
+    "columns": {
+      "type": "number",
+      "default": 3
+    },
+    "layout": {
+      "type": "string",
+      "default": "grid"
+    },
+    "showFilters": {
+      "type": "boolean",
+      "default": true
+    },
+    "showSearch": {
+      "type": "boolean",
+      "default": false
+    },
+    "showSort": {
+      "type": "boolean",
+      "default": false
+    },
+    "showCount": {
+      "type": "boolean",
+      "default": false
+    },
+    "showLoadMore": {
+      "type": "boolean",
+      "default": true
+    },
+    "showExcerpt": {
+      "type": "boolean",
+      "default": true
+    },
+    "showMeta": {
+      "type": "boolean",
+      "default": true
+    },
+    "noResultsText": {
+      "type": "string",
+      "default": "No matching posts found."
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

@@ -7,18 +7,62 @@
   "category": "shadcn-blocks",
   "icon": "star-filled",
   "description": "Zero-JS inline Lucide SVG or custom SVG icon with optional Info Box card.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "icon": { "type": "string", "default": "sparkles" },
-    "customSvg": { "type": "string", "default": "" },
-    "shape": { "type": "string", "default": "rounded" },
-    "size": { "type": "number", "default": 22 },
-    "title": { "type": "string", "default": "Zero Runtime Overhead" },
-    "description": { "type": "string", "default": "Pure Basecoat CSS and inline SVGs with zero icon-font requests." },
-    "linkUrl": { "type": "string", "default": "" },
-    "cardMode": { "type": "boolean", "default": true },
-    "animation": { "type": "string", "default": "none" }
+    "icon": {
+      "type": "string",
+      "default": "sparkles"
+    },
+    "customSvg": {
+      "type": "string",
+      "default": ""
+    },
+    "shape": {
+      "type": "string",
+      "default": "rounded"
+    },
+    "size": {
+      "type": "number",
+      "default": 22
+    },
+    "title": {
+      "type": "string",
+      "default": "Zero Runtime Overhead"
+    },
+    "description": {
+      "type": "string",
+      "default": "Pure Basecoat CSS and inline SVGs with zero icon-font requests."
+    },
+    "linkUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "cardMode": {
+      "type": "boolean",
+      "default": true
+    },
+    "animation": {
+      "type": "string",
+      "default": "none"
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

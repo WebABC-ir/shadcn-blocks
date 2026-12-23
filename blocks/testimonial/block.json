@@ -7,18 +7,72 @@
   "category": "shadcn-blocks",
   "icon": "format-status",
   "description": "Zero-JS customer reviews grid or scroller with inline SVG star ratings and avatars.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
     "items": {
       "type": "array",
       "default": [
-        { "quote": "Switching to Basecoat gave us 100/100 mobile Lighthouse scores overnight.", "author": "Maya Lin", "role": "CTO, Vercelio", "avatarUrl": "", "rating": 5 },
-        { "quote": "The 6 shadcn styles let us pivot from dense admin UI to spacious landing pages in one click.", "author": "David Park", "role": "Lead Designer", "avatarUrl": "", "rating": 5 }
+        {
+          "quote": "Switching to Basecoat gave us 100/100 mobile Lighthouse scores overnight.",
+          "author": "Maya Lin",
+          "role": "CTO, Vercelio",
+          "avatarUrl": "",
+          "rating": 5
+        },
+        {
+          "quote": "The 6 shadcn styles let us pivot from dense admin UI to spacious landing pages in one click.",
+          "author": "David Park",
+          "role": "Lead Designer",
+          "avatarUrl": "",
+          "rating": 5
+        }
       ]
     },
-    "layout": { "type": "string", "default": "grid" },
-    "columns": { "type": "number", "default": 2 }
+    "layout": {
+      "type": "string",
+      "default": "grid"
+    },
+    "columns": {
+      "type": "number",
+      "default": 2
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "styles": [
+    {
+      "name": "default",
+      "label": "Card Grid",
+      "isDefault": true
+    },
+    {
+      "name": "editorial",
+      "label": "Editorial Quote"
+    },
+    {
+      "name": "compact",
+      "label": "Compact Strip"
+    }
+  ]
 }

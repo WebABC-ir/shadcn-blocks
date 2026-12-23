@@ -7,16 +7,44 @@
   "category": "shadcn-blocks",
   "icon": "backup",
   "description": "Zero-JS chronological vertical timeline with dates, badges, and milestone cards.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
     "items": {
       "type": "array",
       "default": [
-        { "date": "v0.1.0", "badge": "Foundation", "title": "Core Engine & 6 Shadcn Styles", "description": "Released Vega, Nova, Maia, Lyra, Mira, and Luma structural styles with JIT CSS." },
-        { "date": "v0.4.0", "badge": "Complete", "title": "30 Zero-React Blocks & Abilities API", "description": "Full Gutenberg suite with WP 7.2 Abilities, MCP JSON-RPC, and WP-CLI." }
+        {
+          "date": "v0.1.0",
+          "badge": "Foundation",
+          "title": "Core Engine & 6 Shadcn Styles",
+          "description": "Released Vega, Nova, Maia, Lyra, Mira, and Luma structural styles with JIT CSS."
+        },
+        {
+          "date": "v0.4.0",
+          "badge": "Complete",
+          "title": "30 Zero-React Blocks & Abilities API",
+          "description": "Full Gutenberg suite with WP 7.2 Abilities, MCP JSON-RPC, and WP-CLI."
+        }
       ]
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

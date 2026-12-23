@@ -11,7 +11,12 @@
     "html": false,
     "align": [
       "wide"
-    ]
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
   },
   "attributes": {
     "url": {
@@ -29,5 +34,5 @@
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php",
-  "viewScript": "file:./view.js"
+  "style": "file:./style.css"
 }

@@ -7,14 +7,46 @@
   "category": "shadcn-blocks",
   "icon": "editor-alignleft",
   "description": "Zero-JS multi-column body text with drop cap, column rules, and callout highlight variants.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "content": { "type": "string", "default": "Shadcn Basecoat Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript." },
-    "columns": { "type": "number", "default": 1 },
-    "columnRule": { "type": "boolean", "default": false },
-    "dropCap": { "type": "boolean", "default": false },
-    "variant": { "type": "string", "default": "plain" }
+    "content": {
+      "type": "string",
+      "default": "Shadcn Basecoat Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript."
+    },
+    "columns": {
+      "type": "number",
+      "default": 1
+    },
+    "columnRule": {
+      "type": "boolean",
+      "default": false
+    },
+    "dropCap": {
+      "type": "boolean",
+      "default": false
+    },
+    "variant": {
+      "type": "string",
+      "default": "plain"
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

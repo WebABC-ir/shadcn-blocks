@@ -1,0 +1,1 @@
+.bcx-shape-divider{line-height:0;overflow:hidden;inline-size:100%}.bcx-shape-divider svg{display:block;inline-size:100%;block-size:var(--bcx-divider-h,72px)}.bcx-shape-divider--flip-y svg{transform:scaleY(-1)}.bcx-shape-divider--flip-x svg{transform:scaleX(-1)}.bcx-shape-divider--flip-x.bcx-shape-divider--flip-y svg{transform:scale(-1)}

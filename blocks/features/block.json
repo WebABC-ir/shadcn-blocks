@@ -7,19 +7,83 @@
   "category": "shadcn-blocks",
   "icon": "screenoptions",
   "description": "Zero-JS multi-column Features & Services Showcase grid with Lucide icons, badges, and action links.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "columns": { "type": "number", "default": 3 },
-    "surface": { "type": "string", "default": "card" },
+    "columns": {
+      "type": "number",
+      "default": 3
+    },
+    "surface": {
+      "type": "string",
+      "default": "card"
+    },
     "items": {
       "type": "array",
       "default": [
-        { "icon": "zap", "badge": "Fast", "title": "0 KB Static Pages", "description": "Zero React hydration overhead on public views.", "linkLabel": "Learn more", "linkUrl": "#" },
-        { "icon": "palette", "badge": "Styles", "title": "6 Shadcn Presets", "description": "Vega, Nova, Maia, Lyra, Mira, and Luma out of the box.", "linkLabel": "Explore", "linkUrl": "#" },
-        { "icon": "globe", "badge": "i18n", "title": "Native LTR & RTL", "description": "Built on pure CSS Logical Properties.", "linkLabel": "Read docs", "linkUrl": "#" }
+        {
+          "icon": "zap",
+          "badge": "Fast",
+          "title": "0 KB Static Pages",
+          "description": "Zero React hydration overhead on public views.",
+          "linkLabel": "Learn more",
+          "linkUrl": "#"
+        },
+        {
+          "icon": "palette",
+          "badge": "Styles",
+          "title": "6 Shadcn Presets",
+          "description": "Vega, Nova, Maia, Lyra, Mira, and Luma out of the box.",
+          "linkLabel": "Explore",
+          "linkUrl": "#"
+        },
+        {
+          "icon": "globe",
+          "badge": "i18n",
+          "title": "Native LTR & RTL",
+          "description": "Built on pure CSS Logical Properties.",
+          "linkLabel": "Read docs",
+          "linkUrl": "#"
+        }
       ]
     }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "styles": [
+    {
+      "name": "default",
+      "label": "Card Grid",
+      "isDefault": true
+    },
+    {
+      "name": "minimal",
+      "label": "Minimal"
+    },
+    {
+      "name": "bento",
+      "label": "Bento"
+    }
+  ],
+  "style": "file:./style.css"
 }

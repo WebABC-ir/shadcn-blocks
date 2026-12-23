@@ -7,17 +7,58 @@
   "category": "shadcn-blocks",
   "icon": "archive",
   "description": "Zero-JS shadcn Empty State card with Lucide icon, copy, and primary/secondary actions.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "icon": { "type": "string", "default": "layers" },
-    "title": { "type": "string", "default": "No projects created yet" },
-    "description": { "type": "string", "default": "Get started by creating your first Shadcn Basecoat project or importing a starter pattern." },
-    "primaryLabel": { "type": "string", "default": "Create Project" },
-    "primaryUrl": { "type": "string", "default": "#" },
-    "secondaryLabel": { "type": "string", "default": "Learn More" },
-    "secondaryUrl": { "type": "string", "default": "#" },
-    "dashed": { "type": "boolean", "default": true }
+    "icon": {
+      "type": "string",
+      "default": "layers"
+    },
+    "title": {
+      "type": "string",
+      "default": "No projects created yet"
+    },
+    "description": {
+      "type": "string",
+      "default": "Get started by creating your first Shadcn Basecoat project or importing a starter pattern."
+    },
+    "primaryLabel": {
+      "type": "string",
+      "default": "Create Project"
+    },
+    "primaryUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "secondaryLabel": {
+      "type": "string",
+      "default": "Learn More"
+    },
+    "secondaryUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "dashed": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

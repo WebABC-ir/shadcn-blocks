@@ -7,18 +7,85 @@
   "category": "shadcn-blocks",
   "icon": "megaphone",
   "description": "Zero-JS conversion CTA banner with eyebrow badge, headline, copy, and dual actions.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "eyebrow": { "type": "string", "default": "Ready to ship?" },
-    "title": { "type": "string", "default": "Build with Shadcn Basecoat today" },
-    "description": { "type": "string", "default": "Zero frontend React overhead. 100/100 Lighthouse performance out of the box." },
-    "primaryLabel": { "type": "string", "default": "Get Started" },
-    "primaryUrl": { "type": "string", "default": "#" },
-    "secondaryLabel": { "type": "string", "default": "Documentation" },
-    "secondaryUrl": { "type": "string", "default": "#" },
-    "layout": { "type": "string", "default": "split" },
-    "surface": { "type": "string", "default": "card" }
+    "eyebrow": {
+      "type": "string",
+      "default": "Ready to ship?"
+    },
+    "title": {
+      "type": "string",
+      "default": "Build with Shadcn Basecoat today"
+    },
+    "description": {
+      "type": "string",
+      "default": "Zero frontend React overhead. 100/100 Lighthouse performance out of the box."
+    },
+    "primaryLabel": {
+      "type": "string",
+      "default": "Get Started"
+    },
+    "primaryUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "secondaryLabel": {
+      "type": "string",
+      "default": "Documentation"
+    },
+    "secondaryUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "layout": {
+      "type": "string",
+      "default": "split"
+    },
+    "surface": {
+      "type": "string",
+      "default": "card"
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "styles": [
+    {
+      "name": "default",
+      "label": "Card",
+      "isDefault": true
+    },
+    {
+      "name": "split",
+      "label": "Split"
+    },
+    {
+      "name": "banner",
+      "label": "Slim Banner"
+    },
+    {
+      "name": "glass",
+      "label": "Glass"
+    }
+  ],
+  "style": "file:./style.css"
 }

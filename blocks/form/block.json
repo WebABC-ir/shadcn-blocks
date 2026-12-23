@@ -7,27 +7,98 @@
   "category": "shadcn-blocks",
   "icon": "feedback",
   "description": "AJAX form builder with honeypot spam guard, CPT entry storage, email alerts, and webhooks.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "formId": { "type": "string", "default": "contact-form" },
+    "formId": {
+      "type": "string",
+      "default": "contact-form"
+    },
     "fields": {
       "type": "array",
       "default": [
-        { "name": "name", "label": "Full Name", "type": "text", "placeholder": "Jane Doe", "required": true, "width": "half", "options": "" },
-        { "name": "email", "label": "Email Address", "type": "email", "placeholder": "jane@example.com", "required": true, "width": "half", "options": "" },
-        { "name": "message", "label": "Message", "type": "textarea", "placeholder": "How can we help?", "required": true, "width": "full", "options": "" }
+        {
+          "name": "name",
+          "label": "Full Name",
+          "type": "text",
+          "placeholder": "Jane Doe",
+          "required": true,
+          "width": "half",
+          "options": ""
+        },
+        {
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "placeholder": "jane@example.com",
+          "required": true,
+          "width": "half",
+          "options": ""
+        },
+        {
+          "name": "message",
+          "label": "Message",
+          "type": "textarea",
+          "placeholder": "How can we help?",
+          "required": true,
+          "width": "full",
+          "options": ""
+        }
       ]
     },
-    "submitLabel": { "type": "string", "default": "Send Message" },
-    "successMessage": { "type": "string", "default": "Thanks! Your message has been received." },
-    "recipientEmail": { "type": "string", "default": "" },
-    "webhookUrl": { "type": "string", "default": "" },
-    "redirectUrl": { "type": "string", "default": "" },
-    "saveEntry": { "type": "boolean", "default": true },
-    "autoRespond": { "type": "boolean", "default": false },
-    "autoRespondSubject": { "type": "string", "default": "We received your message" },
-    "autoRespondMessage": { "type": "string", "default": "Thanks for contacting us. Our team will reply shortly." }
+    "submitLabel": {
+      "type": "string",
+      "default": "Send Message"
+    },
+    "successMessage": {
+      "type": "string",
+      "default": "Thanks! Your message has been received."
+    },
+    "recipientEmail": {
+      "type": "string",
+      "default": ""
+    },
+    "webhookUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "redirectUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "saveEntry": {
+      "type": "boolean",
+      "default": true
+    },
+    "autoRespond": {
+      "type": "boolean",
+      "default": false
+    },
+    "autoRespondSubject": {
+      "type": "string",
+      "default": "We received your message"
+    },
+    "autoRespondMessage": {
+      "type": "string",
+      "default": "Thanks for contacting us. Our team will reply shortly."
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

@@ -7,14 +7,47 @@
   "category": "shadcn-blocks",
   "icon": "format-gallery",
   "description": "Grid, Masonry, Collage, Offset, Stacked, or Carousel gallery with optional native dialog Lightbox.",
-  "supports": { "html": false, "align": ["wide", "full"] },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    }
+  },
   "attributes": {
-    "images": { "type": "array", "default": [] },
-    "layout": { "type": "string", "default": "grid" },
-    "columns": { "type": "number", "default": 3 },
-    "aspectRatio": { "type": "string", "default": "4/3" },
-    "enableLightbox": { "type": "boolean", "default": true }
+    "images": {
+      "type": "array",
+      "default": []
+    },
+    "layout": {
+      "type": "string",
+      "default": "grid"
+    },
+    "columns": {
+      "type": "number",
+      "default": 3
+    },
+    "aspectRatio": {
+      "type": "string",
+      "default": "4/3"
+    },
+    "enableLightbox": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

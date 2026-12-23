@@ -7,13 +7,29 @@
   "category": "shadcn-blocks",
   "icon": "image-flip-vertical",
   "description": "Zero-JS per-device vertical spacing block with optional hairline divider.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true
+  },
   "attributes": {
-    "desktopHeight": { "type": "number", "default": 48 },
-    "tabletHeight": { "type": "number", "default": 36 },
-    "mobileHeight": { "type": "number", "default": 24 },
-    "showDivider": { "type": "boolean", "default": false }
+    "desktopHeight": {
+      "type": "number",
+      "default": 48
+    },
+    "tabletHeight": {
+      "type": "number",
+      "default": 36
+    },
+    "mobileHeight": {
+      "type": "number",
+      "default": 24
+    },
+    "showDivider": {
+      "type": "boolean",
+      "default": false
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

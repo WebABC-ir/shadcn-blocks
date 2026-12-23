@@ -7,13 +7,42 @@
   "category": "shadcn-blocks",
   "icon": "format-video",
   "description": "Lazy-iframe video poster opening YouTube, Vimeo, or MP4 inside a native dialog lightbox.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "videoUrl": { "type": "string", "default": "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-    "posterUrl": { "type": "string", "default": "" },
-    "aspectRatio": { "type": "string", "default": "16/9" },
-    "title": { "type": "string", "default": "Watch Product Demo" }
+    "videoUrl": {
+      "type": "string",
+      "default": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    },
+    "posterUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "aspectRatio": {
+      "type": "string",
+      "default": "16/9"
+    },
+    "title": {
+      "type": "string",
+      "default": "Watch Product Demo"
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

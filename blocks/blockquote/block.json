@@ -7,15 +7,50 @@
   "category": "shadcn-blocks",
   "icon": "format-quote",
   "description": "Zero-JS Basecoat editorial pull-quote with border-start, card, or centered variants.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "quote": { "type": "string", "default": "Basecoat keeps our frontend at zero kilobytes of JavaScript while maintaining full shadcn/ui polish." },
-    "author": { "type": "string", "default": "Sara Jenkins" },
-    "role": { "type": "string", "default": "Principal Engineer" },
-    "variant": { "type": "string", "default": "border" },
-    "avatarUrl": { "type": "string", "default": "" },
-    "enableShareX": { "type": "boolean", "default": false }
+    "quote": {
+      "type": "string",
+      "default": "Basecoat keeps our frontend at zero kilobytes of JavaScript while maintaining full shadcn/ui polish."
+    },
+    "author": {
+      "type": "string",
+      "default": "Sara Jenkins"
+    },
+    "role": {
+      "type": "string",
+      "default": "Principal Engineer"
+    },
+    "variant": {
+      "type": "string",
+      "default": "border"
+    },
+    "avatarUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "enableShareX": {
+      "type": "boolean",
+      "default": false
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

@@ -1,0 +1,6 @@
+.bcx-etext{column-count:var(--bcx-text-cols,1);column-gap:2rem;line-height:1.7;font-size:1rem;}
+.bcx-etext--lead{font-size:1.1875rem;color:var(--muted-foreground);}
+.bcx-etext--highlight{padding:var(--bcx-card-p,1.25rem);border-radius:var(--bcx-radius);background-color:var(--muted);border-inline-start:3px solid var(--primary);}
+.bcx-etext--rule{column-rule:1px solid var(--border);}
+.bcx-etext--dropcap::first-letter{float:inline-start;font-size:3.1rem;line-height:0.9;font-weight:700;margin-inline-end:0.5rem;margin-block-start:0.15rem;color:var(--primary);}
+@media (max-width:767px){.bcx-etext{column-count:1;}}

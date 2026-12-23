@@ -7,11 +7,36 @@
   "category": "shadcn-blocks",
   "icon": "search",
   "description": "Inline live search or Cmd+K command palette modal querying WordPress REST search.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "mode": { "type": "string", "default": "command" },
-    "placeholder": { "type": "string", "default": "Search documentation, posts..." },
-    "buttonLabel": { "type": "string", "default": "Search..." }
+    "mode": {
+      "type": "string",
+      "default": "command"
+    },
+    "placeholder": {
+      "type": "string",
+      "default": "Search documentation, posts..."
+    },
+    "buttonLabel": {
+      "type": "string",
+      "default": "Search..."
+    }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

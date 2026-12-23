@@ -1,0 +1,7 @@
+.bcx-icon-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--bcx-card-gap,0.75rem);grid-template-columns:repeat(var(--bcx-list-cols,1),minmax(0,1fr));}
+@media (max-width:767px){.bcx-icon-list{grid-template-columns:1fr;}}
+.bcx-icon-list__item{display:flex;align-items:flex-start;gap:0.625rem;}
+.bcx-icon-list__icon{flex-shrink:0;margin-block-start:0.15rem;color:var(--primary);}
+.bcx-icon-list__icon--success{color:var(--success);}
+.bcx-icon-list__icon--destructive{color:var(--destructive);}
+.bcx-icon-list__icon--muted{color:var(--muted-foreground);}

@@ -7,13 +7,42 @@
   "category": "shadcn-blocks",
   "icon": "list-view",
   "description": "Server-parsed H2-H4 heading outline with automatic anchor IDs and optional scrollspy.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "title": { "type": "string", "default": "On This Page" },
-    "maxDepth": { "type": "number", "default": 3 },
-    "defaultOpen": { "type": "boolean", "default": true },
-    "scrollspy": { "type": "boolean", "default": true }
+    "title": {
+      "type": "string",
+      "default": "On This Page"
+    },
+    "maxDepth": {
+      "type": "number",
+      "default": 3
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": true
+    },
+    "scrollspy": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

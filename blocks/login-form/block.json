@@ -7,13 +7,44 @@
   "category": "shadcn-blocks",
   "icon": "lock",
   "description": "Zero-JS shadcn/ui WordPress login form and logged-in user summary card.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "title": { "type": "string", "default": "Sign in to your account" },
-    "subtitle": { "type": "string", "default": "Enter your WordPress credentials below." },
-    "submitLabel": { "type": "string", "default": "Sign In" },
-    "redirectUrl": { "type": "string", "default": "" },
-    "showLostPassword": { "type": "boolean", "default": true }
+    "title": {
+      "type": "string",
+      "default": "Sign in to your account"
+    },
+    "subtitle": {
+      "type": "string",
+      "default": "Enter your WordPress credentials below."
+    },
+    "submitLabel": {
+      "type": "string",
+      "default": "Sign In"
+    },
+    "redirectUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "showLostPassword": {
+      "type": "boolean",
+      "default": true
+    }
   },
   "editorScript": "file:./index.js",
   "render": "file:./render.php"

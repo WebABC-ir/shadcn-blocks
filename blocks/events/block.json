@@ -7,16 +7,53 @@
   "category": "shadcn-blocks",
   "icon": "calendar-alt",
   "description": "Zero-JS upcoming events schedule supporting manual entries or cached external .ics iCal feeds.",
-  "supports": { "html": false },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
   "attributes": {
-    "mode": { "type": "string", "default": "manual" },
-    "icalUrl": { "type": "string", "default": "" },
-    "maxEvents": { "type": "number", "default": 5 },
+    "mode": {
+      "type": "string",
+      "default": "manual"
+    },
+    "icalUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "maxEvents": {
+      "type": "number",
+      "default": 5
+    },
     "items": {
       "type": "array",
       "default": [
-        { "date": "2027-02-14", "time": "10:00 AM", "title": "Basecoat v1.0 Community Summit", "location": "San Francisco / Online", "url": "#" },
-        { "date": "2027-03-01", "time": "02:00 PM", "title": "WordPress 7.2 Performance Workshop", "location": "Live Stream", "url": "#" }
+        {
+          "date": "2027-02-14",
+          "time": "10:00 AM",
+          "title": "Basecoat v1.0 Community Summit",
+          "location": "San Francisco / Online",
+          "url": "#"
+        },
+        {
+          "date": "2027-03-01",
+          "time": "02:00 PM",
+          "title": "WordPress 7.2 Performance Workshop",
+          "location": "Live Stream",
+          "url": "#"
+        }
       ]
     }
   },

@@ -1,0 +1,3 @@
+.bcx-counter{display:flex;flex-direction:column;gap:0.5rem;}
+.bcx-counter__val{font-size:clamp(2rem,4vw,3rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;}
+.bcx-ring-svg{transform:rotate(-90deg);}

@@ -1,0 +1,3 @@
+.bcx-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--bcx-gap,1rem);}
+.bcx-form-field--full{grid-column:1 / -1;}
+@media (max-width:639px){.bcx-form-grid{grid-template-columns:1fr;}}

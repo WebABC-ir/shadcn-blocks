@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-embed-lite' );
+
 $raw_url = trim( (string) ( $attributes['url'] ?? '' ) );
 $title   = (string) ( $attributes['title'] ?? __( 'Play video', 'shadcn-blocks' ) );
 $poster  = esc_url( (string) ( $attributes['posterUrl'] ?? '' ) );

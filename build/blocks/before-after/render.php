@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-before-after' );
+
 $before_url = esc_url( (string) ( $attributes['beforeUrl'] ?? '' ) );
 $after_url  = esc_url( (string) ( $attributes['afterUrl'] ?? '' ) );
 $before_alt = (string) ( $attributes['beforeAlt'] ?? __( 'Before', 'shadcn-blocks' ) );
@@ -22,5 +24,5 @@ $wrapper = get_block_wrapper_attributes( array(
 		<img class="bcx-before-after__before" src="<?php echo $before_url; ?>" alt="<?php echo esc_attr( $before_alt ); ?>" loading="lazy" decoding="async" />
 	</div>
 	<div class="bcx-before-after__divider" aria-hidden="true"></div>
-	<input type="range" class="bcx-before-after__range" min="0" max="100" value="<?php echo esc_attr( (string) $initial ); ?>" aria-label="<?php esc_attr_e( 'Compare before and after image', 'shadcn-blocks' ); ?>" oninput="this.parentElement.style.setProperty('--bcx-ba-pos', this.value + '%')" />
+	<input type="range" class="bcx-before-after__range" min="0" max="100" value="<?php echo esc_attr( (string) $initial ); ?>" aria-label="<?php esc_attr_e( 'Compare before and after image', 'shadcn-blocks' ); ?>" />
 </div>

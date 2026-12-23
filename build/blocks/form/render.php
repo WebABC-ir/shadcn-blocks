@@ -9,19 +9,27 @@ $submit   = (string) ( $attributes['submitLabel'] ?? __( 'Send Message', 'shadcn
 $success  = (string) ( $attributes['successMessage'] ?? __( 'Thanks! Your message has been received.', 'shadcn-blocks' ) );
 $redirect = (string) ( $attributes['redirectUrl'] ?? '' );
 
-set_transient(
-	'shadcn_blocks_form_cfg_' . $form_id,
-	array(
-		'recipient'    => sanitize_email( (string) ( $attributes['recipientEmail'] ?? '' ) ),
-		'webhook'      => esc_url_raw( (string) ( $attributes['webhookUrl'] ?? '' ) ),
-		'save'         => ! empty( $attributes['saveEntry'] ),
-		'success'      => $success,
-		'auto_respond' => ! empty( $attributes['autoRespond'] ),
-		'auto_subject' => sanitize_text_field( (string) ( $attributes['autoRespondSubject'] ?? '' ) ),
-		'auto_message' => sanitize_textarea_field( (string) ( $attributes['autoRespondMessage'] ?? '' ) ),
-	),
-	DAY_IN_SECONDS
+$form_cfg = array(
+	'recipient'    => sanitize_email( (string) ( $attributes['recipientEmail'] ?? '' ) ),
+	'webhook'      => esc_url_raw( (string) ( $attributes['webhookUrl'] ?? '' ) ),
+	'save'         => ! empty( $attributes['saveEntry'] ),
+	'success'      => $success,
+	'auto_respond' => ! empty( $attributes['autoRespond'] ),
+	'auto_subject' => sanitize_text_field( (string) ( $attributes['autoRespondSubject'] ?? '' ) ),
+	'auto_message' => sanitize_textarea_field( (string) ( $attributes['autoRespondMessage'] ?? '' ) ),
 );
+$all_cfgs = get_option( 'shadcn_blocks_form_configs', array() );
+if ( ! is_array( $all_cfgs ) ) {
+	$all_cfgs = array();
+}
+if ( ( $all_cfgs[ $form_id ] ?? null ) !== $form_cfg ) {
+	$all_cfgs[ $form_id ] = $form_cfg;
+	update_option( 'shadcn_blocks_form_configs', $all_cfgs, false );
+}
+
+$plugin_settings  = shadcn_blocks_get_settings();
+$captcha_provider = (string) ( $plugin_settings['captcha_provider'] ?? 'none' );
+$captcha_site_key = trim( (string) ( $plugin_settings['captcha_site_key'] ?? '' ) );
 ?>
 <form <?php echo get_block_wrapper_attributes( array(
 	'class'              => 'bcx-card bcx-card__inner bcx-form',
@@ -93,6 +101,20 @@ set_transient(
 			</div>
 		<?php endforeach; ?>
 	</div>
+	<?php if ( 'none' !== $captcha_provider && '' !== $captcha_site_key ) : ?>
+		<div class="bcx-form-captcha" style="margin-block-start:1rem;">
+			<?php if ( 'turnstile' === $captcha_provider ) : ?>
+				<?php wp_enqueue_script( 'shadcn-blocks-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) ); ?>
+				<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( $captcha_site_key ); ?>"></div>
+			<?php elseif ( 'hcaptcha' === $captcha_provider ) : ?>
+				<?php wp_enqueue_script( 'shadcn-blocks-hcaptcha', 'https://js.hcaptcha.com/1/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) ); ?>
+				<div class="h-captcha" data-sitekey="<?php echo esc_attr( $captcha_site_key ); ?>"></div>
+			<?php elseif ( 'recaptcha' === $captcha_provider ) : ?>
+				<?php wp_enqueue_script( 'shadcn-blocks-recaptcha', 'https://www.google.com/recaptcha/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) ); ?>
+				<div class="g-recaptcha" data-sitekey="<?php echo esc_attr( $captcha_site_key ); ?>"></div>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
 	<div style="margin-block-start:1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
 		<button type="submit" class="bcx-btn"><?php echo esc_html( $submit ); ?></button>
 		<div data-bcx-form-status role="status" aria-live="polite" style="font-size:0.875rem;color:var(--muted-foreground);" hidden></div>

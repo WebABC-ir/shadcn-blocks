@@ -41,8 +41,13 @@
 
     var fd = new FormData(form);
     var fields = {};
+    var captchaToken = '';
     fd.forEach(function (val, key) {
       if (key === 'bcx_hp' || key === 'form_id') return;
+      if (key === 'cf-turnstile-response' || key === 'h-captcha-response' || key === 'g-recaptcha-response') {
+        captchaToken = String(val || '');
+        return;
+      }
       if (Object.prototype.hasOwnProperty.call(fields, key)) {
         fields[key] = Array.isArray(fields[key]) ? fields[key].concat(val) : [fields[key], val];
       } else {
@@ -63,6 +68,7 @@
         form_id: form.getAttribute('data-form-id') || '',
         nonce: form.getAttribute('data-form-nonce') || '',
         honeypot: fd.get('bcx_hp') || '',
+        captcha_token: captchaToken,
         fields: fields
       })
     })

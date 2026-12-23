@@ -78,9 +78,46 @@ function shadcn_blocks_process_form_submission( array $payload ): array|WP_Error
 		}
 	}
 
-	$cfg      = get_transient( 'shadcn_blocks_form_cfg_' . $form_id );
-	$cfg      = is_array( $cfg ) ? $cfg : array();
+	$saved_cfgs = get_option( 'shadcn_blocks_form_configs', array() );
+	if ( is_array( $saved_cfgs ) && isset( $saved_cfgs[ $form_id ] ) && is_array( $saved_cfgs[ $form_id ] ) ) {
+		$cfg = $saved_cfgs[ $form_id ];
+	} else {
+		$legacy = get_transient( 'shadcn_blocks_form_cfg_' . $form_id );
+		$cfg    = is_array( $legacy ) ? $legacy : array();
+	}
 	$settings = shadcn_blocks_get_settings();
+
+	// Verify configured CAPTCHA provider (Turnstile, hCaptcha, or reCAPTCHA).
+	$captcha_provider = (string) ( $settings['captcha_provider'] ?? 'none' );
+	$captcha_secret   = trim( (string) ( $settings['captcha_secret_key'] ?? '' ) );
+	if ( 'none' !== $captcha_provider && '' !== $captcha_secret ) {
+		$token = sanitize_text_field( (string) ( $payload['captcha_token'] ?? '' ) );
+		if ( '' === $token ) {
+			return new WP_Error( 'shadcn_blocks_captcha_missing', __( 'Please complete the security verification.', 'shadcn-blocks' ), array( 'status' => 400 ) );
+		}
+		$verify_endpoints = array(
+			'turnstile' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+			'hcaptcha'  => 'https://hcaptcha.com/siteverify',
+			'recaptcha' => 'https://www.google.com/recaptcha/api/siteverify',
+		);
+		if ( isset( $verify_endpoints[ $captcha_provider ] ) ) {
+			$verify_resp = wp_safe_remote_post(
+				$verify_endpoints[ $captcha_provider ],
+				array(
+					'timeout' => 6,
+					'body'    => array(
+						'secret'   => $captcha_secret,
+						'response' => $token,
+						'remoteip' => (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ),
+					),
+				)
+			);
+			$verify_json = ! is_wp_error( $verify_resp ) ? json_decode( (string) wp_remote_retrieve_body( $verify_resp ), true ) : null;
+			if ( ! is_array( $verify_json ) || empty( $verify_json['success'] ) ) {
+				return new WP_Error( 'shadcn_blocks_captcha_failed', __( 'Security verification failed. Please try again.', 'shadcn-blocks' ), array( 'status' => 400 ) );
+			}
+		}
+	}
 
 	$recipient = ! empty( $cfg['recipient'] ) ? sanitize_email( (string) $cfg['recipient'] ) : sanitize_email( (string) ( $settings['form_default_email'] ?? '' ) );
 	$save_db   = array_key_exists( 'save', $cfg ) ? (bool) $cfg['save'] : true;
@@ -173,6 +210,13 @@ function shadcn_blocks_export_entries_csv(): void {
 	if ( false === $out ) {
 		exit;
 	}
+	$csv_safe = static function ( string $val ): string {
+		if ( '' !== $val && in_array( $val[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
+			return "'" . $val;
+		}
+		return $val;
+	};
+
 	fputcsv( $out, array( 'ID', 'Form ID', 'Title', 'Date', 'Data' ) );
 	foreach ( $entries as $entry ) {
 		$fid  = (string) get_post_meta( $entry->ID, '_shadcn_blocks_form_id', true );
@@ -181,10 +225,10 @@ function shadcn_blocks_export_entries_csv(): void {
 			$out,
 			array(
 				$entry->ID,
-				$fid,
-				$entry->post_title,
+				$csv_safe( $fid ),
+				$csv_safe( (string) $entry->post_title ),
 				$entry->post_date,
-				is_array( $data ) ? wp_json_encode( $data ) : $entry->post_content,
+				$csv_safe( is_array( $data ) ? (string) wp_json_encode( $data ) : (string) $entry->post_content ),
 			)
 		);
 	}

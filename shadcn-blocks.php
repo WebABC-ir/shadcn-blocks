@@ -2,9 +2,10 @@
 /**
  * Plugin Name:       Shadcn Basecoat Blocks
  * Plugin URI:        https://github.com/WebABC-ir/shadcn-blocks
- * Description:       Modern WordPress Gutenberg Block Suite delivering shadcn/ui structural styles (Vega, Nova, Maia, Lyra, Mira, Luma) via Basecoat (Tailwind CSS + modular vanilla JS) with zero React runtime on the public frontend.
- * Version:           0.7.1
- * Requires at least: 6.6
+ * Description:       Modern WordPress Gutenberg Block Suite & Core Block Extender delivering shadcn/ui structural styles (Vega, Nova, Maia, Lyra, Mira, Luma, Sera, Rhea) via Basecoat with zero React runtime on the public frontend.
+ * Version:           0.9.2
+ * Requires at least: 6.8
+ * Tested up to:      7.2
  * Requires PHP:      8.1
  * Author:            WebABC
  * License:           GPL-2.0-or-later
@@ -17,10 +18,22 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHADCN_BLOCKS_VERSION', '0.7.1' );
+define( 'SHADCN_BLOCKS_VERSION', '0.9.2' );
 define( 'SHADCN_BLOCKS_FILE', __FILE__ );
 define( 'SHADCN_BLOCKS_DIR', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
 define( 'SHADCN_BLOCKS_URI', untrailingslashit( plugin_dir_url( __FILE__ ) ) );
+
+/**
+ * Load a plugin module file if it exists.
+ *
+ * @param string $relative_path Path relative to plugin root.
+ */
+function shadcn_blocks_require_module( string $relative_path ): void {
+	$path = SHADCN_BLOCKS_DIR . $relative_path;
+	if ( file_exists( $path ) ) {
+		require_once $path;
+	}
+}
 
 /**
  * Plugin activation routine.
@@ -49,28 +62,70 @@ function shadcn_blocks_deactivate(): void {
 }
 register_deactivation_hook( __FILE__, 'shadcn_blocks_deactivate' );
 
-$shadcn_blocks_modules = array(
+// 1. Core modules (always loaded).
+$shadcn_blocks_core_modules = array(
 	'/inc/modules.php',
 	'/inc/tokens.php',
 	'/inc/jit-css.php',
 	'/inc/svg-icons.php',
 	'/inc/assets.php',
-	'/inc/dynamic-data.php',
 	'/inc/blocks.php',
 	'/inc/block-extensions.php',
-	'/inc/forms.php',
-	'/inc/patterns.php',
 	'/inc/page-assets.php',
-	'/inc/maintenance.php',
-	'/inc/rest-api.php',
-	'/inc/abilities-mcp.php',
-	'/inc/admin.php',
-	'/inc/cli.php',
 );
 
-foreach ( $shadcn_blocks_modules as $shadcn_blocks_module ) {
-	$shadcn_blocks_path = SHADCN_BLOCKS_DIR . $shadcn_blocks_module;
-	if ( file_exists( $shadcn_blocks_path ) ) {
-		require_once $shadcn_blocks_path;
-	}
+foreach ( $shadcn_blocks_core_modules as $shadcn_blocks_module ) {
+	shadcn_blocks_require_module( $shadcn_blocks_module );
 }
+
+// 2. Conditional & context-gated modules (zero PHP overhead when owning blocks/modules are disabled).
+if ( shadcn_blocks_is_module_enabled( 'dynamic-data' ) ) {
+	shadcn_blocks_require_module( '/inc/dynamic-data.php' );
+}
+
+if ( shadcn_blocks_is_block_enabled( 'form' ) || shadcn_blocks_is_module_enabled( 'form-entries' ) ) {
+	shadcn_blocks_require_module( '/inc/forms.php' );
+}
+
+// REST API only executes on rest_api_init (zero frontend overhead); public routes inside are gated per enabled block.
+shadcn_blocks_require_module( '/inc/rest-api.php' );
+
+if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+	shadcn_blocks_require_module( '/inc/patterns.php' );
+}
+if ( ! is_admin() ) {
+	shadcn_blocks_require_module( '/inc/maintenance.php' );
+}
+
+if ( shadcn_blocks_is_module_enabled( 'mcp-abilities' ) ) {
+	shadcn_blocks_require_module( '/inc/abilities-mcp.php' );
+}
+
+if ( is_admin() ) {
+	shadcn_blocks_require_module( '/inc/admin.php' );
+}
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	shadcn_blocks_require_module( '/inc/cli.php' );
+}
+
+// 3. WooCommerce integration (zero PHP/CSS/JS overhead when WooCommerce is inactive or module is disabled).
+add_action(
+	'before_woocommerce_init',
+	static function (): void {
+		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', SHADCN_BLOCKS_FILE, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', SHADCN_BLOCKS_FILE, true );
+		}
+	}
+);
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		if ( class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'woocommerce' ) ) {
+			shadcn_blocks_require_module( '/inc/woocommerce.php' );
+		}
+	},
+	20
+);

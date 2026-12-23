@@ -1,13 +1,13 @@
 {
   "name": "shadcn-blocks",
-  "version": "0.7.1",
-  "description": "Shadcn Basecoat Blocks — Modern WordPress Gutenberg Block Suite delivering shadcn/ui styles (Vega, Nova, Maia, Lyra, Mira, Luma) via Basecoat with zero frontend React runtime.",
+  "version": "0.9.2",
+  "description": "Shadcn Basecoat Blocks \u2014 Modern WordPress Gutenberg Block Suite delivering shadcn/ui styles (Vega, Nova, Maia, Lyra, Mira, Luma, Sera, Rhea) via Basecoat with zero frontend React runtime.",
   "license": "GPL-2.0-or-later",
   "private": true,
   "scripts": {
     "build:blocks": "wp-scripts build --webpack-src-dir=blocks --output-path=build/blocks",
     "build:extensions": "wp-scripts build src/extensions/index.js --output-path=build/extensions",
-    "build:css": "tailwindcss -i ./assets/css/blocks.css -o ./build/css/blocks.css --minify && tailwindcss -i ./assets/css/tokens.css -o ./build/css/tokens.css --minify && tailwindcss -i ./assets/css/admin.css -o ./build/css/admin.css --minify && tailwindcss -i ./assets/css/editor.css -o ./build/css/editor.css --minify",
+    "build:css": "tailwindcss -i ./assets/css/base.css -o ./build/css/base.css --minify && tailwindcss -i ./assets/css/tokens.css -o ./build/css/tokens.css --minify && tailwindcss -i ./assets/css/admin.css -o ./build/css/admin.css --minify && tailwindcss -i ./assets/css/editor.css -o ./build/css/editor.css --minify && tailwindcss -i ./assets/css/woocommerce-blocks.css -o ./build/css/woocommerce-blocks.css --minify",
     "build": "npm run build:blocks && npm run build:extensions && npm run build:css",
     "start": "wp-scripts start --webpack-src-dir=blocks --output-path=build/blocks"
   },

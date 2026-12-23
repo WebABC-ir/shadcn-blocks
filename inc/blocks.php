@@ -35,24 +35,44 @@ add_filter( 'block_categories_all', 'shadcn_blocks_register_category', 20 );
 
 /**
  * Register all enabled blocks from build/blocks/ (with fallback to blocks/).
+ * Uses WordPress 6.7–7.2 block metadata collection manifest when available
+ * to eliminate 60 per-request block.json disk reads and JSON parses.
  */
 function shadcn_blocks_register_blocks(): void {
 	$base_dir = is_dir( SHADCN_BLOCKS_DIR . '/build/blocks' )
 		? SHADCN_BLOCKS_DIR . '/build/blocks'
 		: SHADCN_BLOCKS_DIR . '/blocks';
 
-	$dirs = glob( $base_dir . '/*', GLOB_ONLYDIR );
-	if ( ! is_array( $dirs ) ) {
-		return;
+	$enabled       = shadcn_blocks_get_enabled_blocks();
+	$wc_ready      = class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'woocommerce' );
+	$manifest_path = $base_dir . '/blocks-manifest.php';
+
+	if ( is_readable( $manifest_path ) ) {
+		if ( function_exists( 'wp_register_block_metadata_collection' ) ) {
+			wp_register_block_metadata_collection( $base_dir, $manifest_path );
+		}
+
+		$manifest = require $manifest_path;
+		if ( is_array( $manifest ) ) {
+			foreach ( array_keys( $manifest ) as $slug ) {
+				if ( ! $wc_ready && 0 === strpos( (string) $slug, 'wc-' ) ) {
+					continue;
+				}
+				if ( isset( $enabled[ $slug ] ) && ! $enabled[ $slug ] ) {
+					continue;
+				}
+				register_block_type_from_metadata( $base_dir . '/' . $slug );
+			}
+			return;
+		}
 	}
 
-	$enabled = shadcn_blocks_get_enabled_blocks();
-
-	foreach ( $dirs as $block_dir ) {
-		$slug = basename( $block_dir );
-		if ( isset( $enabled[ $slug ] ) && ! $enabled[ $slug ] ) {
+	// Fallback without manifest: iterate enabled blocks directly so disabled blocks never touch disk.
+	foreach ( $enabled as $slug => $is_enabled ) {
+		if ( ! $is_enabled || ( ! $wc_ready && 0 === strpos( (string) $slug, 'wc-' ) ) ) {
 			continue;
 		}
+		$block_dir = $base_dir . '/' . $slug;
 		if ( file_exists( $block_dir . '/block.json' ) ) {
 			register_block_type_from_metadata( $block_dir );
 		}
@@ -60,27 +80,44 @@ function shadcn_blocks_register_blocks(): void {
 }
 add_action( 'init', 'shadcn_blocks_register_blocks' );
 
+// Ensure WordPress loads each block's style.css only when that block actually renders on the page.
+add_filter( 'should_load_separate_core_block_assets', '__return_true' );
+
 /**
- * Inject deterministic anchor IDs into H2-H4 headings on singular posts for Table of Contents links.
+ * Inject deterministic, unique anchor IDs into H2-H4 headings on singular posts for Table of Contents links.
  */
 function shadcn_blocks_inject_heading_anchors( string $content ): string {
 	if ( ! is_singular() || false === stripos( $content, '<h' ) ) {
 		return $content;
 	}
+	if ( ! has_block( 'shadcn-blocks/table-of-contents' ) && ! apply_filters( 'shadcn_blocks_force_heading_anchors', false ) ) {
+		return $content;
+	}
+
+	$used_ids = array();
 
 	return preg_replace_callback(
 		'/<h([2-4])([^>]*)>(.*?)<\/h\1>/is',
-		static function ( array $m ): string {
+		static function ( array $m ) use ( &$used_ids ): string {
 			if ( preg_match( '/\bid\s*=/i', $m[2] ) ) {
 				return $m[0];
 			}
-			$id = sanitize_title( wp_strip_all_tags( $m[3] ) );
-			if ( '' === $id ) {
+			$base = sanitize_title( wp_strip_all_tags( $m[3] ) );
+			if ( '' === $base ) {
 				return $m[0];
+			}
+			$id = $base;
+			if ( isset( $used_ids[ $base ] ) ) {
+				++$used_ids[ $base ];
+				$id = $base . '-' . $used_ids[ $base ];
+			} else {
+				$used_ids[ $base ] = 1;
 			}
 			return '<h' . $m[1] . ' id="' . esc_attr( $id ) . '"' . $m[2] . '>' . $m[3] . '</h' . $m[1] . '>';
 		},
 		$content
 	) ?? $content;
 }
-add_filter( 'the_content', 'shadcn_blocks_inject_heading_anchors', 12 );
+if ( shadcn_blocks_is_block_enabled( 'table-of-contents' ) ) {
+	add_filter( 'the_content', 'shadcn_blocks_inject_heading_anchors', 12 );
+}

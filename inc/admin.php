@@ -97,8 +97,8 @@ function shadcn_blocks_render_admin_page(): void {
 				<p class="bcx-admin__sub">
 					<?php
 					echo $theme_active
-						? esc_html__( 'Companion Mode Active — Extending Shadcn Basecoat Theme tokens with 48 zero-React blocks & 6 structural styles.', 'shadcn-blocks' )
-						: esc_html__( 'Standalone Mode Active — Serving built-in Basecoat tokens, 6 shadcn/ui structural styles, and 48 zero-React blocks.', 'shadcn-blocks' );
+						? esc_html( sprintf( __( 'Companion Mode Active — Extending Shadcn Basecoat Theme tokens with %1$d modular zero-React blocks & %2$d structural styles.', 'shadcn-blocks' ), count( $catalog ), count( $styles ) ) )
+						: esc_html( sprintf( __( 'Standalone Mode Active — Serving built-in Basecoat tokens, %1$d shadcn/ui structural styles, and %2$d modular zero-React blocks.', 'shadcn-blocks' ), count( $styles ), count( $catalog ) ) );
 					?>
 				</p>
 			</div>
@@ -113,7 +113,7 @@ function shadcn_blocks_render_admin_page(): void {
 		<div id="bcx-toast-bar" class="notice notice-success is-dismissible" style="display:none;margin-inline:0;"><p></p></div>
 
 		<div class="bcx-admin__tabs" role="tablist">
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="true" data-tab="blocks"><?php esc_html_e( 'Blocks (48)', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="true" data-tab="blocks"><?php echo esc_html( sprintf( __( 'Blocks (%d)', 'shadcn-blocks' ), count( $catalog ) ) ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="styles"><?php esc_html_e( 'Styles & Tokens', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="extensions"><?php esc_html_e( 'Extensions & Governance', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="forms"><?php esc_html_e( 'Forms & Entries', 'shadcn-blocks' ); ?></button>
@@ -124,17 +124,28 @@ function shadcn_blocks_render_admin_page(): void {
 
 		<!-- TAB 1: BLOCKS -->
 		<section class="bcx-admin__panel is-active" data-panel="blocks">
-			<div class="bcx-admin__card" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
-				<input type="search" id="bcx-block-search" class="bcx-input" style="max-width:320px;" placeholder="<?php esc_attr_e( 'Search 30 blocks by name or category...', 'shadcn-blocks' ); ?>" />
-				<div style="display:flex;gap:0.5rem;">
-					<button type="button" class="bcx-btn bcx-btn--secondary" data-bulk-blocks="1"><?php esc_html_e( 'Enable All', 'shadcn-blocks' ); ?></button>
-					<button type="button" class="bcx-btn bcx-btn--outline" data-bulk-blocks="0"><?php esc_html_e( 'Disable All', 'shadcn-blocks' ); ?></button>
+			<?php
+			$categories = array_values( array_unique( array_map( static fn( array $m ): string => (string) $m['category'], $catalog ) ) );
+			?>
+			<div class="bcx-admin__card" style="display:flex;flex-direction:column;gap:0.75rem;">
+				<div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+					<input type="search" id="bcx-block-search" class="bcx-input" style="max-width:320px;" placeholder="<?php echo esc_attr( sprintf( __( 'Search %d blocks by name or category...', 'shadcn-blocks' ), count( $catalog ) ) ); ?>" />
+					<div style="display:flex;gap:0.5rem;">
+						<button type="button" class="bcx-btn bcx-btn--secondary" data-bulk-blocks="1"><?php esc_html_e( 'Enable All', 'shadcn-blocks' ); ?></button>
+						<button type="button" class="bcx-btn bcx-btn--outline" data-bulk-blocks="0"><?php esc_html_e( 'Disable All', 'shadcn-blocks' ); ?></button>
+					</div>
+				</div>
+				<div style="display:flex;flex-wrap:wrap;gap:0.4rem;" id="bcx-cat-filters">
+					<button type="button" class="bcx-btn bcx-btn--sm" data-cat-filter="all" aria-pressed="true"><?php esc_html_e( 'All', 'shadcn-blocks' ); ?></button>
+					<?php foreach ( $categories as $cat ) : ?>
+						<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-cat-filter="<?php echo esc_attr( $cat ); ?>" aria-pressed="false"><?php echo esc_html( ucfirst( $cat ) ); ?></button>
+					<?php endforeach; ?>
 				</div>
 			</div>
 			<div class="bcx-admin__grid-3" id="bcx-blocks-grid">
 				<?php foreach ( $catalog as $slug => $meta ) : ?>
 					<?php $is_on = ! empty( $enabled_blocks[ $slug ] ); ?>
-					<div class="bcx-block-card" data-block-card="<?php echo esc_attr( strtolower( $meta['title'] . ' ' . $slug . ' ' . $meta['category'] ) ); ?>">
+					<div class="bcx-block-card" data-block-card="<?php echo esc_attr( strtolower( $meta['title'] . ' ' . $slug . ' ' . $meta['category'] ) ); ?>" data-block-cat="<?php echo esc_attr( (string) $meta['category'] ); ?>">
 						<div>
 							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-block-end:0.35rem;">
 								<strong style="font-size:0.9375rem;"><?php echo esc_html( (string) $meta['title'] ); ?></strong>
@@ -144,8 +155,15 @@ function shadcn_blocks_render_admin_page(): void {
 							</div>
 							<p style="margin:0;font-size:0.8125rem;color:var(--muted-foreground);"><?php echo esc_html( (string) $meta['description'] ); ?></p>
 						</div>
+						<?php
+						$block_css_file = SHADCN_BLOCKS_DIR . '/build/blocks/' . $slug . '/style.css';
+						$css_label      = file_exists( $block_css_file )
+							? number_format( (int) filesize( $block_css_file ) / 1024, 2 ) . ' KB'
+							: '0 B';
+						?>
 						<div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
 							<span class="bcx-badge"><?php echo esc_html( ucfirst( (string) $meta['category'] ) ); ?></span>
+							<span class="bcx-badge"><?php echo esc_html( 'CSS: ' . $css_label ); ?></span>
 							<span class="bcx-badge"><?php echo esc_html( 'JS: ' . (string) $meta['js_budget'] ); ?></span>
 							<code style="font-size:0.7rem;color:var(--muted-foreground);">shadcn-blocks/<?php echo esc_html( $slug ); ?></code>
 						</div>
@@ -369,11 +387,19 @@ function shadcn_blocks_render_admin_page(): void {
 					<tbody>
 						<?php
 						$files_to_measure = array(
-							'build/css/blocks.css' => SHADCN_BLOCKS_DIR . '/build/css/blocks.css',
-							'build/css/tokens.css' => SHADCN_BLOCKS_DIR . '/build/css/tokens.css',
+							'build/css/base.css (shared primitives)' => SHADCN_BLOCKS_DIR . '/build/css/base.css',
+							'build/css/tokens.css (standalone only)' => SHADCN_BLOCKS_DIR . '/build/css/tokens.css',
 						);
-						foreach ( shadcn_blocks_get_script_handles() as $rel ) {
-							$files_to_measure[ ltrim( $rel, '/' ) ] = SHADCN_BLOCKS_DIR . $rel;
+						if ( class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'woocommerce' ) ) {
+							$files_to_measure['build/css/woocommerce-blocks.css (WC bridge)'] = SHADCN_BLOCKS_DIR . '/build/css/woocommerce-blocks.css';
+						}
+						foreach ( shadcn_blocks_get_script_handles() as $handle => $rel ) {
+							if ( function_exists( 'shadcn_blocks_is_script_needed' ) && ! shadcn_blocks_is_script_needed( $handle ) ) {
+								continue;
+							}
+							$min_rel = str_replace( '/assets/js/', '/build/js/', $rel );
+							$chosen  = file_exists( SHADCN_BLOCKS_DIR . $min_rel ) ? $min_rel : $rel;
+							$files_to_measure[ ltrim( $chosen, '/' ) ] = SHADCN_BLOCKS_DIR . $chosen;
 						}
 						foreach ( $files_to_measure as $label => $path ) :
 							$raw  = file_exists( $path ) ? (int) filesize( $path ) : 0;
@@ -453,14 +479,29 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 		});
 
 		var searchInput = document.getElementById('bcx-block-search');
-		if (searchInput) {
-			searchInput.addEventListener('input', function() {
-				var q = searchInput.value.toLowerCase().trim();
-				root.querySelectorAll('[data-block-card]').forEach(function(card) {
-					card.style.display = (!q || card.dataset.blockCard.indexOf(q) !== -1) ? '' : 'none';
-				});
+		var activeCat = 'all';
+		function applyBlockFilters() {
+			var q = searchInput ? searchInput.value.toLowerCase().trim() : '';
+			root.querySelectorAll('[data-block-card]').forEach(function(card) {
+				var matchQ = !q || card.dataset.blockCard.indexOf(q) !== -1;
+				var matchC = activeCat === 'all' || card.dataset.blockCat === activeCat;
+				card.style.display = (matchQ && matchC) ? '' : 'none';
 			});
 		}
+		if (searchInput) {
+			searchInput.addEventListener('input', applyBlockFilters);
+		}
+		root.querySelectorAll('[data-cat-filter]').forEach(function(btn) {
+			btn.addEventListener('click', function() {
+				activeCat = btn.dataset.catFilter;
+				root.querySelectorAll('[data-cat-filter]').forEach(function(b) {
+					var on = b === btn;
+					b.setAttribute('aria-pressed', on ? 'true' : 'false');
+					b.classList.toggle('bcx-btn--outline', !on);
+				});
+				applyBlockFilters();
+			});
+		});
 
 		root.querySelectorAll('.bcx-block-toggle').forEach(function(btn) {
 			btn.addEventListener('click', function() {

@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Canonical catalog of all 30 companion & standalone blocks.
+ * Canonical catalog of all 65 companion & standalone blocks.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -302,6 +302,108 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '0 KB',
 			'description' => __( 'Events schedule supporting manual items or cached external .ics iCal feeds.', 'shadcn-blocks' ),
 		),
+		'callout'             => array(
+			'title'       => __( 'Callout / Admonition', 'shadcn-blocks' ),
+			'category'    => 'typography',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Semantic info, tip, warning, and destructive callout notice with logical start border.', 'shadcn-blocks' ),
+		),
+		'skeleton'            => array(
+			'title'       => __( 'Skeleton Loader', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Pure-CSS loading placeholder primitives (lines, avatar, media) respecting reduced motion.', 'shadcn-blocks' ),
+		),
+		'kbd'                 => array(
+			'title'       => __( 'Keyboard Shortcut (Kbd)', 'shadcn-blocks' ),
+			'category'    => 'typography',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Semantic <kbd> shortcut keycaps with separator and optional descriptive label.', 'shadcn-blocks' ),
+		),
+		'comparison-table'    => array(
+			'title'       => __( 'Comparison Table', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Sticky-header feature comparison matrix with check/cross indicators and horizontal scroll.', 'shadcn-blocks' ),
+		),
+		'before-after'        => array(
+			'title'       => __( 'Before / After Slider', 'shadcn-blocks' ),
+			'category'    => 'media',
+			'js_budget'   => '< 0.4 KB',
+			'description' => __( 'Accessible range-driven before/after image comparison slider with logical RTL support.', 'shadcn-blocks' ),
+		),
+		'embed-lite'          => array(
+			'title'       => __( 'Lite Video Embed', 'shadcn-blocks' ),
+			'category'    => 'media',
+			'js_budget'   => '< 0.5 KB',
+			'description' => __( 'Zero-third-party-request YouTube/Vimeo facade that injects iframe only on click.', 'shadcn-blocks' ),
+		),
+		'accordion'           => array(
+			'title'       => __( 'Accordion & FAQ', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS native details/summary accordion with exclusive mode and optional FAQPage JSON-LD schema.', 'shadcn-blocks' ),
+		),
+		'tabs'                => array(
+			'title'       => __( 'Tabs', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '< 1 KB',
+			'description' => __( 'Accessible ARIA tablist with RTL-aware keyboard navigation and optional URL hash sync.', 'shadcn-blocks' ),
+		),
+		'pricing-table'       => array(
+			'title'       => __( 'Pricing Table', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB / < 0.6 KB',
+			'description' => __( 'SaaS pricing cards with Monthly/Annual billing toggle, featured tier highlight, and feature lists.', 'shadcn-blocks' ),
+		),
+		'drawer'              => array(
+			'title'       => __( 'Drawer / Sheet', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '< 0.7 KB',
+			'description' => __( 'Slide-over native dialog sheet with InnerBlocks content and RTL-logical side positioning.', 'shadcn-blocks' ),
+		),
+		'breadcrumbs'         => array(
+			'title'       => __( 'Breadcrumbs', 'shadcn-blocks' ),
+			'category'    => 'navigation',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Dynamic WordPress hierarchy trail with automatic BreadcrumbList JSON-LD schema.', 'shadcn-blocks' ),
+		),
+		'reading-progress'    => array(
+			'title'       => __( 'Reading Progress Bar', 'shadcn-blocks' ),
+			'category'    => 'navigation',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS scroll-driven reading progress indicator using CSS animation-timeline: scroll().', 'shadcn-blocks' ),
+		),
+		'wc-product-grid'     => array(
+			'title'       => __( 'WC Product Grid', 'shadcn-blocks' ),
+			'category'    => 'woocommerce',
+			'js_budget'   => '0 KB / ~0.9 KB',
+			'description' => __( 'Zero-React WooCommerce product grid with dynamic sale/stock/new badges, ratings, and Store API Add to Cart.', 'shadcn-blocks' ),
+		),
+		'wc-mini-cart'        => array(
+			'title'       => __( 'WC Mini Cart Drawer', 'shadcn-blocks' ),
+			'category'    => 'woocommerce',
+			'js_budget'   => '~1.6 KB',
+			'description' => __( 'Slide-over native dialog WooCommerce cart drawer powered by Store API with live free-shipping meter.', 'shadcn-blocks' ),
+		),
+		'wc-product-badges'   => array(
+			'title'       => __( 'WC Dynamic Product Badges', 'shadcn-blocks' ),
+			'category'    => 'woocommerce',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS dynamic WooCommerce product badges (-XX% discount, Low Stock, New Arrival, Featured).', 'shadcn-blocks' ),
+		),
+		'wc-free-shipping-bar' => array(
+			'title'       => __( 'WC Free Shipping Progress', 'shadcn-blocks' ),
+			'category'    => 'woocommerce',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS WooCommerce free-shipping threshold progress bar computed from live cart subtotal.', 'shadcn-blocks' ),
+		),
+		'wc-category-showcase' => array(
+			'title'       => __( 'WC Category Showcase', 'shadcn-blocks' ),
+			'category'    => 'woocommerce',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS responsive WooCommerce product categories grid with thumbnails, counts, and pill variation.', 'shadcn-blocks' ),
+		),
 	);
 }
 
@@ -319,11 +421,16 @@ function shadcn_blocks_default_blocks_state(): array {
 }
 
 /**
- * Return current enabled/disabled map for all 30 blocks.
+ * Return current enabled/disabled map for all 65 blocks (memoized per request).
  *
+ * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, bool>
  */
-function shadcn_blocks_get_enabled_blocks(): array {
+function shadcn_blocks_get_enabled_blocks( bool $fresh = false ): array {
+	static $cached = null;
+	if ( ! $fresh && is_array( $cached ) ) {
+		return $cached;
+	}
 	$defaults = shadcn_blocks_default_blocks_state();
 	$saved    = get_option( 'shadcn_blocks_enabled_blocks', array() );
 	if ( ! is_array( $saved ) ) {
@@ -334,8 +441,19 @@ function shadcn_blocks_get_enabled_blocks(): array {
 	foreach ( $defaults as $slug => $default_val ) {
 		$out[ $slug ] = array_key_exists( $slug, $saved ) ? (bool) $saved[ $slug ] : $default_val;
 	}
-	return $out;
+	$cached = $out;
+	return $cached;
 }
+
+/**
+ * Reset memoized enabled-blocks map when the option changes.
+ */
+function shadcn_blocks_reset_enabled_blocks_cache(): void {
+	shadcn_blocks_get_enabled_blocks( true );
+}
+add_action( 'add_option_shadcn_blocks_enabled_blocks', 'shadcn_blocks_reset_enabled_blocks_cache' );
+add_action( 'update_option_shadcn_blocks_enabled_blocks', 'shadcn_blocks_reset_enabled_blocks_cache' );
+add_action( 'delete_option_shadcn_blocks_enabled_blocks', 'shadcn_blocks_reset_enabled_blocks_cache' );
 
 /**
  * Check whether a specific block slug is enabled.
@@ -372,7 +490,7 @@ function shadcn_blocks_set_block_state( string $slug, bool $enabled ): array {
 function shadcn_blocks_get_module_catalog(): array {
 	return array(
 		'shadcn-styles'         => array(
-			'label'       => __( 'Shadcn Structural Styles (Vega, Nova, Maia, Lyra, Mira, Luma)', 'shadcn-blocks' ),
+			'label'       => __( 'Shadcn Structural Styles (Vega, Nova, Maia, Lyra, Mira, Luma, Sera, Rhea)', 'shadcn-blocks' ),
 			'description' => __( 'Global and per-block structural style presets controlling geometry, density, radius, and shadows.', 'shadcn-blocks' ),
 		),
 		'responsive-visibility' => array(
@@ -411,15 +529,24 @@ function shadcn_blocks_get_module_catalog(): array {
 			'label'       => __( 'WordPress Abilities API & MCP Server', 'shadcn-blocks' ),
 			'description' => __( 'Expose plugin capabilities to WordPress Abilities API (WP 6.9+) and MCP JSON-RPC.', 'shadcn-blocks' ),
 		),
+		'woocommerce'           => array(
+			'label'       => __( 'WooCommerce Optimizer & Blocks', 'shadcn-blocks' ),
+			'description' => __( 'Dequeue unused WC assets on non-shop pages, style core WC blocks with Basecoat tokens, and enable WC blocks.', 'shadcn-blocks' ),
+		),
 	);
 }
 
 /**
- * Return current extension module states.
+ * Return current extension module states (memoized per request).
  *
+ * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, bool>
  */
-function shadcn_blocks_get_modules(): array {
+function shadcn_blocks_get_modules( bool $fresh = false ): array {
+	static $cached = null;
+	if ( ! $fresh && is_array( $cached ) ) {
+		return $cached;
+	}
 	$catalog = shadcn_blocks_get_module_catalog();
 	$saved   = get_option( 'shadcn_blocks_modules', array() );
 	if ( ! is_array( $saved ) ) {
@@ -430,8 +557,19 @@ function shadcn_blocks_get_modules(): array {
 	foreach ( array_keys( $catalog ) as $slug ) {
 		$out[ $slug ] = array_key_exists( $slug, $saved ) ? (bool) $saved[ $slug ] : true;
 	}
-	return $out;
+	$cached = $out;
+	return $cached;
 }
+
+/**
+ * Reset memoized extension module states when the option changes.
+ */
+function shadcn_blocks_reset_modules_cache(): void {
+	shadcn_blocks_get_modules( true );
+}
+add_action( 'add_option_shadcn_blocks_modules', 'shadcn_blocks_reset_modules_cache' );
+add_action( 'update_option_shadcn_blocks_modules', 'shadcn_blocks_reset_modules_cache' );
+add_action( 'delete_option_shadcn_blocks_modules', 'shadcn_blocks_reset_modules_cache' );
 
 /**
  * Check if an extension module is enabled.

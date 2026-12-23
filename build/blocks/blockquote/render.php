@@ -16,7 +16,7 @@ $avatar  = (string) ( $attributes['avatarUrl'] ?? '' );
 		<footer class="bcx-quote__cite" style="justify-content:space-between;flex-wrap:wrap;">
 			<div style="display:flex;align-items:center;gap:0.75rem;">
 				<?php if ( '' !== $avatar ) : ?>
-					<span class="bcx-avatar bcx-avatar--sm"><img src="<?php echo esc_url( $avatar ); ?>" alt="<?php echo esc_attr( $author ); ?>" loading="lazy" decoding="async" /></span>
+					<span class="bcx-avatar bcx-avatar--sm"><?php echo shadcn_blocks_render_responsive_img( array( 'id' => absint( $attributes['avatarId'] ?? 0 ), 'url' => $avatar, 'size' => 'thumbnail', 'alt' => $author, 'width' => 36, 'height' => 36, 'fetchpriority' => 'low' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 				<?php endif; ?>
 				<div>
 					<?php if ( '' !== $author ) : ?>

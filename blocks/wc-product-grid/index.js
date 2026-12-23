@@ -32,7 +32,8 @@
             el(RangeControl, { label: 'Products Count', value: a.perPage, min: 1, max: 24, onChange: function (v) { props.setAttributes({ perPage: v }); } }),
             el(ToggleControl, { label: 'Show Dynamic Badges (-XX%, New, Low Stock)', checked: !!a.showBadges, onChange: function (v) { props.setAttributes({ showBadges: v }); } }),
             el(ToggleControl, { label: 'Show Star Ratings', checked: !!a.showRating, onChange: function (v) { props.setAttributes({ showRating: v }); } }),
-            el(ToggleControl, { label: 'Show AJAX Add to Cart Button', checked: !!a.showAddToCart, onChange: function (v) { props.setAttributes({ showAddToCart: v }); } })
+            el(ToggleControl, { label: 'Show AJAX Add to Cart Button', checked: !!a.showAddToCart, onChange: function (v) { props.setAttributes({ showAddToCart: v }); } }),
+            el(ToggleControl, { label: 'Priority Load First Row (LCP)', checked: !!a.isLcp, onChange: function (v) { props.setAttributes({ isLcp: v }); } })
           )
         ),
         el('div', blockProps,

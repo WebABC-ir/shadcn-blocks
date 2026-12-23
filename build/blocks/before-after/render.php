@@ -19,9 +19,9 @@ $wrapper = get_block_wrapper_attributes( array(
 ) );
 ?>
 <div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<img class="bcx-before-after__after" src="<?php echo $after_url; ?>" alt="<?php echo esc_attr( $after_alt ); ?>" loading="lazy" decoding="async" />
+	<?php echo shadcn_blocks_render_responsive_img( array( 'id' => absint( $attributes['afterId'] ?? 0 ), 'url' => (string) ( $attributes['afterUrl'] ?? '' ), 'size' => 'large', 'alt' => $after_alt, 'class' => 'bcx-before-after__after' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<div class="bcx-before-after__before-wrap">
-		<img class="bcx-before-after__before" src="<?php echo $before_url; ?>" alt="<?php echo esc_attr( $before_alt ); ?>" loading="lazy" decoding="async" />
+		<?php echo shadcn_blocks_render_responsive_img( array( 'id' => absint( $attributes['beforeId'] ?? 0 ), 'url' => (string) ( $attributes['beforeUrl'] ?? '' ), 'size' => 'large', 'alt' => $before_alt, 'class' => 'bcx-before-after__before' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	</div>
 	<div class="bcx-before-after__divider" aria-hidden="true"></div>
 	<input type="range" class="bcx-before-after__range" min="0" max="100" value="<?php echo esc_attr( (string) $initial ); ?>" aria-label="<?php esc_attr_e( 'Compare before and after image', 'shadcn-blocks' ); ?>" />

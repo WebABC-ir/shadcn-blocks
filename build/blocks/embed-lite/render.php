@@ -25,7 +25,7 @@ $wrapper = get_block_wrapper_attributes( array( 'class' => 'bcx-embed-lite' ) );
 ?>
 <div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> data-embed-src="<?php echo esc_url( $embed_url ); ?>">
 	<?php if ( '' !== $poster ) : ?>
-		<img class="bcx-embed-lite__poster" src="<?php echo esc_url( $poster ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" decoding="async" />
+		<?php echo shadcn_blocks_render_responsive_img( array( 'id' => absint( $attributes['posterId'] ?? 0 ), 'url' => $poster, 'size' => 'large', 'alt' => $title, 'class' => 'bcx-embed-lite__poster', 'width' => 1280, 'height' => 720, 'fetchpriority' => 'low' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<?php endif; ?>
 	<button type="button" class="bcx-embed-lite__play" aria-label="<?php echo esc_attr( $title ); ?>">
 		<span aria-hidden="true">&#9654;</span>

@@ -34,7 +34,7 @@ $socials = array(
 	<div style="display:flex;align-items:center;gap:0.875rem;margin-block-end:0.75rem;">
 		<span class="bcx-avatar bcx-avatar--lg">
 			<?php if ( '' !== $avatar_url ) : ?>
-				<img src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $name ); ?>" loading="lazy" decoding="async" />
+				<?php echo shadcn_blocks_render_responsive_img( array( 'id' => absint( $attributes['avatarId'] ?? 0 ), 'url' => $avatar_url, 'size' => 'medium', 'alt' => $name, 'width' => 96, 'height' => 96, 'fetchpriority' => 'low' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php else : ?>
 				<?php echo esc_html( $init ); ?>
 			<?php endif; ?>

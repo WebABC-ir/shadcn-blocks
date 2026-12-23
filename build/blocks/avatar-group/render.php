@@ -19,7 +19,7 @@ $caption  = (string) ( $attributes['caption'] ?? '' );
 			?>
 			<span class="bcx-avatar bcx-avatar--<?php echo esc_attr( $size ); ?>" title="<?php echo esc_attr( $name ); ?>">
 				<?php if ( '' !== $url ) : ?>
-					<img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $name ); ?>" loading="lazy" decoding="async" />
+					<?php echo shadcn_blocks_render_responsive_img( array( 'id' => absint( $av['id'] ?? 0 ), 'url' => $url, 'size' => 'thumbnail', 'alt' => $name, 'width' => 40, 'height' => 40, 'fetchpriority' => 'low' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<?php else : ?>
 					<?php echo esc_html( $init ); ?>
 				<?php endif; ?>

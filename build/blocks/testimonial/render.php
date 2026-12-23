@@ -30,7 +30,7 @@ $style    = $scroller
 			<div style="margin-block-start:auto;display:flex;align-items:center;gap:0.625rem;">
 				<span class="bcx-avatar bcx-avatar--sm" aria-hidden="true">
 					<?php if ( '' !== $avatar_url ) : ?>
-						<img src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $author ); ?>" loading="lazy" decoding="async" />
+						<?php echo shadcn_blocks_render_responsive_img( array( 'id' => absint( $attributes['avatarId'] ?? 0 ), 'url' => $avatar_url, 'size' => 'thumbnail', 'alt' => $author, 'width' => 48, 'height' => 48, 'fetchpriority' => 'low' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php else : ?>
 						<?php echo esc_html( $init ); ?>
 					<?php endif; ?>

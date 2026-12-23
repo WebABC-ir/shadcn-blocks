@@ -15,7 +15,7 @@ $uid      = wp_unique_id( 'bcx-login-' );
 		<?php $user = wp_get_current_user(); ?>
 		<div style="display:flex;align-items:center;gap:0.875rem;margin-block-end:1rem;">
 			<span class="bcx-avatar bcx-avatar--md">
-				<img src="<?php echo esc_url( get_avatar_url( $user->ID, array( 'size' => 96 ) ) ); ?>" alt="<?php echo esc_attr( $user->display_name ); ?>" width="96" height="96" loading="lazy" decoding="async" />
+				<?php echo shadcn_blocks_render_responsive_img( array( 'url' => (string) get_avatar_url( $user->ID, array( 'size' => 96 ) ), 'alt' => $user->display_name, 'width' => 96, 'height' => 96, 'fetchpriority' => 'low' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</span>
 			<div>
 				<strong style="display:block;"><?php echo esc_html( $user->display_name ); ?></strong>

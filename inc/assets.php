@@ -122,17 +122,23 @@ function shadcn_blocks_is_script_needed( string $handle ): bool {
 
 /**
  * Resolve the base CSS stylesheet relative path (modular base.css with legacy fallback).
+ * Memoized statically per request to avoid repeated filesystem stat() calls.
  *
  * @return string
  */
 function shadcn_blocks_get_base_css_rel(): string {
+	static $resolved = null;
+	if ( null !== $resolved ) {
+		return $resolved;
+	}
 	if ( file_exists( SHADCN_BLOCKS_DIR . '/build/css/base.css' ) ) {
-		return '/build/css/base.css';
+		$resolved = '/build/css/base.css';
+	} elseif ( file_exists( SHADCN_BLOCKS_DIR . '/assets/css/base.css' ) ) {
+		$resolved = '/assets/css/base.css';
+	} else {
+		$resolved = file_exists( SHADCN_BLOCKS_DIR . '/build/css/blocks.css' ) ? '/build/css/blocks.css' : '/assets/css/blocks.css';
 	}
-	if ( file_exists( SHADCN_BLOCKS_DIR . '/assets/css/base.css' ) ) {
-		return '/assets/css/base.css';
-	}
-	return file_exists( SHADCN_BLOCKS_DIR . '/build/css/blocks.css' ) ? '/build/css/blocks.css' : '/assets/css/blocks.css';
+	return $resolved;
 }
 
 /**
@@ -323,12 +329,16 @@ function shadcn_blocks_add_preconnect_origin( string $origin ): void {
  * @return string
  */
 function shadcn_blocks_render_responsive_img( array $args ): string {
-	$id       = absint( $args['id'] ?? 0 );
-	$url      = (string) ( $args['url'] ?? '' );
-	$size     = (string) ( $args['size'] ?? 'large' );
-	$alt      = (string) ( $args['alt'] ?? '' );
-	$class    = (string) ( $args['class'] ?? '' );
-	$priority = ! empty( $args['priority'] );
+	$id            = absint( $args['id'] ?? 0 );
+	$url           = (string) ( $args['url'] ?? '' );
+	$size          = (string) ( $args['size'] ?? 'large' );
+	$alt           = (string) ( $args['alt'] ?? '' );
+	$class         = (string) ( $args['class'] ?? '' );
+	$style         = (string) ( $args['style'] ?? '' );
+	$width         = absint( $args['width'] ?? 0 );
+	$height        = absint( $args['height'] ?? 0 );
+	$priority      = ! empty( $args['priority'] );
+	$fetchpriority = $priority ? 'high' : ( in_array( $args['fetchpriority'] ?? '', array( 'high', 'low' ), true ) ? (string) $args['fetchpriority'] : '' );
 
 	$img_attrs = array(
 		'alt'      => $alt,
@@ -338,8 +348,11 @@ function shadcn_blocks_render_responsive_img( array $args ): string {
 	if ( '' !== $class ) {
 		$img_attrs['class'] = $class;
 	}
-	if ( $priority ) {
-		$img_attrs['fetchpriority'] = 'high';
+	if ( '' !== $style ) {
+		$img_attrs['style'] = $style;
+	}
+	if ( '' !== $fetchpriority ) {
+		$img_attrs['fetchpriority'] = $fetchpriority;
 	}
 	if ( ! empty( $args['sizes'] ) ) {
 		$img_attrs['sizes'] = (string) $args['sizes'];
@@ -385,14 +398,57 @@ function shadcn_blocks_render_responsive_img( array $args ): string {
 		$attr_str .= ' class="' . esc_attr( $class ) . '"';
 	}
 	$attr_str .= ' src="' . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . '"';
+	if ( $width > 0 ) {
+		$attr_str .= ' width="' . $width . '"';
+	}
+	if ( $height > 0 ) {
+		$attr_str .= ' height="' . $height . '"';
+	}
+	if ( '' !== $style ) {
+		$attr_str .= ' style="' . esc_attr( $style ) . '"';
+	}
 	$attr_str .= ' loading="' . ( $priority ? 'eager' : 'lazy' ) . '"';
 	$attr_str .= ' decoding="' . ( $priority ? 'sync' : 'async' ) . '"';
-	if ( $priority ) {
-		$attr_str .= ' fetchpriority="high"';
+	if ( '' !== $fetchpriority ) {
+		$attr_str .= ' fetchpriority="' . esc_attr( $fetchpriority ) . '"';
 	}
 
 	return '<img' . $attr_str . ' />';
 }
+
+/**
+ * Register a WP 6.8+ Speculation Rules moderate prefetch rule for product/post cards
+ * when wc-product-grid or query-grid is enabled (zero overhead on non-matching pages).
+ *
+ * @param mixed $speculation_rules WP_Speculation_Rules instance.
+ */
+function shadcn_blocks_register_speculation_rules( $speculation_rules ): void {
+	if ( ! is_object( $speculation_rules ) || ! method_exists( $speculation_rules, 'add_rule' ) ) {
+		return;
+	}
+	$selectors = array();
+	if ( shadcn_blocks_is_block_enabled( 'wc-product-grid' ) && class_exists( 'WooCommerce' ) ) {
+		$selectors[] = '.bcx-wc-card a';
+	}
+	if ( shadcn_blocks_is_block_enabled( 'query-grid' ) ) {
+		$selectors[] = '.bcx-qcard a';
+	}
+	if ( empty( $selectors ) ) {
+		return;
+	}
+	$speculation_rules->add_rule(
+		'prefetch',
+		'shadcn-blocks-card-prefetch',
+		array(
+			'source'    => 'document',
+			'where'     => array(
+				'selector_matches' => implode( ', ', $selectors ),
+			),
+			'eagerness' => 'moderate',
+		)
+	);
+}
+add_action( 'wp_load_speculation_rules', 'shadcn_blocks_register_speculation_rules' );
 
 /**
  * Enqueue shared base CSS inside the WP 7.2 iframed block editor.
@@ -471,6 +527,13 @@ function shadcn_blocks_enqueue_block_editor_assets(): void {
 			)
 		) . ';',
 		'before'
+	);
+
+	// Expose the LCP priority ToggleControl in Gutenberg InspectorControls for hero media blocks.
+	wp_add_inline_script(
+		'shadcn-blocks-extensions',
+		'(function(wp){if(!wp||!wp.hooks||!wp.compose||!wp.element||!wp.blockEditor||!wp.components)return;var targets=["shadcn-blocks/advanced-image","shadcn-blocks/split-content","shadcn-blocks/image-overlay"];var el=wp.element.createElement;wp.hooks.addFilter("editor.BlockEdit","shadcn-blocks/lcp-toggle",wp.compose.createHigherOrderComponent(function(BlockEdit){return function(props){if(targets.indexOf(props.name)===-1)return el(BlockEdit,props);return el(wp.element.Fragment,null,el(BlockEdit,props),el(wp.blockEditor.InspectorControls,null,el(wp.components.PanelBody,{title:"Performance (LCP)",initialOpen:false},el(wp.components.ToggleControl,{label:"Priority / Above-the-fold (LCP)",help:"Preloads image in <head> with fetchpriority=high and disables lazy loading.",checked:!!(props.attributes&&props.attributes.isLcp),onChange:function(v){props.setAttributes({isLcp:!!v});}}))));};},"withShadcnLcpToggle"));})(window.wp);',
+		'after'
 	);
 }
 add_action( 'enqueue_block_editor_assets', 'shadcn_blocks_enqueue_block_editor_assets' );

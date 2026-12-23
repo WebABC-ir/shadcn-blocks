@@ -11,7 +11,7 @@ $title     = (string) ( $attributes['title'] ?? __( 'Play Video', 'shadcn-blocks
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-video-wrap' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<div class="bcx-video-poster" style="aspect-ratio:<?php echo esc_attr( $ratio ); ?>;min-height:12rem;">
 		<?php if ( '' !== $poster ) : ?>
-			<img src="<?php echo esc_url( $poster ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" decoding="async" />
+			<?php echo shadcn_blocks_render_responsive_img( array( 'id' => absint( $attributes['posterId'] ?? 0 ), 'url' => $poster, 'size' => 'large', 'alt' => $title, 'width' => 1280, 'height' => 720, 'fetchpriority' => 'low' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		<?php endif; ?>
 		<button type="button" class="bcx-video-play" data-bcx-video-open data-video-url="<?php echo esc_url( $video_url ); ?>" aria-label="<?php echo esc_attr( $title ); ?>">
 			<?php echo shadcn_blocks_get_svg_icon( 'play', array( 'size' => 24, 'filled' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

@@ -11,7 +11,7 @@ $render_logo = static function ( array $lg ): string {
 	$name = (string) ( $lg['name'] ?? '' );
 	$url  = (string) ( $lg['url'] ?? '' );
 	if ( '' !== $url ) {
-		return '<img src="' . esc_url( $url ) . '" alt="' . esc_attr( $name ) . '" style="max-block-size:2rem;width:auto;opacity:0.75;" loading="lazy" decoding="async" />';
+		return shadcn_blocks_render_responsive_img( array( 'id' => absint( $logo['id'] ?? 0 ), 'url' => $url, 'size' => 'medium', 'alt' => $name, 'style' => 'max-block-size:2rem;width:auto;opacity:0.75;', 'width' => 120, 'height' => 32, 'fetchpriority' => 'low' ) );
 	}
 	return '<span class="bcx-badge bcx-badge--outline" style="padding:0.45rem 0.9rem;font-size:0.875rem;">' . esc_html( $name ) . '</span>';
 };

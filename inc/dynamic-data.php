@@ -73,15 +73,31 @@ function shadcn_blocks_resolve_dynamic_field( string $source, string $key, ?int 
 		case 'woocommerce':
 			if ( function_exists( 'wc_get_product' ) ) {
 				$product = wc_get_product( $pid );
-				if ( $product ) {
-					if ( 'wc_price' === $key ) {
-						return wp_strip_all_tags( (string) $product->get_price_html() );
-					}
-					if ( 'wc_sku' === $key ) {
-						return (string) $product->get_sku();
-					}
-					if ( 'wc_stock' === $key ) {
-						return (string) ( $product->get_stock_status() );
+				if ( $product instanceof WC_Product ) {
+					switch ( sanitize_key( $key ) ) {
+						case 'wc_price':
+							return wp_strip_all_tags( (string) $product->get_price_html() );
+						case 'wc_regular_price':
+							return function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( (float) $product->get_regular_price() ) ) : (string) $product->get_regular_price();
+						case 'wc_sale_price':
+							return $product->is_on_sale() && function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( (float) $product->get_sale_price() ) ) : '';
+						case 'wc_discount_pct':
+							$reg  = (float) $product->get_regular_price();
+							$sale = (float) $product->get_sale_price();
+							return ( $reg > 0 && $sale > 0 && $sale < $reg ) ? '-' . (int) round( ( ( $reg - $sale ) / $reg ) * 100 ) . '%' : '';
+						case 'wc_sku':
+							return (string) $product->get_sku();
+						case 'wc_stock':
+							return (string) $product->get_stock_status();
+						case 'wc_stock_qty':
+							$qty = $product->get_stock_quantity();
+							return null !== $qty ? (string) $qty : '';
+						case 'wc_rating':
+							return (string) $product->get_average_rating();
+						case 'wc_review_count':
+							return (string) $product->get_review_count();
+						case 'wc_categories':
+							return function_exists( 'wc_get_product_category_list' ) ? wp_strip_all_tags( wc_get_product_category_list( $pid ) ) : '';
 					}
 				}
 			}

@@ -324,7 +324,9 @@ function shadcn_blocks_get_inline_tokens_css(): string {
  * Attach data-shadcn-style (and data-theme-palette when standalone) to <html>.
  */
 function shadcn_blocks_language_attributes( string $output ): string {
-	if ( shadcn_blocks_is_module_enabled( 'shadcn-styles' ) ) {
+	$theme_owns_style = shadcn_blocks_is_theme_active() && function_exists( 'shadcn_styles_language_attributes' );
+
+	if ( ! $theme_owns_style && shadcn_blocks_is_module_enabled( 'shadcn-styles' ) ) {
 		$style = shadcn_blocks_get_active_style();
 		if ( false === strpos( $output, 'data-shadcn-style=' ) ) {
 			$output .= ' data-shadcn-style="' . esc_attr( $style ) . '"';
@@ -344,14 +346,20 @@ function shadcn_blocks_language_attributes( string $output ): string {
 add_filter( 'language_attributes', 'shadcn_blocks_language_attributes', 20 );
 
 /**
- * Add shadcn-style-<slug> to frontend body classes.
+ * Add shadcn-style-<slug> to frontend body classes (syncing with theme when active).
  *
  * @param array<int, string> $classes Body CSS classes.
  * @return array<int, string>
  */
 function shadcn_blocks_body_class( array $classes ): array {
 	if ( shadcn_blocks_is_module_enabled( 'shadcn-styles' ) ) {
-		$classes[] = 'shadcn-style-' . shadcn_blocks_get_active_style();
+		$style = ( shadcn_blocks_is_theme_active() && function_exists( 'shadcn_get_active_style' ) )
+			? (string) shadcn_get_active_style()
+			: shadcn_blocks_get_active_style();
+		$cls   = 'shadcn-style-' . $style;
+		if ( ! in_array( $cls, $classes, true ) ) {
+			$classes[] = $cls;
+		}
 	}
 	return $classes;
 }

@@ -145,8 +145,7 @@
   --bcx-shadow-md: 0 8px 20px -6px rgba(0, 0, 0, 0.1);
 }
 
-/* Bridge structural tokens onto both theme (.bc-*) and plugin (.bcx-*) components */
-[data-shadcn-style] .bc-btn,
+/* Bridge structural tokens onto plugin (.bcx-*) components (theme styles .bc-* via styles-presets.css) */
 [data-shadcn-style] .bcx-btn {
   min-block-size: var(--bcx-control-h);
   padding-inline: var(--bcx-control-px);
@@ -155,8 +154,6 @@
   box-shadow: var(--bcx-shadow-sm);
 }
 
-[data-shadcn-style] .bc-input,
-[data-shadcn-style] .bc-select,
 [data-shadcn-style] .bcx-input,
 [data-shadcn-style] .bcx-select {
   min-block-size: var(--bcx-control-h);
@@ -164,35 +161,25 @@
   border-radius: var(--bcx-radius);
 }
 
-[data-shadcn-style] .bc-textarea,
 [data-shadcn-style] .bcx-textarea,
-[data-shadcn-style] .bc-card,
 [data-shadcn-style] .bcx-card,
-[data-shadcn-style] .bc-alert,
 [data-shadcn-style] .bcx-alert,
-[data-shadcn-style] .bc-dialog,
 [data-shadcn-style] .bcx-dialog,
-[data-shadcn-style] .bc-table-wrap,
 [data-shadcn-style] .bcx-table-wrap {
   border-radius: var(--bcx-radius);
 }
 
-[data-shadcn-style] .bc-card,
 [data-shadcn-style] .bcx-card {
   box-shadow: var(--bcx-shadow-sm);
 }
 
-[data-shadcn-style="luma"] .bc-card:hover,
 [data-shadcn-style="luma"] .bcx-card:hover,
-[data-shadcn-style="maia"] .bc-card--hover:hover,
 [data-shadcn-style="maia"] .bcx-card--hover:hover {
   box-shadow: var(--bcx-shadow-md);
 }
 
-[data-shadcn-style="lyra"] .bc-badge,
 [data-shadcn-style="lyra"] .bcx-badge,
 [data-shadcn-style="lyra"] .bcx-eyebrow,
-[data-shadcn-style="lyra"] .bc-label,
 [data-shadcn-style="lyra"] .bcx-label {
   font-family: var(--bcx-label-font);
   letter-spacing: var(--bcx-label-tracking);
@@ -200,22 +187,16 @@
   border-radius: var(--bcx-badge-radius);
 }
 
-[data-shadcn-style="lyra"] .bc-card,
 [data-shadcn-style="lyra"] .bcx-card {
   box-shadow: var(--bcx-shadow-md);
 }
 
-[data-shadcn-style="mira"] .bc-card__header,
-[data-shadcn-style="mira"] .bc-card__body,
-[data-shadcn-style="mira"] .bc-card__footer,
 [data-shadcn-style="mira"] .bcx-card__inner {
   padding: var(--bcx-card-p);
 }
 
 [data-shadcn-style="mira"] .bcx-table th,
-[data-shadcn-style="mira"] .bcx-table td,
-[data-shadcn-style="mira"] .bc-table th,
-[data-shadcn-style="mira"] .bc-table td {
+[data-shadcn-style="mira"] .bcx-table td {
   padding-block: 0.4rem;
   padding-inline: 0.65rem;
   font-size: 0.8125rem;

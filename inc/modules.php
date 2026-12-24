@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Canonical catalog of all 79 companion & standalone blocks.
+ * Canonical catalog of all 84 companion & standalone blocks.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -489,6 +489,37 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '0 KB / < 0.5 KB',
 			'description' => __( 'Dashed promo deal card with discount badge, expiry notice, CTA link, and 1-click copyable coupon code.', 'shadcn-blocks' ),
 		),
+
+		'howto-schema'         => array(
+			'title'       => __( 'How-To Guide & Schema', 'shadcn-blocks' ),
+			'category'    => 'typography',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS step-by-step How-To guide with total time, cost, supplies chips, and automatic HowTo JSON-LD schema.', 'shadcn-blocks' ),
+		),
+		'changelog'            => array(
+			'title'       => __( 'Changelog & Release Notes', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS versioned software changelog with semantic Added, Fixed, Changed, Security, and Breaking badges.', 'shadcn-blocks' ),
+		),
+		'audio-player'         => array(
+			'title'       => __( 'Audio & Podcast Card', 'shadcn-blocks' ),
+			'category'    => 'media',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS native HTML5 audio and podcast episode card with responsive cover art, metadata, and download link.', 'shadcn-blocks' ),
+		),
+		'file-download'        => array(
+			'title'       => __( 'File Download Card', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS shadcn file download card with file-type badge, size/version metadata, and native download CTA.', 'shadcn-blocks' ),
+		),
+		'post-navigation'      => array(
+			'title'       => __( 'Prev / Next Post Navigation', 'shadcn-blocks' ),
+			'category'    => 'navigation',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS dynamic single-post Previous & Next article cards with RTL-aware arrows and optional thumbnails.', 'shadcn-blocks' ),
+		),
 	);
 }
 
@@ -506,7 +537,7 @@ function shadcn_blocks_default_blocks_state(): array {
 }
 
 /**
- * Return current enabled/disabled map for all 79 blocks (memoized per request).
+ * Return current enabled/disabled map for all 84 blocks (memoized per request).
  *
  * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, bool>

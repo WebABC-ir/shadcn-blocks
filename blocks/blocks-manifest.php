@@ -1,5 +1,5 @@
 <?php
-// Auto-generated block metadata collection manifest (79 blocks).
+// Auto-generated block metadata collection manifest (84 blocks).
 return array(
 	'accordion' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -276,6 +276,72 @@ return array(
 			)
 		),
 		'textdomain' => 'shadcn-blocks',
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php'
+	),
+	'audio-player' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/audio-player',
+		'version' => '0.9.2',
+		'title' => 'Audio & Podcast Card',
+		'category' => 'shadcn-blocks',
+		'icon' => 'format-audio',
+		'description' => 'Zero-JS native HTML5 audio and podcast episode card with responsive cover art, metadata, and download link.',
+		'keywords' => array(
+			'audio',
+			'podcast',
+			'player',
+			'mp3',
+			'episode',
+			'sound'
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true
+			)
+		),
+		'attributes' => array(
+			'audioUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'title' => array(
+				'type' => 'string',
+				'default' => 'Episode 01 — Building Zero-JS WordPress Sites'
+			),
+			'subtitle' => array(
+				'type' => 'string',
+				'default' => 'Shadcn Engineering Podcast'
+			),
+			'badge' => array(
+				'type' => 'string',
+				'default' => 'EP 01'
+			),
+			'duration' => array(
+				'type' => 'string',
+				'default' => '24:10'
+			),
+			'coverId' => array(
+				'type' => 'number',
+				'default' => 0
+			),
+			'coverUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'showDownload' => array(
+				'type' => 'boolean',
+				'default' => true
+			)
+		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
 		'render' => 'file:./render.php'
@@ -832,6 +898,59 @@ return array(
 			)
 		),
 		'style' => 'file:./style.css'
+	),
+	'changelog' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/changelog',
+		'version' => '0.9.2',
+		'title' => 'Changelog & Release Notes',
+		'category' => 'shadcn-blocks',
+		'icon' => 'list-view',
+		'description' => 'Zero-JS versioned software changelog with semantic Added, Fixed, Changed, Security, and Breaking badges.',
+		'keywords' => array(
+			'changelog',
+			'release notes',
+			'version',
+			'updates',
+			'roadmap'
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true
+			)
+		),
+		'attributes' => array(
+			'releases' => array(
+				'type' => 'array',
+				'default' => array(
+					array(
+						'version' => 'v1.2.0',
+						'date' => '2026-12-20',
+						'summary' => 'Modular zero-payload architecture and performance upgrades.',
+						'changes' => array(
+							array(
+								'type' => 'added',
+								'text' => 'Added 19 modular Zero-JS and lightweight blocks.'
+							),
+							array(
+								'type' => 'fixed',
+								'text' => 'Fixed RTL logical positioning across drawers and popovers.'
+							)
+						)
+					)
+				)
+			)
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php'
 	),
 	'code-block' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1796,6 +1915,68 @@ return array(
 		),
 		'style' => 'file:./style.css'
 	),
+	'file-download' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/file-download',
+		'version' => '0.9.2',
+		'title' => 'File Download Card',
+		'category' => 'shadcn-blocks',
+		'icon' => 'download',
+		'description' => 'Zero-JS shadcn file download card with file-type badge, size/version metadata, and native download CTA.',
+		'keywords' => array(
+			'download',
+			'file',
+			'pdf',
+			'attachment',
+			'brochure',
+			'asset'
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true
+			)
+		),
+		'attributes' => array(
+			'title' => array(
+				'type' => 'string',
+				'default' => '2026 Architecture Whitepaper'
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => 'Complete guide to modular block performance and Core Web Vitals.'
+			),
+			'fileUrl' => array(
+				'type' => 'string',
+				'default' => '#'
+			),
+			'fileType' => array(
+				'type' => 'string',
+				'default' => 'PDF'
+			),
+			'fileSize' => array(
+				'type' => 'string',
+				'default' => '2.4 MB'
+			),
+			'version' => array(
+				'type' => 'string',
+				'default' => 'v2.0'
+			),
+			'buttonLabel' => array(
+				'type' => 'string',
+				'default' => 'Download'
+			)
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php'
+	),
 	'flip-card' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
@@ -2267,6 +2448,84 @@ return array(
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
 		'style' => 'file:./style.css'
+	),
+	'howto-schema' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/howto-schema',
+		'version' => '0.9.2',
+		'title' => 'How-To Guide & Schema',
+		'category' => 'shadcn-blocks',
+		'icon' => 'editor-ol',
+		'description' => 'Zero-JS step-by-step How-To guide with total time, cost, supplies chips, and automatic HowTo JSON-LD schema.',
+		'keywords' => array(
+			'howto',
+			'how to',
+			'guide',
+			'tutorial',
+			'schema',
+			'instructions'
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true
+			)
+		),
+		'attributes' => array(
+			'title' => array(
+				'type' => 'string',
+				'default' => 'How to Optimize WordPress Core Web Vitals'
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => 'Follow these steps to achieve sub-second LCP and zero layout shift.'
+			),
+			'totalTime' => array(
+				'type' => 'string',
+				'default' => '15 mins'
+			),
+			'isoTime' => array(
+				'type' => 'string',
+				'default' => 'PT15M'
+			),
+			'estimatedCost' => array(
+				'type' => 'string',
+				'default' => '$0'
+			),
+			'supplies' => array(
+				'type' => 'array',
+				'default' => array(
+					'WordPress 6.5+',
+					'Shadcn Blocks Plugin'
+				)
+			),
+			'steps' => array(
+				'type' => 'array',
+				'default' => array(
+					array(
+						'title' => 'Disable unused blocks',
+						'text' => 'Open the Block Manager and turn off any blocks your site does not use.'
+					),
+					array(
+						'title' => 'Enable LCP priority',
+						'text' => 'Toggle Priority / Above-the-fold (LCP) on your hero image block.'
+					)
+				)
+			),
+			'enableSchema' => array(
+				'type' => 'boolean',
+				'default' => true
+			)
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php'
 	),
 	'icon' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2843,6 +3102,55 @@ return array(
 			)
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'render' => 'file:./render.php'
+	),
+	'post-navigation' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/post-navigation',
+		'version' => '0.9.2',
+		'title' => 'Prev / Next Post Navigation',
+		'category' => 'shadcn-blocks',
+		'icon' => 'leftright',
+		'description' => 'Zero-JS dynamic single-post Previous & Next article cards with RTL-aware arrows and optional featured thumbnails.',
+		'keywords' => array(
+			'post navigation',
+			'previous post',
+			'next post',
+			'article nav',
+			'single'
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true
+			)
+		),
+		'attributes' => array(
+			'prevLabel' => array(
+				'type' => 'string',
+				'default' => 'Previous Article'
+			),
+			'nextLabel' => array(
+				'type' => 'string',
+				'default' => 'Next Article'
+			),
+			'showThumb' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'inSameTerm' => array(
+				'type' => 'boolean',
+				'default' => false
+			)
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
 		'render' => 'file:./render.php'
 	),
 	'pricing-table' => array(

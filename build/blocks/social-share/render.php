@@ -1,13 +1,16 @@
 <?php
 /**
- * Render callback: Social Share Bar (Global + Persian inline SVGs, Copy Link, Google Preferred Sources).
+ * Render callback: Social Share Bar (Global + Persian inline SVGs, Copy Link, Native Web Share, Print, Google Preferred Sources).
  *
  * @package ShadcnBlocks
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$show_copy = ! empty( $attributes['showCopy'] );
+$show_copy         = ! empty( $attributes['showCopy'] );
+$show_native_share = ! empty( $attributes['showNativeShare'] );
+$show_print        = ! empty( $attributes['showPrint'] );
+
 if ( $show_copy ) {
 	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-copy-link' );
 } else {
@@ -42,6 +45,17 @@ if ( function_exists( 'shadcn_render_social_share' ) ) {
 		<button type="button" class="bcx-btn bcx-btn--secondary bcx-btn--sm bcx-sshare__copy" data-bcx-copy-url="<?php echo esc_url( $url ); ?>" data-copied-label="<?php esc_attr_e( 'Copied!', 'shadcn-blocks' ); ?>">
 			<?php echo shadcn_blocks_get_svg_icon( 'copy', array( 'size' => 14 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<span><?php esc_html_e( 'Copy Link', 'shadcn-blocks' ); ?></span>
+		</button>
+	<?php endif; ?>
+	<?php if ( $show_native_share ) : ?>
+		<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm bcx-sshare__native" onclick="if(navigator.share){navigator.share({title:this.dataset.shareTitle,url:this.dataset.shareUrl}).catch(function(){});}" data-share-title="<?php echo esc_attr( $title ); ?>" data-share-url="<?php echo esc_url( $url ); ?>">
+			<?php echo shadcn_blocks_get_svg_icon( 'share', array( 'size' => 14 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<span><?php esc_html_e( 'Share…', 'shadcn-blocks' ); ?></span>
+		</button>
+	<?php endif; ?>
+	<?php if ( $show_print ) : ?>
+		<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm bcx-sshare__print" onclick="window.print()">
+			<span><?php esc_html_e( 'Print', 'shadcn-blocks' ); ?></span>
 		</button>
 	<?php endif; ?>
 </div>

@@ -105,7 +105,7 @@ function shadcn_get_social_networks(): array {
 			'fa'        => 'پینترست',
 			'color'     => '#BD081C',
 			'group'     => 'global',
-			'shareable' => false,
+			'shareable' => true,
 		),
 		'reddit'    => array(
 			'label'     => 'Reddit',
@@ -119,14 +119,14 @@ function shadcn_get_social_networks(): array {
 			'fa'        => 'تردز',
 			'color'     => '#101010',
 			'group'     => 'global',
-			'shareable' => false,
+			'shareable' => true,
 		),
 		'mastodon'  => array(
 			'label'     => 'Mastodon',
 			'fa'        => 'ماستودون',
 			'color'     => '#6364FF',
 			'group'     => 'global',
-			'shareable' => false,
+			'shareable' => true,
 		),
 		'rss'       => array(
 			'label'     => 'RSS Feed',
@@ -239,6 +239,188 @@ function shadcn_get_social_networks(): array {
 			'label'     => 'Shenoto',
 			'fa'        => 'شنوتو',
 			'color'     => '#16A34A',
+			'group'     => 'persian',
+			'shareable' => false,
+		),
+		'bluesky'    => array(
+			'label'     => 'Bluesky',
+			'label_fa'  => 'بلواسکای',
+			'color'     => '#0085FF',
+			'group'     => 'global',
+			'shareable' => true,
+		),
+		'snapchat'   => array(
+			'label'     => 'Snapchat',
+			'label_fa'  => 'اسنپ‌چت',
+			'color'     => '#E6D600',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'twitch'     => array(
+			'label'     => 'Twitch',
+			'label_fa'  => 'توییچ',
+			'color'     => '#9146FF',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'spotify'    => array(
+			'label'     => 'Spotify',
+			'label_fa'  => 'اسپاتیفای',
+			'color'     => '#1DB954',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'soundcloud' => array(
+			'label'     => 'SoundCloud',
+			'label_fa'  => 'ساندکلود',
+			'color'     => '#FF5500',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'medium'     => array(
+			'label'     => 'Medium',
+			'label_fa'  => 'مدیوم',
+			'color'     => '#12100E',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'substack'   => array(
+			'label'     => 'Substack',
+			'label_fa'  => 'ساب‌استک',
+			'color'     => '#FF6719',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'dribbble'   => array(
+			'label'     => 'Dribbble',
+			'label_fa'  => 'دریبل',
+			'color'     => '#EA4C89',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'behance'    => array(
+			'label'     => 'Behance',
+			'label_fa'  => 'بیهنس',
+			'color'     => '#1769FF',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'gitlab'     => array(
+			'label'     => 'GitLab',
+			'label_fa'  => 'گیت‌لب',
+			'color'     => '#FC6D26',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'slack'      => array(
+			'label'     => 'Slack',
+			'label_fa'  => 'اسلک',
+			'color'     => '#4A154B',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'signal'     => array(
+			'label'     => 'Signal',
+			'label_fa'  => 'سیگنال',
+			'color'     => '#3A76F0',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'viber'      => array(
+			'label'     => 'Viber',
+			'label_fa'  => 'وایبر',
+			'color'     => '#7360F2',
+			'group'     => 'global',
+			'shareable' => true,
+		),
+		'line'       => array(
+			'label'     => 'LINE',
+			'label_fa'  => 'لاین',
+			'color'     => '#06C755',
+			'group'     => 'global',
+			'shareable' => true,
+		),
+		'tumblr'     => array(
+			'label'     => 'Tumblr',
+			'label_fa'  => 'تامبلر',
+			'color'     => '#35465C',
+			'group'     => 'global',
+			'shareable' => true,
+		),
+		'vk'         => array(
+			'label'     => 'VK',
+			'label_fa'  => 'وی‌کی',
+			'color'     => '#0077FF',
+			'group'     => 'global',
+			'shareable' => true,
+		),
+		'hackernews' => array(
+			'label'     => 'Hacker News',
+			'label_fa'  => 'هکر نیوز',
+			'color'     => '#FF6600',
+			'group'     => 'global',
+			'shareable' => true,
+		),
+		'vimeo'      => array(
+			'label'     => 'Vimeo',
+			'label_fa'  => 'ویمئو',
+			'color'     => '#1AB7EA',
+			'group'     => 'global',
+			'shareable' => false,
+		),
+		'sms'        => array(
+			'label'     => 'SMS',
+			'label_fa'  => 'پیامک',
+			'color'     => '#16A34A',
+			'group'     => 'global',
+			'shareable' => true,
+		),
+		'shad'       => array(
+			'label'     => 'Shad',
+			'label_fa'  => 'شاد',
+			'color'     => '#0EA5E9',
+			'group'     => 'persian',
+			'shareable' => false,
+		),
+		'neshan'     => array(
+			'label'     => 'Neshan Maps',
+			'label_fa'  => 'نشان',
+			'color'     => '#1D4ED8',
+			'group'     => 'persian',
+			'shareable' => false,
+		),
+		'balad'      => array(
+			'label'     => 'Balad Maps',
+			'label_fa'  => 'بلد',
+			'color'     => '#0284C7',
+			'group'     => 'persian',
+			'shareable' => false,
+		),
+		'basalam'    => array(
+			'label'     => 'Basalam',
+			'label_fa'  => 'باسلام',
+			'color'     => '#FF5C35',
+			'group'     => 'persian',
+			'shareable' => false,
+		),
+		'divar'      => array(
+			'label'     => 'Divar',
+			'label_fa'  => 'دیوار',
+			'color'     => '#A62626',
+			'group'     => 'persian',
+			'shareable' => false,
+		),
+		'namlik'     => array(
+			'label'     => 'Namlik',
+			'label_fa'  => 'ناملیک',
+			'color'     => '#00B894',
+			'group'     => 'persian',
+			'shareable' => false,
+		),
+		'wisgoon'    => array(
+			'label'     => 'Wisgoon',
+			'label_fa'  => 'ویسگون',
+			'color'     => '#6C5CE7',
 			'group'     => 'persian',
 			'shareable' => false,
 		),
@@ -355,10 +537,26 @@ function shadcn_social_is_fa_locale(): bool {
 function shadcn_normalize_social_network( string $network ): string {
 	$key = sanitize_key( $network );
 	$map = array(
-		'twitter' => 'x',
-		'mail'    => 'email',
-		'globe'   => 'website',
-		'send'    => 'telegram',
+		'twitter'     => 'x',
+		'mail'        => 'email',
+		'globe'       => 'website',
+		'send'        => 'telegram',
+		'tg'          => 'telegram',
+		'wa'          => 'whatsapp',
+		'ig'          => 'instagram',
+		'yt'          => 'youtube',
+		'fb'          => 'facebook',
+		'gh'          => 'github',
+		'gl'          => 'gitlab',
+		'li'          => 'linkedin',
+		'pin'         => 'pinterest',
+		'bsky'        => 'bluesky',
+		'hn'          => 'hackernews',
+		'ycombinator' => 'hackernews',
+		'tel'         => 'phone',
+		'sc'          => 'soundcloud',
+		'sp'          => 'spotify',
+		'soroushplus' => 'soroush',
 	);
 	return $map[ $key ] ?? $key;
 }
@@ -408,6 +606,32 @@ function shadcn_render_social_svg( string $network, int $size = 18 ): string {
 		'tamasha'   => '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path fill="currentColor" d="M9.8 8.3v7.4l6.2-3.7z"/>',
 		'castbox'   => '<rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M7.5 10.5h1.8v3H7.5zm2.7-2.5H12v8h-1.8zm2.7 1.5h1.8v5h-1.8zm2.7 1.5h1.8v2h-1.8z"/>',
 		'shenoto'   => '<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="3.5" height="6" rx="1.5" fill="currentColor"/><rect x="17" y="13.5" width="3.5" height="6" rx="1.5" fill="currentColor"/>',
+		'bluesky'    => '<path fill="currentColor" d="M5.2 3.8C7.7 5.7 10.4 9.5 12 12.1c1.6-2.6 4.3-6.4 6.8-8.3 1.7-1.3 4.2-2.2 4.2.8 0 .6-.4 5-.6 5.8-.7 2.5-3.2 3.1-5.5 2.7 4 .7 5 2.9 2.8 5.1-4.1 4.1-5.9-1-6.4-2.4-.1-.3-.2-.5-.3-.5s-.2.2-.3.5c-.5 1.4-2.3 6.5-6.4 2.4-2.2-2.2-1.2-4.4 2.8-5.1-2.3.4-4.8-.2-5.5-2.7-.2-.8-.6-5.2-.6-5.8 0-3 2.5-2.1 4.2-.8z"/>',
+		'snapchat'   => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2c-3 0-5 2.1-5 5.2v2c-.7.2-1.4.1-1.8.6-.4.5.1 1.2.9 1.5-.3 1.5-1.3 2.7-2.8 3.2.5.7 1.4 1 2.4 1.1.3.8.6 1.3 1.4 1.3.9 0 1.7-.5 2.9-.5h4c1.2 0 2 .5 2.9.5.8 0 1.1-.5 1.4-1.3 1-.1 1.9-.4 2.4-1.1-1.5-.5-2.5-1.7-2.8-3.2.8-.3 1.3-1 .9-1.5-.4-.5-1.1-.4-1.8-.6v-2c0-3.1-2-5.2-5-5.2z"/>',
+		'twitch'     => '<path fill="currentColor" d="M4.3 2.5 2.5 6.2v13.1h4.6v2.7l3-2.7h3.2l6.2-6.2V2.5zm13.4 9.8-2.8 2.8h-4.3l-2.4 2.2v-2.2H5.1V4.3h12.6z"/><path fill="currentColor" d="M14.3 6.8h1.8v5h-1.8zm-4.6 0h1.8v5H9.7z"/>',
+		'spotify'    => '<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M7.4 9.8c3.1-.9 6.6-.7 9.4.8M8.1 12.9c2.5-.7 5.3-.5 7.6.7M8.8 15.8c1.9-.5 4.1-.3 5.9.6"/>',
+		'soundcloud' => '<path fill="currentColor" d="M17.7 10.5c-.4 0-.8.1-1.1.2-.4-2.4-2.4-4.2-4.9-4.2-.8 0-1.5.2-2.1.5v9.8h8.1c1.8 0 3.3-1.4 3.3-3.2s-1.5-3.1-3.3-3.1zM7.4 8.2v8.6h1.2V8.2zm-2.1 1.6v7h1.2v-7zm-2.1 1.8v5.2h1.2v-5.2z"/>',
+		'medium'     => '<ellipse cx="6.2" cy="12" rx="4.2" ry="4.5" fill="currentColor"/><ellipse cx="14.2" cy="12" rx="2.3" ry="4.2" fill="currentColor"/><ellipse cx="19.8" cy="12" rx="1.2" ry="3.8" fill="currentColor"/>',
+		'substack'   => '<path fill="currentColor" d="M4 4h16v2.4H4zm0 4.2h16v2.4H4zm0 4.2h16V21l-8-4.5L4 21z"/>',
+		'dribbble'   => '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8.6 3.5c3.4 4.2 5.9 9.2 7 16.5M3.2 10.7c5.4.1 11.4-.9 15.8-4.2M4.8 18.2c3.8-4.1 8.8-6.2 16-5.2"/>',
+		'behance'    => '<path fill="currentColor" d="M2.5 7.5h4.8c2 0 3.3 1 3.3 2.5 0 1-.6 1.7-1.5 2 1.2.3 1.9 1.2 1.9 2.4 0 1.8-1.4 2.9-3.6 2.9H2.5zm2 3.9h2.4c.9 0 1.4-.4 1.4-1.1s-.5-1.1-1.4-1.1H4.5zm0 4.2h2.7c1 0 1.6-.4 1.6-1.2s-.6-1.2-1.6-1.2H4.5zm9.9-7.6h4.8v1.4h-4.8zm2.4 2.3c2.5 0 4.2 1.7 4.2 4.3v.6h-6.4c.2 1.2 1 1.9 2.3 1.9.9 0 1.6-.4 2-1h2c-.5 1.6-2 2.6-4.1 2.6-2.7 0-4.4-1.8-4.4-4.2s1.8-4.2 4.4-4.2zm-2.1 3.3h4.2c-.2-1.1-1-1.7-2.1-1.7s-1.9.6-2.1 1.7z"/>',
+		'gitlab'     => '<path fill="currentColor" d="m21.4 13.5-1.2-3.7-2.3-7.1c-.1-.4-.7-.4-.8 0l-2.3 7.1H9.2L6.9 2.7c-.1-.4-.7-.4-.8 0L3.8 9.8l-1.2 3.7c-.2.5 0 1.1.4 1.4l9 6.5 9-6.5c.4-.3.6-.9.4-1.4z"/>',
+		'slack'      => '<path fill="currentColor" d="M6.2 14.5a1.8 1.8 0 1 1-1.8-1.8h1.8zm.9 0a1.8 1.8 0 1 1 3.6 0v4.5a1.8 1.8 0 1 1-3.6 0zM9.5 6.2a1.8 1.8 0 1 1 1.8-1.8v1.8zm0 .9a1.8 1.8 0 1 1 0 3.6H5a1.8 1.8 0 1 1 0-3.6zm8.3 2.4a1.8 1.8 0 1 1 1.8 1.8h-1.8zm-.9 0a1.8 1.8 0 1 1-3.6 0V5a1.8 1.8 0 1 1 3.6 0zm-2.4 8.3a1.8 1.8 0 1 1-1.8 1.8v-1.8zm0-.9a1.8 1.8 0 1 1 0-3.6H19a1.8 1.8 0 1 1 0 3.6z"/>',
+		'signal'     => '<circle cx="12" cy="12" r="6.8" fill="currentColor"/><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3.2 2.4"/>',
+		'viber'      => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2c-4.8 0-8.5 3.3-8.5 7.7 0 2.1.9 4 2.4 5.4l-.6 3.5 3.4-1.5c1 .3 2.1.5 3.3.5 4.8 0 8.5-3.3 8.5-7.9S16.8 3.2 12 3.2z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M9.6 8.8c.4 2.4 2.2 4.2 4.6 4.6"/>',
+		'line'       => '<path fill="currentColor" d="M12 3.3c-5.2 0-9.4 3.4-9.4 7.6 0 3.8 3.3 6.9 7.8 7.5.3.1.7.2.8.5.1.3.1.7 0 1l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.4-1.5 2.3-3.1 2.3-4.9 0-4.2-4.2-7.6-9.4-7.6z"/>',
+		'tumblr'     => '<path fill="currentColor" d="M14.5 17.7c-1.1 0-1.6-.6-1.6-1.7v-4.8h3.4V8.4h-3.4V4.5h-2.5c-.2 2.2-1.2 3.7-3 4.2v2.5h1.9v5.2c0 2.5 1.8 4.1 4.6 4.1 1.1 0 2.1-.2 2.7-.6v-2.6c-.6.3-1.4.4-2.1.4z"/>',
+		'vk'         => '<path fill="currentColor" d="M3.2 7.2h2.7c.1 3.7 1.7 5.3 3 5.6V7.2h2.5v3.2c1.3-.1 2.7-1.6 3.1-3.2h2.5c-.4 2-1.8 3.5-2.9 4.1 1.1.5 2.7 1.8 3.3 4.3h-2.8c-.6-1.9-2.1-3.3-3.2-3.4v3.4h-.3C6.1 15.6 3.5 12.4 3.2 7.2z"/>',
+		'hackernews' => '<rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M7.5 7h2l2.5 4.8L14.5 7h2l-3.6 6.6V18h-1.8v-4.4z"/>',
+		'vimeo'      => '<path fill="currentColor" d="M21.4 7.8c-.1 2-1.5 4.8-4.2 8.2-2.8 3.6-5.2 5.4-7.1 5.4-1.2 0-2.2-1.1-3-3.3-.6-2-1.1-4-1.7-6-.6-2.2-1.2-3.3-1.9-3.3-.1 0-.7.3-1.5.9l-.9-1.2c1-.9 2-1.7 2.9-2.6 1.3-1.1 2.3-1.7 3-1.8 1.6-.2 2.5.9 2.9 3.3.4 2.5.7 4 .9 4.7.5 2.2 1 3.3 1.6 3.3.4 0 1.1-.7 2-2.1.9-1.4 1.4-2.5 1.5-3.2.1-1.3-.4-1.9-1.5-1.9-.5 0-1.1.1-1.7.4 1.1-3.6 3.2-5.4 6.4-5.3 2.3.1 3.4 1.6 3.3 4.5z"/>',
+		'sms'        => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17.5H9l-4.5 3v-3H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><circle cx="8.5" cy="11.5" r="1" fill="currentColor"/><circle cx="12" cy="11.5" r="1" fill="currentColor"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/>',
+		'shad'       => '<path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3.2 3.5 7.5 12 11.8l8.5-4.3z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M6.5 9.3v5.4c0 1.8 2.5 3.3 5.5 3.3s5.5-1.5 5.5-3.3V9.3"/>',
+		'neshan'     => '<path fill="none" stroke="currentColor" stroke-width="1.9" d="M12 21s7-5.9 7-11.2a7 7 0 1 0-14 0C5 15.1 12 21 12 21z"/><path fill="currentColor" d="m12 6.8 2.7 5.8-2.7-1.3-2.7 1.3z"/>',
+		'balad'      => '<path fill="none" stroke="currentColor" stroke-width="1.9" d="M12 21s7-5.9 7-11.2a7 7 0 1 0-14 0C5 15.1 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6" fill="currentColor"/>',
+		'basalam'    => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 9.5h16l-1.2 10H5.2z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8.5 9.5V7.3a3.5 3.5 0 0 1 7 0v2.2"/>',
+		'divar'      => '<path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 5.5h16v13H4zm0 4.3h16M4 14.2h16M9.3 5.5v4.3M14.7 9.8v4.4M9.3 14.2v4.3"/>',
+		'namlik'     => '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8 14.5v-3a4 4 0 0 1 8 0v3"/><rect x="6.8" y="13.2" width="2.4" height="3.6" rx="1" fill="currentColor"/><rect x="14.8" y="13.2" width="2.4" height="3.6" rx="1" fill="currentColor"/>',
+		'wisgoon'    => '<rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1.5" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m4.5 16.5 4.2-4 3 2.8 3.2-3.5 4.6 4.7"/>',
 	);
 
 	$inner = $paths[ $key ] ?? $paths['website'];
@@ -580,24 +804,47 @@ function shadcn_social_badges_enqueue_style(): void {
  * @return string
  */
 function shadcn_build_social_share_url( string $network, string $url, string $title ): string {
-	$key = shadcn_normalize_social_network( $network );
+	$key   = shadcn_normalize_social_network( $network );
+	$combo = trim( $title . ' ' . $url );
+
+	$settings  = shadcn_get_social_badges_settings();
+	$templates = is_array( $settings['share_templates'] ?? null ) ? $settings['share_templates'] : array();
 
 	$built = '';
-	if ( 'x' === $key ) {
-		$built = 'https://twitter.com/intent/tweet?url=' . rawurlencode( $url ) . '&text=' . rawurlencode( $title );
-	} elseif ( 'linkedin' === $key ) {
-		$built = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode( $url );
-	} elseif ( 'facebook' === $key ) {
-		$built = 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $url );
-	} elseif ( 'whatsapp' === $key ) {
-		$built = 'https://wa.me/?text=' . rawurlencode( trim( $title . ' ' . $url ) );
-	} elseif ( 'email' === $key ) {
-		$built = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlencode( $url );
+	if ( ! empty( $templates[ $key ] ) && is_string( $templates[ $key ] ) ) {
+		$built = strtr(
+			trim( $templates[ $key ] ),
+			array(
+				'{url}'   => rawurlencode( $url ),
+				'{title}' => rawurlencode( $title ),
+				'{combo}' => rawurlencode( $combo ),
+			)
+		);
+	} else {
+		switch ( $key ) {
+			case 'x':
+				$built = 'https://twitter.com/intent/tweet?url=' . rawurlencode( $url ) . '&text=' . rawurlencode( $title );
+				break;
+			case 'linkedin':
+				$built = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode( $url );
+				break;
+			case 'facebook':
+				$built = 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $url );
+				break;
+			case 'whatsapp':
+				$built = 'https://wa.me/?text=' . rawurlencode( $combo );
+				break;
+			case 'sms':
+				$built = 'sms:?&body=' . rawurlencode( $combo );
+				break;
+			case 'email':
+				$built = 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlencode( $url );
+				break;
+		}
 	}
 
 	/**
-	 * Filter resolved share URL per network (allows registering custom regional share endpoints
-	 * such as Telegram, Bale, Eitaa, Rubika, Soroush+, Gap, iGap, Reddit).
+	 * Filter resolved share URL per network (allows customizing or adding regional endpoints).
 	 *
 	 * @param string $built Resolved share URL.
 	 * @param string $key   Normalized network slug.
@@ -607,8 +854,7 @@ function shadcn_build_social_share_url( string $network, string $url, string $ti
 	$built = (string) apply_filters( 'shadcn_social_share_url', $built, $key, $url, $title );
 
 	if ( '' === $built ) {
-		$settings = shadcn_get_social_badges_settings();
-		$built    = trim( (string) ( $settings['social_profiles'][ $key ] ?? '' ) );
+		$built = trim( (string) ( $settings['social_profiles'][ $key ] ?? '' ) );
 	}
 
 	return $built;
@@ -1520,5 +1766,40 @@ add_action(
 				'type'     => 'text',
 			)
 		);
+
+		$wp_customize->add_section(
+			'shadcn_share_templates_section',
+			array(
+				'title'       => __( 'Custom Share Endpoint Templates', 'shadcn-blocks' ),
+				'description' => __( 'Configure share URL templates per network using {url}, {title}, and {combo} placeholders (e.g. Telegram, Bale, Eitaa, Bluesky, Threads, Reddit, Pinterest, Mastodon, Hacker News, Tumblr, LINE, VK).', 'shadcn-blocks' ),
+				'panel'       => 'shadcn_social_badges_panel',
+				'priority'    => 40,
+			)
+		);
+
+		foreach ( shadcn_get_social_networks() as $slug => $meta ) {
+			if ( empty( $meta['shareable'] ) ) {
+				continue;
+			}
+			$setting_id = 'shadcn_social_badges[share_templates][' . $slug . ']';
+			$wp_customize->add_setting(
+				$setting_id,
+				array(
+					'type'              => 'option',
+					'default'           => '',
+					'sanitize_callback' => 'sanitize_text_field',
+				)
+			);
+			$wp_customize->add_control(
+				'shadcn_share_tpl_' . $slug,
+				array(
+					'label'       => sprintf( '%s (%s)', $meta['label'], $meta['label_fa'] ),
+					'description' => __( 'Placeholders: {url}, {title}, {combo}', 'shadcn-blocks' ),
+					'section'     => 'shadcn_share_templates_section',
+					'settings'    => $setting_id,
+					'type'        => 'text',
+				)
+			);
+		}
 	}
 );

@@ -4266,6 +4266,14 @@ Dedicated engineering channel',
 			'googlePreferredLabel' => array(
 				'type' => 'string',
 				'default' => ''
+			),
+			'showNativeShare' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'showPrint' => array(
+				'type' => 'boolean',
+				'default' => false
 			)
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',

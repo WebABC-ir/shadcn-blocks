@@ -74,6 +74,14 @@
     "googlePreferredLabel": {
       "type": "string",
       "default": ""
+    },
+    "showNativeShare": {
+      "type": "boolean",
+      "default": false
+    },
+    "showPrint": {
+      "type": "boolean",
+      "default": false
     }
   },
   "editorScript": "shadcn-blocks-editor-bundle",

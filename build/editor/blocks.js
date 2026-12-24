@@ -759,8 +759,8 @@ if(!window.shadcnBlocksConfig||!window.shadcnBlocksConfig.enabledBlocks||window.
 (function(wp){
 var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,RC=wp.components.RangeControl,BT=wp.components.Button;
 var NETS=[
-{label:'X (Twitter)',value:'x'},{label:'Telegram',value:'telegram'},{label:'WhatsApp',value:'whatsapp'},{label:'Instagram',value:'instagram'},{label:'LinkedIn',value:'linkedin'},{label:'YouTube',value:'youtube'},{label:'GitHub',value:'github'},{label:'Facebook',value:'facebook'},{label:'TikTok',value:'tiktok'},{label:'Discord',value:'discord'},{label:'Pinterest',value:'pinterest'},{label:'Reddit',value:'reddit'},{label:'Threads',value:'threads'},{label:'Mastodon',value:'mastodon'},{label:'RSS Feed',value:'rss'},{label:'Website',value:'website'},{label:'Email',value:'email'},{label:'Phone',value:'phone'},
-{label:'Bale (بله)',value:'bale'},{label:'Eitaa (ایتا)',value:'eitaa'},{label:'Aparat (آپارات)',value:'aparat'},{label:'Rubika (روبیکا)',value:'rubika'},{label:'Soroush+ (سروش+)',value:'soroush'},{label:'Gap (گپ)',value:'gap'},{label:'iGap (آی‌گپ)',value:'igap'},{label:'Virgool (ویرگول)',value:'virgool'},{label:'Namasha (نماشا)',value:'namasha'},{label:'Tamasha (تماشا)',value:'tamasha'},{label:'Castbox',value:'castbox'},{label:'Shenoto (شنوتو)',value:'shenoto'}
+{label:'X (Twitter)',value:'x'},{label:'Telegram',value:'telegram'},{label:'WhatsApp',value:'whatsapp'},{label:'Instagram',value:'instagram'},{label:'LinkedIn',value:'linkedin'},{label:'YouTube',value:'youtube'},{label:'GitHub',value:'github'},{label:'GitLab',value:'gitlab'},{label:'Facebook',value:'facebook'},{label:'TikTok',value:'tiktok'},{label:'Discord',value:'discord'},{label:'Pinterest',value:'pinterest'},{label:'Reddit',value:'reddit'},{label:'Threads',value:'threads'},{label:'Bluesky',value:'bluesky'},{label:'Mastodon',value:'mastodon'},{label:'Snapchat',value:'snapchat'},{label:'Twitch',value:'twitch'},{label:'Spotify',value:'spotify'},{label:'SoundCloud',value:'soundcloud'},{label:'Medium',value:'medium'},{label:'Substack',value:'substack'},{label:'Dribbble',value:'dribbble'},{label:'Behance',value:'behance'},{label:'Slack',value:'slack'},{label:'Signal',value:'signal'},{label:'Viber',value:'viber'},{label:'LINE',value:'line'},{label:'Tumblr',value:'tumblr'},{label:'VK',value:'vk'},{label:'Hacker News',value:'hackernews'},{label:'Vimeo',value:'vimeo'},{label:'RSS Feed',value:'rss'},{label:'Website',value:'website'},{label:'Email',value:'email'},{label:'Phone',value:'phone'},{label:'SMS',value:'sms'},
+{label:'Bale (بله)',value:'bale'},{label:'Eitaa (ایتا)',value:'eitaa'},{label:'Aparat (آپارات)',value:'aparat'},{label:'Rubika (روبیکا)',value:'rubika'},{label:'Soroush+ (سروش+)',value:'soroush'},{label:'Gap (گپ)',value:'gap'},{label:'iGap (آی‌گپ)',value:'igap'},{label:'Shad (شاد)',value:'shad'},{label:'Virgool (ویرگول)',value:'virgool'},{label:'Namasha (نماشا)',value:'namasha'},{label:'Tamasha (تماشا)',value:'tamasha'},{label:'Castbox',value:'castbox'},{label:'Shenoto (شنوتو)',value:'shenoto'},{label:'Namlik (ناملیک)',value:'namlik'},{label:'Neshan (نشان)',value:'neshan'},{label:'Balad (بلد)',value:'balad'},{label:'Basalam (باسلام)',value:'basalam'},{label:'Divar (دیوار)',value:'divar'},{label:'Wisgoon (ویسگون)',value:'wisgoon'}
 ];
 wp.blocks.registerBlockType('shadcn-blocks/social-links',{
 edit:function(p){
@@ -852,17 +852,20 @@ return el(wp.element.Fragment,null,
 el(IC,null,
 el(PB,{title:'Social Share Settings',initialOpen:true},
 el(TC,{label:'Heading Label',value:a.label||'',onChange:function(v){p.setAttributes({label:v});}}),
-el(TC,{label:'Networks (comma-separated)',help:'Supported: x, telegram, whatsapp, bale, eitaa, rubika, soroush, gap, igap, linkedin, facebook, reddit, email',value:a.networks||'',onChange:function(v){p.setAttributes({networks:v});}}),
+el(TC,{label:'Networks (comma-separated)',help:'23 shareable: x, telegram, whatsapp, bale, eitaa, rubika, soroush, gap, igap, linkedin, facebook, reddit, pinterest, threads, bluesky, mastodon, hackernews, tumblr, line, vk, viber, sms, email',value:a.networks||'',onChange:function(v){p.setAttributes({networks:v});}}),
 el('div',{style:{display:'flex',flexWrap:'wrap',gap:'4px',marginBottom:'12px'}},
-el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'x,linkedin,facebook,whatsapp,telegram,email'});}},'Global'),
-el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'telegram,whatsapp,bale,eitaa,rubika,soroush,x,email'});}},'Persian + Global'),
-el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'x,telegram,whatsapp,bale,eitaa,rubika,soroush,gap,igap,linkedin,facebook,reddit,email'});}},'All')
+el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'x,linkedin,facebook,whatsapp,telegram,bluesky,threads,email'});}},'Global'),
+el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'telegram,whatsapp,bale,eitaa,rubika,soroush,x,sms,email'});}},'Persian + Global'),
+el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'x,bluesky,mastodon,hackernews,reddit,linkedin,email'});}},'Tech / Creator'),
+el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'x,telegram,whatsapp,bale,eitaa,rubika,soroush,gap,igap,linkedin,facebook,reddit,pinterest,threads,bluesky,mastodon,hackernews,tumblr,line,vk,viber,sms,email'});}},'All')
 ),
 el(SC,{label:'Variant',value:a.variant||'outline',options:['outline','solid','ghost','pill','brand'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({variant:v});}}),
 el(SC,{label:'Alignment',value:a.align||'start',options:['start','center','end'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({align:v});}}),
 el(RC,{label:'Icon Size (px)',value:a.iconSize||16,min:12,max:28,onChange:function(v){p.setAttributes({iconSize:v});}}),
 el(TG,{label:'Show Network Labels',checked:a.showLabels!==false,onChange:function(v){p.setAttributes({showLabels:v});}}),
 el(TG,{label:'Include Copy Link Button',checked:!!a.showCopy,onChange:function(v){p.setAttributes({showCopy:v});}}),
+el(TG,{label:'Include Native Share (Web Share API)',checked:!!a.showNativeShare,onChange:function(v){p.setAttributes({showNativeShare:v});}}),
+el(TG,{label:'Include Print Button',checked:!!a.showPrint,onChange:function(v){p.setAttributes({showPrint:v});}}),
 el(TG,{label:'Include Google Preferred Sources',checked:!!a.showGooglePreferred,onChange:function(v){p.setAttributes({showGooglePreferred:v});}}),
 a.showGooglePreferred&&el(TC,{label:'Google Preferred URL (optional)',value:a.googlePreferredUrl||'',onChange:function(v){p.setAttributes({googlePreferredUrl:v});}}),
 a.showGooglePreferred&&el(TC,{label:'Google Preferred Label (optional)',value:a.googlePreferredLabel||'',onChange:function(v){p.setAttributes({googlePreferredLabel:v});}})
@@ -872,6 +875,8 @@ el('div',bp,
 a.label&&el('span',{style:{fontSize:'0.875rem',fontWeight:500}},a.label),
 nets.map(function(n,i){return el('span',{key:i,className:'bcx-btn bcx-btn--outline bcx-btn--sm'},n);}),
 a.showCopy&&el('span',{className:'bcx-btn bcx-btn--secondary bcx-btn--sm'},'Copy Link'),
+a.showNativeShare&&el('span',{className:'bcx-btn bcx-btn--outline bcx-btn--sm'},'Share…'),
+a.showPrint&&el('span',{className:'bcx-btn bcx-btn--ghost bcx-btn--sm'},'Print'),
 a.showGooglePreferred&&el('span',{className:'bcx-btn bcx-btn--outline bcx-btn--sm'},a.googlePreferredLabel||'Google Preferred')
 )
 );

@@ -42,8 +42,11 @@ function shadcn_blocks_get_script_handles(): array {
 		'shadcn-blocks-tabs'           => '/assets/js/tabs.js',
 		'shadcn-blocks-pricing'        => '/assets/js/pricing.js',
 		'shadcn-blocks-drawer'         => '/assets/js/drawer.js',
-		'shadcn-blocks-wc-add-to-cart' => '/assets/js/wc-add-to-cart.js',
-		'shadcn-blocks-wc-mini-cart'   => '/assets/js/wc-mini-cart.js',
+		'shadcn-blocks-wc-add-to-cart'   => '/assets/js/wc-add-to-cart.js',
+		'shadcn-blocks-wc-mini-cart'     => '/assets/js/wc-mini-cart.js',
+		'shadcn-blocks-hotspot'          => '/assets/js/hotspot.js',
+		'shadcn-blocks-announcement-bar' => '/assets/js/announcement-bar.js',
+		'shadcn-blocks-back-to-top'      => '/assets/js/back-to-top.js',
 	);
 }
 
@@ -83,8 +86,11 @@ function shadcn_blocks_get_script_owners(): array {
 		'shadcn-blocks-tabs'           => array( 'blocks' => array( 'tabs' ) ),
 		'shadcn-blocks-pricing'        => array( 'blocks' => array( 'pricing-table' ) ),
 		'shadcn-blocks-drawer'         => array( 'blocks' => array( 'drawer' ) ),
-		'shadcn-blocks-wc-add-to-cart' => array( 'blocks' => array( 'wc-product-grid' ), 'requires_wc' => true ),
-		'shadcn-blocks-wc-mini-cart'   => array( 'blocks' => array( 'wc-mini-cart' ), 'requires_wc' => true ),
+		'shadcn-blocks-wc-add-to-cart'   => array( 'blocks' => array( 'wc-product-grid' ), 'requires_wc' => true ),
+		'shadcn-blocks-wc-mini-cart'     => array( 'blocks' => array( 'wc-mini-cart' ), 'requires_wc' => true ),
+		'shadcn-blocks-hotspot'          => array( 'blocks' => array( 'hotspot' ) ),
+		'shadcn-blocks-announcement-bar' => array( 'blocks' => array( 'announcement-bar' ) ),
+		'shadcn-blocks-back-to-top'      => array( 'blocks' => array( 'back-to-top' ) ),
 	);
 }
 

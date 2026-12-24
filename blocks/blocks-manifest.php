@@ -222,6 +222,64 @@ return array(
     'editorScript' => 'shadcn-blocks-editor-bundle',
     'render' => 'file:./render.php',
   ),
+  'announcement-bar' => array(
+    '$schema' => 'https://schemas.wp.org/trunk/block.json',
+    'apiVersion' => 3,
+    'name' => 'shadcn-blocks/announcement-bar',
+    'version' => '0.9.2',
+    'title' => 'Announcement / Promo Bar',
+    'category' => 'shadcn-blocks',
+    'icon' => 'megaphone',
+    'description' => 'Full-width dismissible promo banner with badge, CTA link, and localStorage-persisted dismissal.',
+    'keywords' => array(
+      0 => 'announcement',
+      1 => 'banner',
+      2 => 'promo',
+      3 => 'notice',
+      4 => 'bar',
+    ),
+    'supports' => array(
+      'html' => false,
+      'align' => array(
+        0 => 'wide',
+        1 => 'full',
+      ),
+    ),
+    'attributes' => array(
+      'uid' => array(
+        'type' => 'string',
+        'default' => 'promo-1',
+      ),
+      'badge' => array(
+        'type' => 'string',
+        'default' => 'New',
+      ),
+      'message' => array(
+        'type' => 'string',
+        'default' => 'Free shipping on orders over $50 this week.',
+      ),
+      'ctaLabel' => array(
+        'type' => 'string',
+        'default' => 'Shop now',
+      ),
+      'ctaUrl' => array(
+        'type' => 'string',
+        'default' => '/shop/',
+      ),
+      'variant' => array(
+        'type' => 'string',
+        'default' => 'primary',
+      ),
+      'dismissible' => array(
+        'type' => 'boolean',
+        'default' => true,
+      ),
+    ),
+    'textdomain' => 'shadcn-blocks',
+    'editorScript' => 'shadcn-blocks-editor-bundle',
+    'style' => 'file:./style.css',
+    'render' => 'file:./render.php',
+  ),
   'avatar-group' => array(
     '$schema' => 'https://schemas.wp.org/trunk/block.json',
     'apiVersion' => 3,
@@ -283,6 +341,44 @@ return array(
     'render' => 'file:./render.php',
     'style' => 'file:./style.css',
   ),
+  'back-to-top' => array(
+    '$schema' => 'https://schemas.wp.org/trunk/block.json',
+    'apiVersion' => 3,
+    'name' => 'shadcn-blocks/back-to-top',
+    'version' => '0.9.2',
+    'title' => 'Back to Top Button',
+    'category' => 'shadcn-blocks',
+    'icon' => 'arrow-up-alt2',
+    'description' => 'Floating logical-positioned scroll-to-top button with rAF-throttled scroll threshold and reduced-motion support.',
+    'keywords' => array(
+      0 => 'back to top',
+      1 => 'scroll',
+      2 => 'up',
+      3 => 'button',
+      4 => 'navigation',
+    ),
+    'supports' => array(
+      'html' => false,
+    ),
+    'attributes' => array(
+      'threshold' => array(
+        'type' => 'number',
+        'default' => 320,
+      ),
+      'label' => array(
+        'type' => 'string',
+        'default' => 'Back to top',
+      ),
+      'position' => array(
+        'type' => 'string',
+        'default' => 'end',
+      ),
+    ),
+    'textdomain' => 'shadcn-blocks',
+    'editorScript' => 'shadcn-blocks-editor-bundle',
+    'style' => 'file:./style.css',
+    'render' => 'file:./render.php',
+  ),
   'before-after' => array(
     '$schema' => 'https://schemas.wp.org/trunk/block.json',
     'apiVersion' => 3,
@@ -329,6 +425,81 @@ return array(
     'editorScript' => 'shadcn-blocks-editor-bundle',
     'render' => 'file:./render.php',
     'style' => 'file:./style.css',
+  ),
+  'bento-grid' => array(
+    '$schema' => 'https://schemas.wp.org/trunk/block.json',
+    'apiVersion' => 3,
+    'name' => 'shadcn-blocks/bento-grid',
+    'version' => '0.9.2',
+    'title' => 'Bento Grid',
+    'category' => 'shadcn-blocks',
+    'icon' => 'grid-view',
+    'description' => 'Zero-JS asymmetric 2D CSS Grid bento showcase with configurable cell spans (1x1, 2x1, 1x2, 2x2).',
+    'keywords' => array(
+      0 => 'bento',
+      1 => 'grid',
+      2 => 'showcase',
+      3 => 'mosaic',
+      4 => 'features',
+    ),
+    'supports' => array(
+      'html' => false,
+      'align' => array(
+        0 => 'wide',
+        1 => 'full',
+      ),
+      'spacing' => array(
+        'margin' => true,
+        'padding' => true,
+      ),
+    ),
+    'attributes' => array(
+      'columns' => array(
+        'type' => 'number',
+        'default' => 3,
+      ),
+      'gap' => array(
+        'type' => 'string',
+        'default' => '1rem',
+      ),
+      'items' => array(
+        'type' => 'array',
+        'default' => array(
+          0 => array(
+            'title' => 'Zero Frontend React',
+            'description' => 'Pure semantic HTML and deferred vanilla JS under 5 KB.',
+            'badge' => 'Performance',
+            'span' => '2x1',
+            'url' => '',
+          ),
+          1 => array(
+            'title' => 'Native LTR & RTL',
+            'description' => '100% CSS logical properties out of the box.',
+            'badge' => 'i18n',
+            'span' => '1x1',
+            'url' => '',
+          ),
+          2 => array(
+            'title' => 'Modular Assets',
+            'description' => 'Disabled blocks ship 0 KB of PHP, CSS, and JS.',
+            'badge' => 'Architecture',
+            'span' => '1x1',
+            'url' => '',
+          ),
+          3 => array(
+            'title' => '8 Shadcn Styles',
+            'description' => 'Switch Vega, Nova, Maia, Lyra, Mira, Luma, Sera, and Rhea globally or per block.',
+            'badge' => 'Design',
+            'span' => '2x1',
+            'url' => '',
+          ),
+        ),
+      ),
+    ),
+    'textdomain' => 'shadcn-blocks',
+    'editorScript' => 'shadcn-blocks-editor-bundle',
+    'style' => 'file:./style.css',
+    'render' => 'file:./render.php',
   ),
   'blockquote' => array(
     '$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -440,6 +611,95 @@ return array(
     'editorScript' => 'shadcn-blocks-editor-bundle',
     'render' => 'file:./render.php',
     'style' => 'file:./style.css',
+  ),
+  'business-hours' => array(
+    '$schema' => 'https://schemas.wp.org/trunk/block.json',
+    'apiVersion' => 3,
+    'name' => 'shadcn-blocks/business-hours',
+    'version' => '0.9.2',
+    'title' => 'Business Hours',
+    'category' => 'shadcn-blocks',
+    'icon' => 'clock',
+    'description' => 'Zero-JS weekly opening hours table with current-day highlight, live Open/Closed status, and Local SEO JSON-LD.',
+    'keywords' => array(
+      0 => 'hours',
+      1 => 'opening',
+      2 => 'schedule',
+      3 => 'store',
+      4 => 'local seo',
+    ),
+    'supports' => array(
+      'html' => false,
+      'spacing' => array(
+        'margin' => true,
+        'padding' => true,
+      ),
+    ),
+    'attributes' => array(
+      'heading' => array(
+        'type' => 'string',
+        'default' => 'Business Hours',
+      ),
+      'showStatus' => array(
+        'type' => 'boolean',
+        'default' => true,
+      ),
+      'enableSchema' => array(
+        'type' => 'boolean',
+        'default' => true,
+      ),
+      'days' => array(
+        'type' => 'array',
+        'default' => array(
+          0 => array(
+            'day' => 'Monday',
+            'open' => '09:00',
+            'close' => '18:00',
+            'closed' => false,
+          ),
+          1 => array(
+            'day' => 'Tuesday',
+            'open' => '09:00',
+            'close' => '18:00',
+            'closed' => false,
+          ),
+          2 => array(
+            'day' => 'Wednesday',
+            'open' => '09:00',
+            'close' => '18:00',
+            'closed' => false,
+          ),
+          3 => array(
+            'day' => 'Thursday',
+            'open' => '09:00',
+            'close' => '18:00',
+            'closed' => false,
+          ),
+          4 => array(
+            'day' => 'Friday',
+            'open' => '09:00',
+            'close' => '17:00',
+            'closed' => false,
+          ),
+          5 => array(
+            'day' => 'Saturday',
+            'open' => '10:00',
+            'close' => '14:00',
+            'closed' => false,
+          ),
+          6 => array(
+            'day' => 'Sunday',
+            'open' => '',
+            'close' => '',
+            'closed' => true,
+          ),
+        ),
+      ),
+    ),
+    'textdomain' => 'shadcn-blocks',
+    'editorScript' => 'shadcn-blocks-editor-bundle',
+    'style' => 'file:./style.css',
+    'render' => 'file:./render.php',
   ),
   'callout' => array(
     '$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1340,6 +1600,67 @@ return array(
     ),
     'style' => 'file:./style.css',
   ),
+  'flip-card' => array(
+    '$schema' => 'https://schemas.wp.org/trunk/block.json',
+    'apiVersion' => 3,
+    'name' => 'shadcn-blocks/flip-card',
+    'version' => '0.9.2',
+    'title' => 'Flip Card',
+    'category' => 'shadcn-blocks',
+    'icon' => 'image-flip-horizontal',
+    'description' => 'Zero-JS accessible 3D front/back flip card on hover or focus-within with reduced-motion cross-fade.',
+    'keywords' => array(
+      0 => 'flip',
+      1 => 'card',
+      2 => '3d',
+      3 => 'hover',
+      4 => 'reveal',
+    ),
+    'supports' => array(
+      'html' => false,
+      'spacing' => array(
+        'margin' => true,
+      ),
+    ),
+    'attributes' => array(
+      'frontBadge' => array(
+        'type' => 'string',
+        'default' => 'Feature',
+      ),
+      'frontTitle' => array(
+        'type' => 'string',
+        'default' => 'Interactive Flip Card',
+      ),
+      'frontText' => array(
+        'type' => 'string',
+        'default' => 'Hover or focus to reveal details.',
+      ),
+      'backTitle' => array(
+        'type' => 'string',
+        'default' => 'Zero JavaScript',
+      ),
+      'backText' => array(
+        'type' => 'string',
+        'default' => 'Pure CSS 3D transform with accessible focus-within and reduced-motion cross-fade.',
+      ),
+      'ctaLabel' => array(
+        'type' => 'string',
+        'default' => 'Learn More',
+      ),
+      'ctaUrl' => array(
+        'type' => 'string',
+        'default' => '#',
+      ),
+      'minHeight' => array(
+        'type' => 'number',
+        'default' => 240,
+      ),
+    ),
+    'textdomain' => 'shadcn-blocks',
+    'editorScript' => 'shadcn-blocks-editor-bundle',
+    'style' => 'file:./style.css',
+    'render' => 'file:./render.php',
+  ),
   'form' => array(
     '$schema' => 'https://schemas.wp.org/trunk/block.json',
     'apiVersion' => 3,
@@ -1622,6 +1943,70 @@ return array(
     'editorScript' => 'shadcn-blocks-editor-bundle',
     'render' => 'file:./render.php',
     'style' => 'file:./style.css',
+  ),
+  'hotspot' => array(
+    '$schema' => 'https://schemas.wp.org/trunk/block.json',
+    'apiVersion' => 3,
+    'name' => 'shadcn-blocks/hotspot',
+    'version' => '0.9.2',
+    'title' => 'Image Hotspots',
+    'category' => 'shadcn-blocks',
+    'icon' => 'location',
+    'description' => 'Responsive image with percentage-positioned pulsing pins and accessible popover callouts.',
+    'keywords' => array(
+      0 => 'hotspot',
+      1 => 'image',
+      2 => 'pin',
+      3 => 'tooltip',
+      4 => 'shoppable',
+    ),
+    'supports' => array(
+      'html' => false,
+      'align' => array(
+        0 => 'wide',
+        1 => 'full',
+      ),
+      'spacing' => array(
+        'margin' => true,
+      ),
+    ),
+    'attributes' => array(
+      'imageId' => array(
+        'type' => 'number',
+        'default' => 0,
+      ),
+      'imageUrl' => array(
+        'type' => 'string',
+        'default' => '',
+      ),
+      'imageAlt' => array(
+        'type' => 'string',
+        'default' => '',
+      ),
+      'pins' => array(
+        'type' => 'array',
+        'default' => array(
+          0 => array(
+            'x' => 30,
+            'y' => 40,
+            'title' => 'Feature Callout',
+            'description' => 'Highlight product details or UI elements.',
+            'url' => '',
+          ),
+          1 => array(
+            'x' => 70,
+            'y' => 60,
+            'title' => 'Second Pin',
+            'description' => 'Click or press Escape to dismiss.',
+            'url' => '',
+          ),
+        ),
+      ),
+    ),
+    'textdomain' => 'shadcn-blocks',
+    'editorScript' => 'shadcn-blocks-editor-bundle',
+    'style' => 'file:./style.css',
+    'render' => 'file:./render.php',
   ),
   'hover-card' => array(
     '$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2374,6 +2759,61 @@ Dedicated engineering channel',
     'render' => 'file:./render.php',
     'style' => 'file:./style.css',
   ),
+  'progress-bar' => array(
+    '$schema' => 'https://schemas.wp.org/trunk/block.json',
+    'apiVersion' => 3,
+    'name' => 'shadcn-blocks/progress-bar',
+    'version' => '0.9.2',
+    'title' => 'Progress & Skill Bars',
+    'category' => 'shadcn-blocks',
+    'icon' => 'chart-bar',
+    'description' => 'Zero-JS multi-item horizontal progress and skill bars with semantic color tokens and ARIA progressbar.',
+    'keywords' => array(
+      0 => 'progress',
+      1 => 'bar',
+      2 => 'skill',
+      3 => 'meter',
+      4 => 'percentage',
+    ),
+    'supports' => array(
+      'html' => false,
+      'spacing' => array(
+        'margin' => true,
+        'padding' => true,
+      ),
+    ),
+    'attributes' => array(
+      'variant' => array(
+        'type' => 'string',
+        'default' => 'primary',
+      ),
+      'showPercent' => array(
+        'type' => 'boolean',
+        'default' => true,
+      ),
+      'items' => array(
+        'type' => 'array',
+        'default' => array(
+          0 => array(
+            'label' => 'Core Web Vitals (LCP / INP / CLS)',
+            'value' => 99,
+          ),
+          1 => array(
+            'label' => 'Accessibility (WCAG 2.2 AA)',
+            'value' => 96,
+          ),
+          2 => array(
+            'label' => 'Modular Zero-Payload Architecture',
+            'value' => 100,
+          ),
+        ),
+      ),
+    ),
+    'textdomain' => 'shadcn-blocks',
+    'editorScript' => 'shadcn-blocks-editor-bundle',
+    'style' => 'file:./style.css',
+    'render' => 'file:./render.php',
+  ),
   'query-grid' => array(
     '$schema' => 'https://schemas.wp.org/trunk/block.json',
     'apiVersion' => 3,
@@ -3046,6 +3486,69 @@ Dedicated engineering channel',
     'editorScript' => 'shadcn-blocks-editor-bundle',
     'render' => 'file:./render.php',
     'style' => 'file:./style.css',
+  ),
+  'star-rating' => array(
+    '$schema' => 'https://schemas.wp.org/trunk/block.json',
+    'apiVersion' => 3,
+    'name' => 'shadcn-blocks/star-rating',
+    'version' => '0.9.2',
+    'title' => 'Star Rating & Trust Score',
+    'category' => 'shadcn-blocks',
+    'icon' => 'star-filled',
+    'description' => 'Zero-JS fractional SVG star rating badge with review count and optional AggregateRating JSON-LD schema.',
+    'keywords' => array(
+      0 => 'rating',
+      1 => 'stars',
+      2 => 'review',
+      3 => 'score',
+      4 => 'trust',
+    ),
+    'supports' => array(
+      'html' => false,
+      'align' => array(
+        0 => 'left',
+        1 => 'center',
+        2 => 'right',
+      ),
+      'spacing' => array(
+        'margin' => true,
+        'padding' => true,
+      ),
+    ),
+    'attributes' => array(
+      'rating' => array(
+        'type' => 'number',
+        'default' => 4.9,
+      ),
+      'maxStars' => array(
+        'type' => 'number',
+        'default' => 5,
+      ),
+      'reviewCount' => array(
+        'type' => 'number',
+        'default' => 248,
+      ),
+      'label' => array(
+        'type' => 'string',
+        'default' => 'Rated 4.9/5 from 248 verified reviews',
+      ),
+      'itemName' => array(
+        'type' => 'string',
+        'default' => '',
+      ),
+      'enableSchema' => array(
+        'type' => 'boolean',
+        'default' => false,
+      ),
+      'size' => array(
+        'type' => 'string',
+        'default' => 'md',
+      ),
+    ),
+    'textdomain' => 'shadcn-blocks',
+    'editorScript' => 'shadcn-blocks-editor-bundle',
+    'style' => 'file:./style.css',
+    'render' => 'file:./render.php',
   ),
   'steps' => array(
     '$schema' => 'https://schemas.wp.org/trunk/block.json',

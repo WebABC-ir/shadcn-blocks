@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Canonical catalog of all 65 companion & standalone blocks.
+ * Canonical catalog of all 73 companion & standalone blocks.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -404,6 +404,54 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '0 KB',
 			'description' => __( 'Zero-JS responsive WooCommerce product categories grid with thumbnails, counts, and pill variation.', 'shadcn-blocks' ),
 		),
+		'star-rating'          => array(
+			'title'       => __( 'Star Rating & Trust Score', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS fractional SVG star rating badge with review count and optional AggregateRating JSON-LD schema.', 'shadcn-blocks' ),
+		),
+		'bento-grid'           => array(
+			'title'       => __( 'Bento Grid', 'shadcn-blocks' ),
+			'category'    => 'layout',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS asymmetric 2D CSS Grid bento showcase with configurable cell spans (1x1, 2x1, 1x2, 2x2).', 'shadcn-blocks' ),
+		),
+		'progress-bar'         => array(
+			'title'       => __( 'Progress & Skill Bars', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS multi-item horizontal progress and skill bars with semantic color tokens and ARIA progressbar.', 'shadcn-blocks' ),
+		),
+		'flip-card'            => array(
+			'title'       => __( 'Flip Card', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS accessible 3D front/back flip card on hover or focus-within with reduced-motion cross-fade.', 'shadcn-blocks' ),
+		),
+		'hotspot'              => array(
+			'title'       => __( 'Image Hotspots', 'shadcn-blocks' ),
+			'category'    => 'media',
+			'js_budget'   => '< 0.8 KB',
+			'description' => __( 'Responsive image with percentage-positioned pulsing pins and accessible popover callouts.', 'shadcn-blocks' ),
+		),
+		'announcement-bar'     => array(
+			'title'       => __( 'Announcement / Promo Bar', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB / < 0.6 KB',
+			'description' => __( 'Full-width dismissible promo banner with badge, CTA link, and localStorage-persisted dismissal.', 'shadcn-blocks' ),
+		),
+		'business-hours'       => array(
+			'title'       => __( 'Business Hours', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS weekly opening hours table with current-day highlight, live Open/Closed status, and Local SEO JSON-LD.', 'shadcn-blocks' ),
+		),
+		'back-to-top'          => array(
+			'title'       => __( 'Back to Top Button', 'shadcn-blocks' ),
+			'category'    => 'navigation',
+			'js_budget'   => '< 0.6 KB',
+			'description' => __( 'Floating logical-positioned scroll-to-top button with rAF-throttled scroll threshold and reduced-motion support.', 'shadcn-blocks' ),
+		),
 	);
 }
 
@@ -421,7 +469,7 @@ function shadcn_blocks_default_blocks_state(): array {
 }
 
 /**
- * Return current enabled/disabled map for all 65 blocks (memoized per request).
+ * Return current enabled/disabled map for all 73 blocks (memoized per request).
  *
  * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, bool>

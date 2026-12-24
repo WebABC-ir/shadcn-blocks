@@ -1,0 +1,7 @@
+.bcx-rating{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-size:0.875rem;color:var(--foreground);}
+.bcx-rating__stars{display:inline-flex;align-items:center;gap:0.15rem;color:#f59e0b;}
+.bcx-rating--sm .bcx-rating__stars svg{inline-size:0.95rem;block-size:0.95rem;}
+.bcx-rating--md .bcx-rating__stars svg{inline-size:1.15rem;block-size:1.15rem;}
+.bcx-rating--lg .bcx-rating__stars svg{inline-size:1.45rem;block-size:1.45rem;}
+.bcx-rating__score{font-weight:700;font-variant-numeric:tabular-nums;}
+.bcx-rating__label{color:var(--muted-foreground);}

@@ -1,0 +1,3 @@
+.bcx-rmeta{display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem 1rem;font-size:0.875rem;color:var(--muted-foreground,#52525b)}
+.bcx-rmeta__item{display:inline-flex;align-items:center;gap:0.35rem}
+.bcx-rmeta__cat{display:inline-flex;align-items:center;padding:0.15rem 0.55rem;border-radius:9999px;background:var(--secondary,#f4f4f5);color:var(--secondary-foreground,#18181b);font-size:0.75rem;font-weight:600;text-decoration:none}

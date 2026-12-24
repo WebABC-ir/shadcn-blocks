@@ -1,0 +1,9 @@
+.bcx-coupon{display:grid;grid-template-columns:1fr auto;gap:1.25rem;align-items:center;padding:1.25rem 1.5rem;border:2px dashed var(--border,#d4d4d8);border-radius:var(--radius,0.75rem);background:var(--card,#fff)}
+.bcx-coupon__badge{display:inline-flex;padding:0.2rem 0.6rem;border-radius:9999px;background:var(--primary,#18181b);color:var(--primary-foreground,#fafafa);font-size:0.75rem;font-weight:700;letter-spacing:0.04em;margin-block-end:0.5rem}
+.bcx-coupon__title{margin:0 0 0.35rem;font-size:1.125rem;font-weight:700}
+.bcx-coupon__desc{margin:0 0 0.5rem;font-size:0.9375rem;color:var(--muted-foreground,#52525b)}
+.bcx-coupon__exp{font-size:0.8125rem;color:var(--muted-foreground,#71717a)}
+.bcx-coupon__side{display:flex;flex-direction:column;align-items:stretch;gap:0.5rem;min-inline-size:10.5rem}
+.bcx-coupon__code{display:inline-flex;align-items:center;justify-content:center;gap:0.45rem;padding:0.55rem 0.9rem;border:1px dashed var(--primary,#18181b);border-radius:var(--radius,0.5rem);background:var(--muted,#f4f4f5);color:var(--foreground,#09090b);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:0.9375rem;cursor:pointer}
+.bcx-coupon__cta{display:inline-flex;align-items:center;justify-content:center;padding:0.55rem 0.9rem;border-radius:var(--radius,0.5rem);background:var(--primary,#18181b);color:var(--primary-foreground,#fafafa);text-decoration:none;font-size:0.875rem;font-weight:600}
+@media(max-width:640px){.bcx-coupon{grid-template-columns:1fr}}

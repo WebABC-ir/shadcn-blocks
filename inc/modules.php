@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Canonical catalog of all 73 companion & standalone blocks.
+ * Canonical catalog of all 79 companion & standalone blocks.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -452,6 +452,43 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '< 0.6 KB',
 			'description' => __( 'Floating logical-positioned scroll-to-top button with rAF-throttled scroll threshold and reduced-motion support.', 'shadcn-blocks' ),
 		),
+
+		'button-group'         => array(
+			'title'       => __( 'Button Group & Dual CTA', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS multi-button group or dual-CTA bar with shadcn variants, Lucide icons, and optional OR divider.', 'shadcn-blocks' ),
+		),
+		'content-toggle'       => array(
+			'title'       => __( 'Content Toggle Switch', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '< 0.6 KB',
+			'description' => __( 'Accessible two-state ARIA switch toggling between two labeled content panels.', 'shadcn-blocks' ),
+		),
+		'pros-cons'            => array(
+			'title'       => __( 'Pros & Cons Verdict', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS editorial Pros & Cons review verdict card with score pill, CTA button, and optional Review JSON-LD.', 'shadcn-blocks' ),
+		),
+		'social-links'         => array(
+			'title'       => __( 'Social Profile Links', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS social profile icon links with solid, outline, ghost, and pill variants.', 'shadcn-blocks' ),
+		),
+		'reading-time'         => array(
+			'title'       => __( 'Post Meta & Reading Time', 'shadcn-blocks' ),
+			'category'    => 'dynamic',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS dynamic post metadata bar showing estimated reading time, word count, date, and primary category.', 'shadcn-blocks' ),
+		),
+		'coupon-card'          => array(
+			'title'       => __( 'Coupon & Promo Code', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB / < 0.5 KB',
+			'description' => __( 'Dashed promo deal card with discount badge, expiry notice, CTA link, and 1-click copyable coupon code.', 'shadcn-blocks' ),
+		),
 	);
 }
 
@@ -469,7 +506,7 @@ function shadcn_blocks_default_blocks_state(): array {
 }
 
 /**
- * Return current enabled/disabled map for all 73 blocks (memoized per request).
+ * Return current enabled/disabled map for all 79 blocks (memoized per request).
  *
  * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, bool>

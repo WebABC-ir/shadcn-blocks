@@ -37,5 +37,5 @@ $uid    = wp_unique_id( 'bcx-star-' );
 	<?php endif; ?>
 </div>
 <?php if ( $schema && $count > 0 ) : ?>
-<script type="application/ld+json"><?php echo wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'AggregateRating', 'itemReviewed' => array( '@type' => 'Thing', 'name' => '' !== $item ? $item : get_the_title() ), 'ratingValue' => round( $rating, 2 ), 'bestRating' => $max, 'ratingCount' => $count ) ); ?></script>
+<?php echo shadcn_blocks_render_json_ld( array( '@context' => 'https://schema.org', '@type' => 'AggregateRating', 'itemReviewed' => array( '@type' => 'Thing', 'name' => '' !== $item ? $item : get_the_title() ), 'ratingValue' => round( $rating, 2 ), 'bestRating' => $max, 'ratingCount' => $count ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 <?php endif; ?>

@@ -55,5 +55,5 @@ foreach ( $days as $d ) {
 	</ul>
 </section>
 <?php if ( $use_schema && ! empty( $specs ) ) : ?>
-<script type="application/ld+json"><?php echo wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'LocalBusiness', 'name' => get_bloginfo( 'name' ), 'openingHoursSpecification' => $specs ) ); ?></script>
+<?php echo shadcn_blocks_render_json_ld( array( '@context' => 'https://schema.org', '@type' => 'LocalBusiness', 'name' => get_bloginfo( 'name' ), 'openingHoursSpecification' => $specs ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 <?php endif; ?>

@@ -8,90 +8,88 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Return modular vanilla JS script handles map.
+ * Canonical registry of modular vanilla JS frontend scripts and their owning blocks/modules.
+ * Single source of truth for both script paths and modular conditional registration.
  *
- * @return array<string, string>
+ * @return array<string, array{path: string, blocks?: array<int, string>, modules?: array<int, string>, requires_wc?: bool}>
  */
-function shadcn_blocks_get_script_handles(): array {
+function shadcn_blocks_get_scripts_registry(): array {
 	return array(
-		'shadcn-blocks-animate'        => '/assets/js/animate.js',
-		'shadcn-blocks-scroller'       => '/assets/js/scroller.js',
-		'shadcn-blocks-typed'          => '/assets/js/typed.js',
-		'shadcn-blocks-lightbox'       => '/assets/js/lightbox.js',
-		'shadcn-blocks-video-popup'    => '/assets/js/video-popup.js',
-		'shadcn-blocks-slider'         => '/assets/js/slider.js',
-		'shadcn-blocks-show-more'      => '/assets/js/show-more.js',
-		'shadcn-blocks-toast'          => '/assets/js/toast.js',
-		'shadcn-blocks-toc'            => '/assets/js/toc.js',
-		'shadcn-blocks-command-search' => '/assets/js/command-search.js',
-		'shadcn-blocks-countdown'      => '/assets/js/countdown.js',
-		'shadcn-blocks-counter'        => '/assets/js/counter.js',
-		'shadcn-blocks-copy-link'      => '/assets/js/copy-link.js',
-		'shadcn-blocks-query-grid'     => '/assets/js/query-grid.js',
-		'shadcn-blocks-form'           => '/assets/js/form.js',
-		'shadcn-blocks-map'            => '/assets/js/map.js',
-		'shadcn-blocks-alert-dialog'   => '/assets/js/alert-dialog.js',
-		'shadcn-blocks-data-table'     => '/assets/js/data-table.js',
-		'shadcn-blocks-toggle-group'   => '/assets/js/toggle-group.js',
-		'shadcn-blocks-code-copy'      => '/assets/js/code-copy.js',
-		'shadcn-blocks-popup'          => '/assets/js/popup.js',
-		'shadcn-blocks-register-form'  => '/assets/js/register-form.js',
-		'shadcn-blocks-tilt'           => '/assets/js/tilt.js',
-		'shadcn-blocks-embed-lite'     => '/assets/js/embed-lite.js',
-		'shadcn-blocks-before-after'   => '/assets/js/before-after.js',
-		'shadcn-blocks-tabs'           => '/assets/js/tabs.js',
-		'shadcn-blocks-pricing'        => '/assets/js/pricing.js',
-		'shadcn-blocks-drawer'         => '/assets/js/drawer.js',
-		'shadcn-blocks-wc-add-to-cart'   => '/assets/js/wc-add-to-cart.js',
-		'shadcn-blocks-wc-mini-cart'     => '/assets/js/wc-mini-cart.js',
-		'shadcn-blocks-hotspot'          => '/assets/js/hotspot.js',
-		'shadcn-blocks-announcement-bar' => '/assets/js/announcement-bar.js',
-		'shadcn-blocks-back-to-top'      => '/assets/js/back-to-top.js',
+		'shadcn-blocks-animate'          => array( 'path' => '/assets/js/animate.js', 'modules' => array( 'scroll-animations' ) ),
+		'shadcn-blocks-tilt'             => array( 'path' => '/assets/js/tilt.js', 'modules' => array( 'scroll-animations' ) ),
+		'shadcn-blocks-scroller'         => array( 'path' => '/assets/js/scroller.js', 'blocks' => array( 'horizontal-scroller' ) ),
+		'shadcn-blocks-typed'            => array( 'path' => '/assets/js/typed.js', 'blocks' => array( 'heading' ) ),
+		'shadcn-blocks-lightbox'         => array( 'path' => '/assets/js/lightbox.js', 'blocks' => array( 'gallery', 'advanced-image' ) ),
+		'shadcn-blocks-video-popup'      => array( 'path' => '/assets/js/video-popup.js', 'blocks' => array( 'video-popup' ) ),
+		'shadcn-blocks-slider'           => array( 'path' => '/assets/js/slider.js', 'blocks' => array( 'slider' ) ),
+		'shadcn-blocks-show-more'        => array( 'path' => '/assets/js/show-more.js', 'blocks' => array( 'show-more' ) ),
+		'shadcn-blocks-toast'            => array( 'path' => '/assets/js/toast.js', 'blocks' => array( 'toast' ) ),
+		'shadcn-blocks-toc'              => array( 'path' => '/assets/js/toc.js', 'blocks' => array( 'table-of-contents' ) ),
+		'shadcn-blocks-command-search'   => array( 'path' => '/assets/js/command-search.js', 'blocks' => array( 'search' ) ),
+		'shadcn-blocks-countdown'        => array( 'path' => '/assets/js/countdown.js', 'blocks' => array( 'countdown' ) ),
+		'shadcn-blocks-counter'          => array( 'path' => '/assets/js/counter.js', 'blocks' => array( 'counter' ) ),
+		'shadcn-blocks-copy-link'        => array( 'path' => '/assets/js/copy-link.js', 'blocks' => array( 'social-share' ) ),
+		'shadcn-blocks-query-grid'       => array( 'path' => '/assets/js/query-grid.js', 'blocks' => array( 'query-grid' ) ),
+		'shadcn-blocks-form'             => array( 'path' => '/assets/js/form.js', 'blocks' => array( 'form' ) ),
+		'shadcn-blocks-map'              => array( 'path' => '/assets/js/map.js', 'blocks' => array( 'map' ) ),
+		'shadcn-blocks-alert-dialog'     => array( 'path' => '/assets/js/alert-dialog.js', 'blocks' => array( 'alert-dialog' ) ),
+		'shadcn-blocks-data-table'       => array( 'path' => '/assets/js/data-table.js', 'blocks' => array( 'data-table' ) ),
+		'shadcn-blocks-toggle-group'     => array( 'path' => '/assets/js/toggle-group.js', 'blocks' => array( 'toggle-group' ) ),
+		'shadcn-blocks-code-copy'        => array( 'path' => '/assets/js/code-copy.js', 'blocks' => array( 'code-block' ) ),
+		'shadcn-blocks-popup'            => array( 'path' => '/assets/js/popup.js', 'blocks' => array( 'popup' ) ),
+		'shadcn-blocks-register-form'    => array( 'path' => '/assets/js/register-form.js', 'blocks' => array( 'register-form' ) ),
+		'shadcn-blocks-embed-lite'       => array( 'path' => '/assets/js/embed-lite.js', 'blocks' => array( 'embed-lite' ) ),
+		'shadcn-blocks-before-after'     => array( 'path' => '/assets/js/before-after.js', 'blocks' => array( 'before-after' ) ),
+		'shadcn-blocks-tabs'             => array( 'path' => '/assets/js/tabs.js', 'blocks' => array( 'tabs' ) ),
+		'shadcn-blocks-pricing'          => array( 'path' => '/assets/js/pricing.js', 'blocks' => array( 'pricing-table' ) ),
+		'shadcn-blocks-drawer'           => array( 'path' => '/assets/js/drawer.js', 'blocks' => array( 'drawer' ) ),
+		'shadcn-blocks-wc-add-to-cart'   => array( 'path' => '/assets/js/wc-add-to-cart.js', 'blocks' => array( 'wc-product-grid' ), 'requires_wc' => true ),
+		'shadcn-blocks-wc-mini-cart'     => array( 'path' => '/assets/js/wc-mini-cart.js', 'blocks' => array( 'wc-mini-cart' ), 'requires_wc' => true ),
+		'shadcn-blocks-hotspot'          => array( 'path' => '/assets/js/hotspot.js', 'blocks' => array( 'hotspot' ) ),
+		'shadcn-blocks-announcement-bar' => array( 'path' => '/assets/js/announcement-bar.js', 'blocks' => array( 'announcement-bar' ) ),
+		'shadcn-blocks-back-to-top'      => array( 'path' => '/assets/js/back-to-top.js', 'blocks' => array( 'back-to-top' ) ),
 	);
 }
 
 /**
- * Map each frontend JS handle to the block(s) or module(s) that own it.
- * When all owners of a script are disabled, the script handle is never registered.
+ * Return modular vanilla JS script handles map (derived from registry).
  *
- * @return array<string, array{blocks?: array<int, string>, modules?: array<int, string>}>
+ * @return array<string, string>
+ */
+function shadcn_blocks_get_script_handles(): array {
+	$handles = array();
+	foreach ( shadcn_blocks_get_scripts_registry() as $handle => $spec ) {
+		$handles[ $handle ] = $spec['path'];
+	}
+	return $handles;
+}
+
+/**
+ * Map each frontend JS handle to the block(s) or module(s) that own it (derived from registry).
+ *
+ * @return array<string, array{blocks?: array<int, string>, modules?: array<int, string>, requires_wc?: bool}>
  */
 function shadcn_blocks_get_script_owners(): array {
-	return array(
-		'shadcn-blocks-animate'        => array( 'modules' => array( 'scroll-animations' ) ),
-		'shadcn-blocks-tilt'           => array( 'modules' => array( 'scroll-animations' ) ),
-		'shadcn-blocks-scroller'       => array( 'blocks' => array( 'horizontal-scroller' ) ),
-		'shadcn-blocks-typed'          => array( 'blocks' => array( 'heading' ) ),
-		'shadcn-blocks-lightbox'       => array( 'blocks' => array( 'gallery', 'advanced-image' ) ),
-		'shadcn-blocks-video-popup'    => array( 'blocks' => array( 'video-popup' ) ),
-		'shadcn-blocks-slider'         => array( 'blocks' => array( 'slider' ) ),
-		'shadcn-blocks-show-more'      => array( 'blocks' => array( 'show-more' ) ),
-		'shadcn-blocks-toast'          => array( 'blocks' => array( 'toast' ) ),
-		'shadcn-blocks-toc'            => array( 'blocks' => array( 'table-of-contents' ) ),
-		'shadcn-blocks-command-search' => array( 'blocks' => array( 'search' ) ),
-		'shadcn-blocks-countdown'      => array( 'blocks' => array( 'countdown' ) ),
-		'shadcn-blocks-counter'        => array( 'blocks' => array( 'counter' ) ),
-		'shadcn-blocks-copy-link'      => array( 'blocks' => array( 'social-share' ) ),
-		'shadcn-blocks-query-grid'     => array( 'blocks' => array( 'query-grid' ) ),
-		'shadcn-blocks-form'           => array( 'blocks' => array( 'form' ) ),
-		'shadcn-blocks-map'            => array( 'blocks' => array( 'map' ) ),
-		'shadcn-blocks-alert-dialog'   => array( 'blocks' => array( 'alert-dialog' ) ),
-		'shadcn-blocks-data-table'     => array( 'blocks' => array( 'data-table' ) ),
-		'shadcn-blocks-toggle-group'   => array( 'blocks' => array( 'toggle-group' ) ),
-		'shadcn-blocks-code-copy'      => array( 'blocks' => array( 'code-block' ) ),
-		'shadcn-blocks-popup'          => array( 'blocks' => array( 'popup' ) ),
-		'shadcn-blocks-register-form'  => array( 'blocks' => array( 'register-form' ) ),
-		'shadcn-blocks-embed-lite'     => array( 'blocks' => array( 'embed-lite' ) ),
-		'shadcn-blocks-before-after'   => array( 'blocks' => array( 'before-after' ) ),
-		'shadcn-blocks-tabs'           => array( 'blocks' => array( 'tabs' ) ),
-		'shadcn-blocks-pricing'        => array( 'blocks' => array( 'pricing-table' ) ),
-		'shadcn-blocks-drawer'         => array( 'blocks' => array( 'drawer' ) ),
-		'shadcn-blocks-wc-add-to-cart'   => array( 'blocks' => array( 'wc-product-grid' ), 'requires_wc' => true ),
-		'shadcn-blocks-wc-mini-cart'     => array( 'blocks' => array( 'wc-mini-cart' ), 'requires_wc' => true ),
-		'shadcn-blocks-hotspot'          => array( 'blocks' => array( 'hotspot' ) ),
-		'shadcn-blocks-announcement-bar' => array( 'blocks' => array( 'announcement-bar' ) ),
-		'shadcn-blocks-back-to-top'      => array( 'blocks' => array( 'back-to-top' ) ),
-	);
+	$owners = array();
+	foreach ( shadcn_blocks_get_scripts_registry() as $handle => $spec ) {
+		unset( $spec['path'] );
+		$owners[ $handle ] = $spec;
+	}
+	return $owners;
+}
+
+/**
+ * Render a safely encoded Schema.org JSON-LD <script> tag.
+ *
+ * @param array<string, mixed> $schema Structured data payload.
+ * @return string
+ */
+function shadcn_blocks_render_json_ld( array $schema ): string {
+	$json = wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG );
+	if ( ! is_string( $json ) || '' === $json ) {
+		return '';
+	}
+	return '<script type="application/ld+json">' . $json . '</script>';
 }
 
 /**
@@ -101,11 +99,11 @@ function shadcn_blocks_get_script_owners(): array {
  * @return bool
  */
 function shadcn_blocks_is_script_needed( string $handle ): bool {
-	$owners = shadcn_blocks_get_script_owners();
-	if ( ! isset( $owners[ $handle ] ) ) {
+	$registry = shadcn_blocks_get_scripts_registry();
+	if ( ! isset( $registry[ $handle ] ) ) {
 		return true;
 	}
-	$spec = $owners[ $handle ];
+	$spec = $registry[ $handle ];
 	if ( ! empty( $spec['requires_wc'] ) && ( ! class_exists( 'WooCommerce' ) || ! shadcn_blocks_is_module_enabled( 'woocommerce' ) ) ) {
 		return false;
 	}
@@ -127,8 +125,7 @@ function shadcn_blocks_is_script_needed( string $handle ): bool {
 }
 
 /**
- * Resolve the base CSS stylesheet relative path (modular base.css with legacy fallback).
- * Memoized statically per request to avoid repeated filesystem stat() calls.
+ * Resolve the base CSS stylesheet relative path (memoized per request).
  *
  * @return string
  */
@@ -137,13 +134,7 @@ function shadcn_blocks_get_base_css_rel(): string {
 	if ( null !== $resolved ) {
 		return $resolved;
 	}
-	if ( file_exists( SHADCN_BLOCKS_DIR . '/build/css/base.css' ) ) {
-		$resolved = '/build/css/base.css';
-	} elseif ( file_exists( SHADCN_BLOCKS_DIR . '/assets/css/base.css' ) ) {
-		$resolved = '/assets/css/base.css';
-	} else {
-		$resolved = file_exists( SHADCN_BLOCKS_DIR . '/build/css/blocks.css' ) ? '/build/css/blocks.css' : '/assets/css/blocks.css';
-	}
+	$resolved = file_exists( SHADCN_BLOCKS_DIR . '/build/css/base.css' ) ? '/build/css/base.css' : '/assets/css/base.css';
 	return $resolved;
 }
 
@@ -491,7 +482,7 @@ function shadcn_blocks_enqueue_editor_iframe_assets(): void {
 add_action( 'enqueue_block_assets', 'shadcn_blocks_enqueue_editor_iframe_assets' );
 
 /**
- * Register the single consolidated Gutenberg editor blocks bundle (replaces 65 per-block editor requests).
+ * Register the single consolidated Gutenberg editor blocks bundle (replaces per-block editor requests).
  * Only registered in admin/editor contexts so public frontend incurs zero overhead.
  */
 function shadcn_blocks_register_editor_bundle(): void {

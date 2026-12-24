@@ -12,9 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( defined( 'SHADCN_SHARED_SOCIAL_BADGES_LOADED' ) ) {
-	return;
-}
+if ( ! defined( 'SHADCN_SHARED_SOCIAL_BADGES_LOADED' ) ) {
 define( 'SHADCN_SHARED_SOCIAL_BADGES_LOADED', '1.0.0' );
 
 /**
@@ -1803,3 +1801,4 @@ add_action(
 		}
 	}
 );
+}

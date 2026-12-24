@@ -1,0 +1,300 @@
+<?php
+/**
+ * Conversion Engine (Popups, Slide-ins, Banners & In-Content Injections).
+ *
+ * Cherry-picked from Kadence Conversions: zero-bloat Gutenberg CPT with
+ * native <dialog> popups, logical LTR/RTL slide-ins, smart triggers (time,
+ * scroll, exit-intent, click, WooCommerce cart), scheduling/targeting rules,
+ * and navigator.sendBeacon() local impression/conversion counters.
+ *
+ * @package ShadcnBlocks
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Register the shadcn_conversion CPT.
+ */
+function shadcn_blocks_register_conversion_cpt(): void {
+	register_post_type(
+		'shadcn_conversion',
+		array(
+			'labels'          => array(
+				'name'          => __( 'Conversions', 'shadcn-blocks' ),
+				'singular_name' => __( 'Conversion', 'shadcn-blocks' ),
+				'add_new_item'  => __( 'Add New Conversion', 'shadcn-blocks' ),
+				'edit_item'     => __( 'Edit Conversion', 'shadcn-blocks' ),
+			),
+			'public'          => false,
+			'show_ui'         => true,
+			'show_in_menu'    => 'shadcn-blocks',
+			'show_in_rest'    => true,
+			'supports'        => array( 'title', 'editor', 'custom-fields' ),
+			'capability_type' => 'page',
+		)
+	);
+
+	$meta_fields = array(
+		'_bcx_conv_type'          => 'string',  // popup | slidein | banner | in_content
+		'_bcx_conv_trigger'       => 'string',  // time | scroll | exit_intent | load | click
+		'_bcx_conv_delay'         => 'integer', // seconds (time trigger)
+		'_bcx_conv_scroll'        => 'integer', // percent 1-100 (scroll trigger)
+		'_bcx_conv_selector'      => 'string',  // CSS selector (click trigger)
+		'_bcx_conv_position'      => 'string',  // end | start | top | bottom
+		'_bcx_conv_paragraph'     => 'integer', // after Nth paragraph (in_content)
+		'_bcx_conv_cooldown'      => 'integer', // days to hide after dismiss
+		'_bcx_conv_target'        => 'string',  // all | front_page | posts | pages | woocommerce
+		'_bcx_conv_auth'          => 'string',  // any | logged_in | logged_out
+		'_bcx_conv_device'        => 'string',  // all | desktop | mobile
+		'_bcx_conv_min_cart'      => 'number',  // optional WooCommerce cart subtotal threshold
+		'_bcx_conv_starts'        => 'string',  // optional YYYY-MM-DD HH:MM
+		'_bcx_conv_expires'       => 'string',  // optional YYYY-MM-DD HH:MM
+		'_bcx_conv_impressions'   => 'integer',
+		'_bcx_conv_conversions'   => 'integer',
+	);
+
+	foreach ( $meta_fields as $key => $type ) {
+		register_post_meta(
+			'shadcn_conversion',
+			$key,
+			array(
+				'type'              => $type,
+				'single'            => true,
+				'show_in_rest'      => true,
+				'auth_callback'     => static function (): bool {
+					return current_user_can( 'edit_pages' );
+				},
+			)
+		);
+	}
+}
+add_action( 'init', 'shadcn_blocks_register_conversion_cpt' );
+
+/**
+ * Evaluate whether a conversion post should display on the current frontend request.
+ *
+ * @param int $post_id Conversion post ID.
+ * @return bool
+ */
+function shadcn_blocks_conversion_matches_request( int $post_id ): bool {
+	$now     = current_time( 'timestamp' );
+	$starts  = (string) get_post_meta( $post_id, '_bcx_conv_starts', true );
+	$expires = (string) get_post_meta( $post_id, '_bcx_conv_expires', true );
+
+	if ( '' !== $starts && strtotime( $starts ) > $now ) {
+		return false;
+	}
+	if ( '' !== $expires && strtotime( $expires ) < $now ) {
+		return false;
+	}
+
+	$auth = sanitize_key( (string) get_post_meta( $post_id, '_bcx_conv_auth', true ) );
+	if ( 'logged_in' === $auth && ! is_user_logged_in() ) {
+		return false;
+	}
+	if ( 'logged_out' === $auth && is_user_logged_in() ) {
+		return false;
+	}
+
+	$min_cart = (float) get_post_meta( $post_id, '_bcx_conv_min_cart', true );
+	if ( $min_cart > 0 && function_exists( 'WC' ) && WC()->cart ) {
+		if ( (float) WC()->cart->get_subtotal() < $min_cart ) {
+			return false;
+		}
+	}
+
+	$target = sanitize_key( (string) get_post_meta( $post_id, '_bcx_conv_target', true ) );
+	switch ( $target ) {
+		case 'front_page':
+			return is_front_page();
+		case 'posts':
+			return is_singular( 'post' );
+		case 'pages':
+			return is_page();
+		case 'woocommerce':
+			return function_exists( 'is_woocommerce' ) && ( is_woocommerce() || is_cart() || is_checkout() );
+		default:
+			return true;
+	}
+}
+
+/**
+ * Fetch matching published conversions for the current request (memoized).
+ *
+ * @return WP_Post[]
+ */
+function shadcn_blocks_get_active_conversions(): array {
+	static $cached = null;
+	if ( null !== $cached ) {
+		return $cached;
+	}
+	if ( is_admin() || is_feed() || is_preview() ) {
+		$cached = array();
+		return $cached;
+	}
+
+	$posts = get_posts(
+		array(
+			'post_type'      => 'shadcn_conversion',
+			'post_status'    => 'publish',
+			'posts_per_page' => 20,
+			'no_found_rows'  => true,
+		)
+	);
+
+	$matched = array();
+	foreach ( $posts as $post ) {
+		if ( shadcn_blocks_conversion_matches_request( $post->ID ) ) {
+			$matched[] = $post;
+		}
+	}
+
+	$cached = $matched;
+	return $cached;
+}
+
+/**
+ * Render active overlay conversions (popup, slidein, banner) in wp_footer.
+ */
+function shadcn_blocks_render_overlay_conversions(): void {
+	$items = shadcn_blocks_get_active_conversions();
+	if ( empty( $items ) ) {
+		return;
+	}
+
+	$overlays = array();
+	foreach ( $items as $item ) {
+		$type = sanitize_key( (string) get_post_meta( $item->ID, '_bcx_conv_type', true ) );
+		if ( '' === $type ) {
+			$type = 'popup';
+		}
+		if ( 'in_content' !== $type ) {
+			$overlays[] = array( $item, $type );
+		}
+	}
+
+	if ( empty( $overlays ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'shadcn-blocks-conversions',
+		SHADCN_BLOCKS_URI . '/assets/css/conversions.css',
+		array(),
+		SHADCN_BLOCKS_VERSION
+	);
+	wp_enqueue_script(
+		'shadcn-blocks-conversions',
+		SHADCN_BLOCKS_URI . '/assets/js/conversions.js',
+		array(),
+		SHADCN_BLOCKS_VERSION,
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+	wp_localize_script(
+		'shadcn-blocks-conversions',
+		'shadcnConversions',
+		array(
+			'endpoint' => esc_url_raw( rest_url( 'shadcn-blocks/v1/conversion-event' ) ),
+		)
+	);
+
+	foreach ( $overlays as list( $item, $type ) ) {
+		$trigger  = sanitize_key( (string) get_post_meta( $item->ID, '_bcx_conv_trigger', true ) ) ?: 'time';
+		$delay    = max( 0, (int) get_post_meta( $item->ID, '_bcx_conv_delay', true ) );
+		$scroll   = max( 0, min( 100, (int) get_post_meta( $item->ID, '_bcx_conv_scroll', true ) ) );
+		$selector = sanitize_text_field( (string) get_post_meta( $item->ID, '_bcx_conv_selector', true ) );
+		$position = sanitize_key( (string) get_post_meta( $item->ID, '_bcx_conv_position', true ) ) ?: ( 'banner' === $type ? 'top' : 'end' );
+		$cooldown = max( 0, (int) get_post_meta( $item->ID, '_bcx_conv_cooldown', true ) );
+		$device   = sanitize_key( (string) get_post_meta( $item->ID, '_bcx_conv_device', true ) ) ?: 'all';
+		$content  = do_blocks( $item->post_content );
+
+		$attrs = sprintf(
+			'class="bcx-conv bcx-conv--%1$s bcx-conv--pos-%2$s" data-bcx-conv-id="%3$d" data-bcx-trigger="%4$s" data-bcx-delay="%5$d" data-bcx-scroll="%6$d" data-bcx-selector="%7$s" data-bcx-cooldown="%8$d" data-bcx-device="%9$s" aria-label="%10$s"',
+			esc_attr( $type ),
+			esc_attr( $position ),
+			(int) $item->ID,
+			esc_attr( $trigger ),
+			$delay,
+			$scroll,
+			esc_attr( $selector ),
+			$cooldown,
+			esc_attr( $device ),
+			esc_attr( get_the_title( $item ) )
+		);
+
+		$close_btn = '<button type="button" class="bcx-conv__close" data-bcx-conv-close aria-label="' . esc_attr__( 'Close', 'shadcn-blocks' ) . '">&times;</button>';
+
+		if ( 'popup' === $type ) {
+			echo '<dialog ' . $attrs . '><div class="bcx-conv__surface">' . $close_btn . '<div class="bcx-conv__body">' . $content . '</div></div></dialog>';
+		} else {
+			echo '<aside ' . $attrs . ' hidden><div class="bcx-conv__surface">' . $close_btn . '<div class="bcx-conv__body">' . $content . '</div></div></aside>';
+		}
+	}
+}
+add_action( 'wp_footer', 'shadcn_blocks_render_overlay_conversions', 40 );
+
+/**
+ * Inject in_content conversions after paragraph N on singular posts.
+ *
+ * @param string $content Post HTML content.
+ * @return string
+ */
+function shadcn_blocks_inject_in_content_conversions( string $content ): string {
+	if ( ! is_singular() || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	$items = shadcn_blocks_get_active_conversions();
+	if ( empty( $items ) ) {
+		return $content;
+	}
+
+	foreach ( $items as $item ) {
+		if ( 'in_content' !== get_post_meta( $item->ID, '_bcx_conv_type', true ) ) {
+			continue;
+		}
+		$after_p = max( 1, (int) get_post_meta( $item->ID, '_bcx_conv_paragraph', true ) );
+		$block   = '<div class="bcx-conv bcx-conv--in-content" data-bcx-conv-id="' . (int) $item->ID . '">' . do_blocks( $item->post_content ) . '</div>';
+		$parts   = explode( '</p>', $content );
+		if ( count( $parts ) > $after_p ) {
+			$parts[ $after_p - 1 ] .= '</p>' . $block;
+			$content                = implode( '</p>', $parts );
+		} else {
+			$content .= $block;
+		}
+	}
+
+	return $content;
+}
+add_filter( 'the_content', 'shadcn_blocks_inject_in_content_conversions', 25 );
+
+/**
+ * Register lightweight sendBeacon analytics REST endpoint for conversions.
+ */
+function shadcn_blocks_register_conversion_analytics_rest(): void {
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/conversion-event',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				$id    = absint( $request->get_param( 'id' ) );
+				$event = sanitize_key( (string) $request->get_param( 'event' ) );
+				if ( $id <= 0 || 'shadcn_conversion' !== get_post_type( $id ) ) {
+					return new WP_REST_Response( array( 'ok' => false ), 400 );
+				}
+				if ( ! in_array( $event, array( 'impression', 'conversion' ), true ) ) {
+					return new WP_REST_Response( array( 'ok' => false ), 400 );
+				}
+				$key   = 'impression' === $event ? '_bcx_conv_impressions' : '_bcx_conv_conversions';
+				$count = (int) get_post_meta( $id, $key, true );
+				update_post_meta( $id, $key, $count + 1 );
+				return new WP_REST_Response( array( 'ok' => true ), 200 );
+			},
+		)
+	);
+}
+add_action( 'rest_api_init', 'shadcn_blocks_register_conversion_analytics_rest' );

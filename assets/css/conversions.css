@@ -1,0 +1,102 @@
+/* Shadcn WP Blocks — Conversion Engine (Popups, Slide-ins, Banners) */
+.bcx-conv {
+  box-sizing: border-box;
+  color: var(--foreground, oklch(0.145 0 0));
+  font-family: inherit;
+}
+
+dialog.bcx-conv--popup {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-inline-size: min(92vw, 34rem);
+  inline-size: 100%;
+  margin: auto;
+  overflow: visible;
+}
+
+dialog.bcx-conv--popup::backdrop {
+  background: color-mix(in oklch, var(--foreground, oklch(0.145 0 0)) 45%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.bcx-conv__surface {
+  position: relative;
+  background-color: var(--card, var(--background, oklch(1 0 0)));
+  color: var(--card-foreground, var(--foreground, oklch(0.145 0 0)));
+  border: 1px solid var(--border, oklch(0.922 0 0));
+  border-radius: var(--radius, 0.625rem);
+  padding: 1.5rem;
+  box-shadow: 0 20px 50px -12px color-mix(in oklch, var(--foreground, oklch(0.145 0 0)) 25%, transparent);
+}
+
+.bcx-conv__close {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--radius, 0.625rem) - 2px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground, oklch(0.556 0 0));
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bcx-conv__close:hover,
+.bcx-conv__close:focus-visible {
+  background-color: var(--accent, oklch(0.97 0 0));
+  color: var(--accent-foreground, oklch(0.205 0 0));
+  outline: 2px solid var(--ring, oklch(0.708 0 0));
+  outline-offset: 2px;
+}
+
+aside.bcx-conv--slidein {
+  position: fixed;
+  z-index: 950;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  max-inline-size: min(92vw, 24rem);
+  inline-size: 100%;
+}
+
+aside.bcx-conv--slidein.bcx-conv--pos-start {
+  inset-inline-end: auto;
+  inset-inline-start: 1.25rem;
+}
+
+aside.bcx-conv--banner {
+  position: fixed;
+  z-index: 950;
+  inset-inline: 0;
+  inset-block-start: 0;
+}
+
+aside.bcx-conv--banner.bcx-conv--pos-bottom {
+  inset-block-start: auto;
+  inset-block-end: 0;
+}
+
+aside.bcx-conv--banner .bcx-conv__surface {
+  border-radius: 0;
+  border-inline: 0;
+  padding-block: 0.75rem;
+  padding-inline: 1.5rem 3.25rem;
+}
+
+.bcx-conv--in-content {
+  margin-block: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bcx-conv,
+  .bcx-conv__surface {
+    transition: none;
+    animation: none;
+  }
+}

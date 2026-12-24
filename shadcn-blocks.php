@@ -98,6 +98,10 @@ if ( ! is_admin() ) {
 	shadcn_blocks_require_module( '/inc/maintenance.php' );
 }
 
+if ( shadcn_blocks_is_module_enabled( 'conversions' ) ) {
+	shadcn_blocks_require_module( '/inc/conversions.php' );
+}
+
 if ( shadcn_blocks_is_module_enabled( 'mcp-abilities' ) ) {
 	shadcn_blocks_require_module( '/inc/abilities-mcp.php' );
 }
@@ -126,6 +130,9 @@ add_action(
 	static function (): void {
 		if ( class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'woocommerce' ) ) {
 			shadcn_blocks_require_module( '/inc/woocommerce.php' );
+		}
+		if ( class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'shop-kit' ) ) {
+			shadcn_blocks_require_module( '/inc/shop-kit.php' );
 		}
 	},
 	20

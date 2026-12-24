@@ -666,7 +666,15 @@ function shadcn_blocks_get_module_catalog(): array {
 		),
 		'woocommerce'           => array(
 			'label'       => __( 'WooCommerce Optimizer & Blocks', 'shadcn-blocks' ),
-			'description' => __( 'Dequeue unused WC assets on non-shop pages, style core WC blocks with Basecoat tokens, and enable WC blocks.', 'shadcn-blocks' ),
+			'description' => __( 'Dequeue unused WC assets on non-shop pages, style core WC blocks with Shadcn WP tokens, and enable WC blocks.', 'shadcn-blocks' ),
+		),
+		'conversions'           => array(
+			'label'       => __( 'Conversion Engine (Popups, Slide-ins & Banners)', 'shadcn-blocks' ),
+			'description' => __( 'Gutenberg-powered conversion campaigns with exit-intent, scroll, time, and WooCommerce triggers plus local sendBeacon analytics.', 'shadcn-blocks' ),
+		),
+		'shop-kit'              => array(
+			'label'       => __( 'WooCommerce Shop Kit Suite', 'shadcn-blocks' ),
+			'description' => __( 'Snackbar notices, size charts modal, wishlists, archive hover image swap, extra category SEO description, global tabs, and dynamic cart notices.', 'shadcn-blocks' ),
 		),
 	);
 }

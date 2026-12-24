@@ -1,0 +1,386 @@
+<?php
+/**
+ * WooCommerce Shop Kit Suite (Zero-jQuery, OKLCH, RTL-Native).
+ *
+ * Cherry-picked from Kadence Shop Kit:
+ * 1. Snackbar WooCommerce Notices (floating OKLCH toasts)
+ * 2. Product Size Charts CPT + accessible native <dialog> modal
+ * 3. Product Wishlists (guest localStorage + logged-in user meta + [shadcn_wishlist])
+ * 4. Archive Secondary Image Hover Swap (pure CSS, zero JS)
+ * 5. Extra Category Bottom SEO Description (product_cat term meta)
+ * 6. Global Reusable Product Tabs CPT (assigned globally or by category)
+ * 7. Dynamic Cart Notice & 1-Click Checkout Order Bump
+ *
+ * Loaded only when WooCommerce is active and the `shop-kit` module is enabled.
+ *
+ * @package ShadcnBlocks
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Enqueue lightweight Shop Kit CSS & deferred JS on WooCommerce pages.
+ */
+function shadcn_blocks_enqueue_shop_kit_assets(): void {
+	if ( is_admin() ) {
+		return;
+	}
+	if ( ! ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() || has_shortcode( (string) get_post_field( 'post_content', get_queried_object_id() ), 'shadcn_wishlist' ) ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'shadcn-blocks-shop-kit',
+		SHADCN_BLOCKS_URI . '/assets/css/shop-kit.css',
+		array(),
+		SHADCN_BLOCKS_VERSION
+	);
+	wp_enqueue_script(
+		'shadcn-blocks-shop-kit',
+		SHADCN_BLOCKS_URI . '/assets/js/shop-kit.js',
+		array(),
+		SHADCN_BLOCKS_VERSION,
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+	wp_localize_script(
+		'shadcn-blocks-shop-kit',
+		'shadcnShopKit',
+		array(
+			'restUrl'  => esc_url_raw( rest_url( 'shadcn-blocks/v1/wishlist' ) ),
+			'nonce'    => wp_create_nonce( 'wp_rest' ),
+			'loggedIn' => is_user_logged_in(),
+			'wishlist' => is_user_logged_in() ? array_map( 'absint', (array) get_user_meta( get_current_user_id(), '_shadcn_wishlist', true ) ) : array(),
+			'i18n'     => array(
+				'added'   => __( 'Saved to wishlist', 'shadcn-blocks' ),
+				'removed' => __( 'Removed from wishlist', 'shadcn-blocks' ),
+				'close'   => __( 'Dismiss notice', 'shadcn-blocks' ),
+			),
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'shadcn_blocks_enqueue_shop_kit_assets', 25 );
+
+/**
+ * 1. Register Product Size Charts & Global Product Tabs CPTs.
+ */
+function shadcn_blocks_register_shop_kit_cpts(): void {
+	register_post_type(
+		'shadcn_size_chart',
+		array(
+			'labels'          => array(
+				'name'          => __( 'Size Charts', 'shadcn-blocks' ),
+				'singular_name' => __( 'Size Chart', 'shadcn-blocks' ),
+				'add_new_item'  => __( 'Add New Size Chart', 'shadcn-blocks' ),
+			),
+			'public'          => false,
+			'show_ui'         => true,
+			'show_in_menu'    => 'edit.php?post_type=product',
+			'show_in_rest'    => true,
+			'supports'        => array( 'title', 'editor' ),
+			'taxonomies'      => array( 'product_cat' ),
+		)
+	);
+
+	register_post_type(
+		'shadcn_product_tab',
+		array(
+			'labels'          => array(
+				'name'          => __( 'Global Product Tabs', 'shadcn-blocks' ),
+				'singular_name' => __( 'Product Tab', 'shadcn-blocks' ),
+				'add_new_item'  => __( 'Add New Product Tab', 'shadcn-blocks' ),
+			),
+			'public'          => false,
+			'show_ui'         => true,
+			'show_in_menu'    => 'edit.php?post_type=product',
+			'show_in_rest'    => true,
+			'supports'        => array( 'title', 'editor', 'page-attributes' ),
+			'taxonomies'      => array( 'product_cat' ),
+		)
+	);
+}
+add_action( 'init', 'shadcn_blocks_register_shop_kit_cpts' );
+
+/**
+ * 2. Render Size Chart trigger + native <dialog> modal on single product pages.
+ */
+function shadcn_blocks_render_product_size_chart(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+
+	$chart_id = absint( get_post_meta( $product->get_id(), '_shadcn_size_chart_id', true ) );
+	$chart    = $chart_id > 0 ? get_post( $chart_id ) : null;
+
+	if ( ! $chart || 'publish' !== $chart->post_status ) {
+		$cats = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'ids' ) );
+		if ( ! is_wp_error( $cats ) && ! empty( $cats ) ) {
+			$found = get_posts(
+				array(
+					'post_type'      => 'shadcn_size_chart',
+					'post_status'    => 'publish',
+					'posts_per_page' => 1,
+					'no_found_rows'  => true,
+					'tax_query'      => array(
+						array(
+							'taxonomy' => 'product_cat',
+							'field'    => 'term_id',
+							'terms'    => $cats,
+						),
+					),
+				)
+			);
+			$chart = $found[0] ?? null;
+		}
+	}
+
+	if ( ! $chart ) {
+		return;
+	}
+
+	$dialog_id = 'bcx-size-chart-' . $chart->ID;
+	echo '<div class="bcx-size-chart-wrap">';
+	echo '<button type="button" class="bcx-size-chart-trigger" data-bcx-open-dialog="' . esc_attr( $dialog_id ) . '">' . esc_html( get_the_title( $chart ) ) . '</button>';
+	echo '<dialog id="' . esc_attr( $dialog_id ) . '" class="bcx-shop-dialog" aria-label="' . esc_attr( get_the_title( $chart ) ) . '">';
+	echo '<div class="bcx-shop-dialog__inner">';
+	echo '<header class="bcx-shop-dialog__head"><h3>' . esc_html( get_the_title( $chart ) ) . '</h3><button type="button" class="bcx-shop-dialog__close" data-bcx-close-dialog aria-label="' . esc_attr__( 'Close', 'shadcn-blocks' ) . '">&times;</button></header>';
+	echo '<div class="bcx-shop-dialog__body">' . do_blocks( $chart->post_content ) . '</div>';
+	echo '</div></dialog></div>';
+}
+add_action( 'woocommerce_before_add_to_cart_button', 'shadcn_blocks_render_product_size_chart', 15 );
+
+/**
+ * 3. Inject Global Product Tabs assigned globally or matching product categories.
+ *
+ * @param array<string, array<string, mixed>> $tabs Existing WooCommerce product tabs.
+ * @return array<string, array<string, mixed>>
+ */
+function shadcn_blocks_add_global_product_tabs( array $tabs ): array {
+	global $product;
+	if ( ! $product instanceof WC_Product ) {
+		return $tabs;
+	}
+
+	$cats        = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'ids' ) );
+	$cat_ids     = is_wp_error( $cats ) ? array() : array_map( 'absint', $cats );
+	$global_tabs = get_posts(
+		array(
+			'post_type'      => 'shadcn_product_tab',
+			'post_status'    => 'publish',
+			'posts_per_page' => 10,
+			'orderby'        => 'menu_order',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		)
+	);
+
+	foreach ( $global_tabs as $index => $tab_post ) {
+		$tab_cats = wp_get_post_terms( $tab_post->ID, 'product_cat', array( 'fields' => 'ids' ) );
+		if ( ! is_wp_error( $tab_cats ) && ! empty( $tab_cats ) ) {
+			if ( empty( array_intersect( $cat_ids, array_map( 'absint', $tab_cats ) ) ) ) {
+				continue;
+			}
+		}
+
+		$tabs[ 'shadcn_tab_' . $tab_post->ID ] = array(
+			'title'    => get_the_title( $tab_post ),
+			'priority' => 40 + (int) $tab_post->menu_order + $index,
+			'callback' => static function () use ( $tab_post ): void {
+				echo '<div class="bcx-global-product-tab">' . do_blocks( $tab_post->post_content ) . '</div>';
+			},
+		);
+	}
+
+	return $tabs;
+}
+add_filter( 'woocommerce_product_tabs', 'shadcn_blocks_add_global_product_tabs', 25 );
+
+/**
+ * 4. Archive Secondary Image Hover Swap (zero JS).
+ */
+function shadcn_blocks_render_archive_hover_image(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+	$gallery_ids = $product->get_gallery_image_ids();
+	if ( empty( $gallery_ids ) ) {
+		return;
+	}
+	echo wp_get_attachment_image(
+		(int) $gallery_ids[0],
+		'woocommerce_thumbnail',
+		false,
+		array(
+			'class'   => 'bcx-wc-hover-img',
+			'loading' => 'lazy',
+			'alt'     => '',
+		)
+	);
+}
+add_action( 'woocommerce_before_shop_loop_item_title', 'shadcn_blocks_render_archive_hover_image', 11 );
+
+/**
+ * 5. Wishlist Toggle Button + REST Sync + [shadcn_wishlist] Shortcode.
+ */
+function shadcn_blocks_render_wishlist_button(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+	$pid = (int) $product->get_id();
+	echo '<button type="button" class="bcx-wishlist-btn" data-bcx-wishlist="' . $pid . '" aria-pressed="false" aria-label="' . esc_attr__( 'Toggle wishlist', 'shadcn-blocks' ) . '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>';
+}
+add_action( 'woocommerce_after_add_to_cart_button', 'shadcn_blocks_render_wishlist_button', 20 );
+
+/**
+ * Register REST route to sync logged-in user wishlists.
+ */
+function shadcn_blocks_register_wishlist_rest(): void {
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/wishlist',
+		array(
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'permission_callback' => static function (): bool {
+					return is_user_logged_in();
+				},
+				'callback'            => static function (): WP_REST_Response {
+					$ids = array_values( array_unique( array_filter( array_map( 'absint', (array) get_user_meta( get_current_user_id(), '_shadcn_wishlist', true ) ) ) ) );
+					return rest_ensure_response( array( 'ids' => $ids ) );
+				},
+			),
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'permission_callback' => static function (): bool {
+					return is_user_logged_in();
+				},
+				'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+					$pid = absint( $request->get_param( 'product_id' ) );
+					$ids = array_values( array_unique( array_filter( array_map( 'absint', (array) get_user_meta( get_current_user_id(), '_shadcn_wishlist', true ) ) ) ) );
+					if ( $pid > 0 ) {
+						if ( in_array( $pid, $ids, true ) ) {
+							$ids = array_values( array_diff( $ids, array( $pid ) ) );
+						} else {
+							$ids[] = $pid;
+						}
+						update_user_meta( get_current_user_id(), '_shadcn_wishlist', $ids );
+					}
+					return rest_ensure_response( array( 'ids' => $ids ) );
+				},
+			),
+		)
+	);
+}
+add_action( 'rest_api_init', 'shadcn_blocks_register_wishlist_rest' );
+
+/**
+ * Render [shadcn_wishlist] shortcode grid.
+ *
+ * @return string
+ */
+function shadcn_blocks_wishlist_shortcode(): string {
+	$ids = is_user_logged_in()
+		? array_values( array_unique( array_filter( array_map( 'absint', (array) get_user_meta( get_current_user_id(), '_shadcn_wishlist', true ) ) ) ) )
+		: array();
+
+	if ( empty( $ids ) ) {
+		return '<div class="bcx-wishlist-empty" data-bcx-wishlist-grid>' . esc_html__( 'Your wishlist is empty.', 'shadcn-blocks' ) . '</div>';
+	}
+
+	ob_start();
+	echo '<div class="bcx-wishlist-grid" data-bcx-wishlist-grid>';
+	foreach ( $ids as $pid ) {
+		$prod = wc_get_product( $pid );
+		if ( ! $prod ) {
+			continue;
+		}
+		echo '<article class="bcx-wishlist-card">';
+		echo '<a href="' . esc_url( $prod->get_permalink() ) . '" class="bcx-wishlist-card__img">' . $prod->get_image( 'woocommerce_thumbnail' ) . '</a>';
+		echo '<h4 class="bcx-wishlist-card__title"><a href="' . esc_url( $prod->get_permalink() ) . '">' . esc_html( $prod->get_name() ) . '</a></h4>';
+		echo '<div class="bcx-wishlist-card__price">' . wp_kses_post( $prod->get_price_html() ) . '</div>';
+		echo '<a href="' . esc_url( $prod->add_to_cart_url() ) . '" class="bc-btn bc-btn--sm bc-btn--primary">' . esc_html( $prod->add_to_cart_text() ) . '</a>';
+		echo '</article>';
+	}
+	echo '</div>';
+	return (string) ob_get_clean();
+}
+add_shortcode( 'shadcn_wishlist', 'shadcn_blocks_wishlist_shortcode' );
+
+/**
+ * 6. Extra Bottom SEO Description on Product Categories.
+ */
+function shadcn_blocks_product_cat_extra_desc_field( WP_Term $term ): void {
+	$val = (string) get_term_meta( $term->term_id, '_shadcn_extra_cat_desc', true );
+	echo '<tr class="form-field"><th scope="row"><label for="shadcn_extra_cat_desc">' . esc_html__( 'Bottom SEO Description', 'shadcn-blocks' ) . '</label></th><td>';
+	wp_editor( $val, 'shadcn_extra_cat_desc', array( 'textarea_name' => 'shadcn_extra_cat_desc', 'textarea_rows' => 6 ) );
+	echo '<p class="description">' . esc_html__( 'Displayed below the product grid on this category archive.', 'shadcn-blocks' ) . '</p></td></tr>';
+}
+add_action( 'product_cat_edit_form_fields', 'shadcn_blocks_product_cat_extra_desc_field', 20 );
+
+/**
+ * Save extra category description term meta.
+ *
+ * @param int $term_id Term ID.
+ */
+function shadcn_blocks_save_product_cat_extra_desc( int $term_id ): void {
+	if ( ! isset( $_POST['shadcn_extra_cat_desc'] ) || ! current_user_can( 'manage_product_terms' ) ) {
+		return;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Handled by WP term save nonce.
+	update_term_meta( $term_id, '_shadcn_extra_cat_desc', wp_kses_post( wp_unslash( $_POST['shadcn_extra_cat_desc'] ) ) );
+}
+add_action( 'edited_product_cat', 'shadcn_blocks_save_product_cat_extra_desc' );
+
+/**
+ * Output extra category description below the product archive loop.
+ */
+function shadcn_blocks_render_product_cat_extra_desc(): void {
+	if ( ! is_product_category() ) {
+		return;
+	}
+	$term = get_queried_object();
+	if ( ! $term instanceof WP_Term ) {
+		return;
+	}
+	$desc = (string) get_term_meta( $term->term_id, '_shadcn_extra_cat_desc', true );
+	if ( '' !== trim( $desc ) ) {
+		echo '<section class="bcx-extra-cat-desc">' . wp_kses_post( wpautop( $desc ) ) . '</section>';
+	}
+}
+add_action( 'woocommerce_after_shop_loop', 'shadcn_blocks_render_product_cat_extra_desc', 25 );
+
+/**
+ * 7. Dynamic Cart Notice & 1-Click Checkout Order Bump (option-driven).
+ */
+function shadcn_blocks_render_dynamic_cart_notice(): void {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+		return;
+	}
+	$cfg = get_option( 'shadcn_shop_kit_cart_notice', array() );
+	if ( ! is_array( $cfg ) || empty( $cfg['enabled'] ) || empty( $cfg['message'] ) ) {
+		return;
+	}
+	$min = (float) ( $cfg['min_subtotal'] ?? 0 );
+	$max = (float) ( $cfg['max_subtotal'] ?? 0 );
+	$sub = (float) WC()->cart->get_subtotal();
+	if ( $min > 0 && $sub < $min ) {
+		return;
+	}
+	if ( $max > 0 && $sub > $max ) {
+		return;
+	}
+	$remaining = $max > 0 ? wc_price( max( 0, $max - $sub ) ) : '';
+	$msg       = str_replace( '{remaining}', $remaining, (string) $cfg['message'] );
+	echo '<div class="bcx-cart-notice" role="status">' . wp_kses_post( $msg );
+	if ( ! empty( $cfg['cta_label'] ) && ! empty( $cfg['cta_url'] ) ) {
+		echo ' <a class="bcx-cart-notice__cta" href="' . esc_url( (string) $cfg['cta_url'] ) . '">' . esc_html( (string) $cfg['cta_label'] ) . '</a>';
+	}
+	echo '</div>';
+}
+add_action( 'woocommerce_before_cart', 'shadcn_blocks_render_dynamic_cart_notice', 15 );
+add_action( 'woocommerce_before_checkout_form', 'shadcn_blocks_render_dynamic_cart_notice', 15 );

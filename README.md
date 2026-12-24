@@ -20,7 +20,7 @@ Designed both as a **companion suite** extending the [Shadcn Basecoat Theme](htt
   - Static blocks render server-side (`render.php`) with **0 B** of frontend JS.
   - Interactive blocks conditionally enqueue only their deferred (`strategy: defer`, `in_footer: true`) vanilla JS module.
 - **Measured Production Asset Sizes (`v0.7.1`):**
-  - `build/css/blocks.css`: **`5.96 KB` gzipped** (`30,988 B` raw)
+  - `build/css/base.css` + per-block `build/blocks/<slug>/style.css`: modular zero-payload CSS loaded only for rendered blocks
   - `build/css/tokens.css` (standalone mode only): **`1.00 KB` gzipped** (`3,522 B` raw)
   - All 23 modular JS files (`assets/js/*.js`): **`0.30 KB` – `1.34 KB` gzipped** each
 - **Native LTR & RTL Support:** Pure CSS Logical Properties (`margin-inline-*`, `padding-inline-*`, `inset-inline-*`, `border-inline-*`, `text-align: start/end`) — zero separate `rtl.css` needed.

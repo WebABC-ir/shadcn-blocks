@@ -65,19 +65,6 @@ function shadcn_blocks_get_script_handles(): array {
 	return $handles;
 }
 
-/**
- * Map each frontend JS handle to the block(s) or module(s) that own it (derived from registry).
- *
- * @return array<string, array{blocks?: array<int, string>, modules?: array<int, string>, requires_wc?: bool}>
- */
-function shadcn_blocks_get_script_owners(): array {
-	$owners = array();
-	foreach ( shadcn_blocks_get_scripts_registry() as $handle => $spec ) {
-		unset( $spec['path'] );
-		$owners[ $handle ] = $spec;
-	}
-	return $owners;
-}
 
 /**
  * Render a safely encoded Schema.org JSON-LD <script> tag.

@@ -36,7 +36,7 @@ add_filter( 'block_categories_all', 'shadcn_blocks_register_category', 20 );
 /**
  * Register all enabled blocks from build/blocks/ (with fallback to blocks/).
  * Uses WordPress 6.7–7.2 block metadata collection manifest when available
- * to eliminate 60 per-request block.json disk reads and JSON parses.
+ * to eliminate per-request block.json disk reads and JSON parses.
  */
 function shadcn_blocks_register_blocks(): void {
 	$base_dir = is_dir( SHADCN_BLOCKS_DIR . '/build/blocks' )

@@ -11,6 +11,7 @@ delete_option( 'shadcn_blocks_settings' );
 delete_option( 'shadcn_blocks_enabled_blocks' );
 delete_option( 'shadcn_blocks_modules' );
 delete_option( 'shadcn_blocks_jit_salt' );
+delete_option( 'shadcn_blocks_form_configs' );
 
 global $wpdb;
 if ( isset( $wpdb ) && $wpdb instanceof wpdb ) {

@@ -29,10 +29,15 @@ $avatar  = (string) ( $attributes['avatarUrl'] ?? '' );
 			</div>
 			<?php if ( ! empty( $attributes['enableShareX'] ) ) : ?>
 				<?php
-				$tweet_url = 'https://twitter.com/intent/tweet?text=' . rawurlencode( wp_strip_all_tags( $quote ) ) . '&url=' . rawurlencode( get_permalink() ?: home_url( '/' ) );
+				$tweet_url = function_exists( 'shadcn_build_social_share_url' )
+					? shadcn_build_social_share_url( 'x', get_permalink() ?: home_url( '/' ), wp_strip_all_tags( $quote ) )
+					: 'https://twitter.com/intent/tweet?text=' . rawurlencode( wp_strip_all_tags( $quote ) ) . '&url=' . rawurlencode( get_permalink() ?: home_url( '/' ) );
+				$x_icon = function_exists( 'shadcn_render_social_svg' )
+					? shadcn_render_social_svg( 'x', 14 )
+					: shadcn_blocks_get_svg_icon( 'twitter', array( 'size' => 14 ) );
 				?>
 				<a class="bcx-btn bcx-btn--outline bcx-btn--sm" href="<?php echo esc_url( $tweet_url ); ?>" target="_blank" rel="noopener noreferrer">
-					<?php echo shadcn_blocks_get_svg_icon( 'twitter', array( 'size' => 14 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo $x_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<span><?php esc_html_e( 'Post on X', 'shadcn-blocks' ); ?></span>
 				</a>
 			<?php endif; ?>

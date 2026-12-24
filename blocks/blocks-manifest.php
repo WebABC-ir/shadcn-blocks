@@ -1,5 +1,5 @@
 <?php
-// Auto-generated block metadata manifest for wp_register_block_metadata_collection().
+// Auto-generated block metadata manifest.
 return array(
 	'accordion' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4636,7 +4636,7 @@ Dedicated engineering channel',
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'shadcn-blocks/team-member',
-		'version' => '0.3.0',
+		'version' => '0.3.1',
 		'title' => 'Team / Author Profile',
 		'category' => 'shadcn-blocks',
 		'icon' => 'admin-users',
@@ -4688,6 +4688,30 @@ Dedicated engineering channel',
 				'default' => ''
 			),
 			'linkedinUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'telegramUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'instagramUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'baleUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'eitaaUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'websiteUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'emailUrl' => array(
 				'type' => 'string',
 				'default' => ''
 			)

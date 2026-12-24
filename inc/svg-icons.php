@@ -108,6 +108,12 @@ function shadcn_blocks_get_svg_icon( string $name, array $args = array() ): stri
 		$attrs[] = $aria_hidden ? 'aria-hidden="true"' : 'role="img"';
 
 		$svg = '<svg ' . implode( ' ', $attrs ) . '>' . $icons[ $name ] . '</svg>';
+	} elseif ( function_exists( 'shadcn_get_social_networks' ) && function_exists( 'shadcn_render_social_svg' ) ) {
+		$norm = function_exists( 'shadcn_normalize_social_network' ) ? shadcn_normalize_social_network( $name ) : $name;
+		$nets = shadcn_get_social_networks();
+		if ( isset( $nets[ $norm ] ) ) {
+			$svg = shadcn_render_social_svg( $norm, $size );
+		}
 	}
 
 	return (string) apply_filters( 'shadcn_blocks_svg_icon', $svg, $name, $args );

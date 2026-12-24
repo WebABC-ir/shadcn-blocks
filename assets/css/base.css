@@ -343,3 +343,10 @@
   font-size: 0.8125rem;
 }
 }
+
+/* Protect plugin button anchor text colors from unlayered WordPress core global-styles `a { color }` */
+a.bcx-btn,a.bcx-btn:visited{color:var(--primary-foreground);}
+a.bcx-btn--secondary,a.bcx-btn--secondary:visited{color:var(--secondary-foreground);}
+a.bcx-btn--destructive,a.bcx-btn--destructive:visited{color:var(--destructive-foreground);}
+a.bcx-btn--outline,a.bcx-btn--outline:visited,a.bcx-btn--ghost,a.bcx-btn--ghost:visited{color:var(--foreground);}
+a.bcx-btn--outline:hover,a.bcx-btn--ghost:hover{color:var(--accent-foreground);}

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **Shadcn Basecoat Blocks** will be documented in this file.
+All notable changes to **Shadcn WP Blocks** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [0.7.1] - 2026-12-17
@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - Global Extensions upgrades: Per-Block Scoped Custom CSS (`bcxCustomCss`), Custom Positioning & Overflow (`bcxPosition`, `bcxTop`, `bcxInlineStart`, `bcxOverflow`), Hover Micro-Interactions (`lift`, `scale`, `glow`, `tilt-3d` via `tilt.js`), and expanded Conditional Display rules (`post_type`, `cookie_exists`).
-- 6 pre-built Block Patterns (`inc/patterns.php`) under category `Shadcn Basecoat`.
+- 6 pre-built Block Patterns (`inc/patterns.php`) under category `Shadcn WP`.
 - Per-Page Custom CSS meta box (`inc/page-assets.php`).
 - Standalone Coming Soon & Maintenance Mode (`inc/maintenance.php`) with `503`/`200` modes and admin bypass.
 - Global Custom CSS & Editor Canvas Width settings (`inc/tokens.php`, `inc/assets.php`, `inc/admin.php`).

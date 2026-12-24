@@ -35,7 +35,7 @@
     },
     "title": {
       "type": "string",
-      "default": "Build with Shadcn Basecoat today"
+      "default": "Build with Shadcn WP today"
     },
     "description": {
       "type": "string",

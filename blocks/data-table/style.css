@@ -2,5 +2,5 @@
 .bcx-table{inline-size:100%;border-collapse:collapse;font-size:0.875rem;text-align:start;}
 .bcx-table th,.bcx-table td{padding-block:0.75rem;padding-inline:1rem;border-block-end:1px solid var(--border);text-align:start;}
 .bcx-table thead th{font-weight:600;color:var(--muted-foreground);background-color:var(--muted);}
-.bcx-table--striped tbody tr:nth-child(even){background-color:color-mix(in srgb,var(--muted) 45%,transparent);}
+.bcx-table--striped tbody tr:nth-child(even){background-color:color-mix(in oklch,var(--muted) 45%,transparent);}
 .bcx-table--sticky thead th{position:sticky;inset-block-start:0;z-index:2;}

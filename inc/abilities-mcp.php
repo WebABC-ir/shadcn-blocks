@@ -17,8 +17,8 @@ function shadcn_blocks_register_ability_category(): void {
 	wp_register_ability_category(
 		'shadcn-blocks',
 		array(
-			'label'       => __( 'Shadcn Basecoat Blocks', 'shadcn-blocks' ),
-			'description' => __( 'Abilities for inspecting and configuring Shadcn Basecoat blocks, structural styles, and JIT CSS.', 'shadcn-blocks' ),
+			'label'       => __( 'Shadcn WP Blocks', 'shadcn-blocks' ),
+			'description' => __( 'Abilities for inspecting and configuring Shadcn WP blocks, structural styles, and JIT CSS.', 'shadcn-blocks' ),
 		)
 	);
 }
@@ -162,7 +162,7 @@ function shadcn_blocks_register_abilities(): void {
 		'shadcn-blocks/list-blocks',
 		array(
 			'label'                 => __( 'List Shadcn Blocks', 'shadcn-blocks' ),
-			'description'           => __( 'Returns all 30 Shadcn Basecoat blocks and their enabled states.', 'shadcn-blocks' ),
+			'description'           => __( 'Returns all 30 Shadcn WP blocks and their enabled states.', 'shadcn-blocks' ),
 			'category'              => 'shadcn-blocks',
 			'execute_callback'      => 'shadcn_blocks_ability_list_blocks',
 			'required_capabilities' => array( 'edit_posts' ),
@@ -178,7 +178,7 @@ function shadcn_blocks_register_abilities(): void {
 		'shadcn-blocks/toggle-block',
 		array(
 			'label'                 => __( 'Toggle Shadcn Block', 'shadcn-blocks' ),
-			'description'           => __( 'Enables or disables a Shadcn Basecoat block by slug.', 'shadcn-blocks' ),
+			'description'           => __( 'Enables or disables a Shadcn WP block by slug.', 'shadcn-blocks' ),
 			'category'              => 'shadcn-blocks',
 			'execute_callback'      => 'shadcn_blocks_ability_toggle_block',
 			'required_capabilities' => array( 'manage_options' ),
@@ -260,7 +260,7 @@ function shadcn_blocks_register_abilities(): void {
 		'shadcn-blocks/list-patterns',
 		array(
 			'label'                 => __( 'List Shadcn Block Patterns', 'shadcn-blocks' ),
-			'description'           => __( 'Lists built-in Shadcn Basecoat section patterns.', 'shadcn-blocks' ),
+			'description'           => __( 'Lists built-in Shadcn WP section patterns.', 'shadcn-blocks' ),
 			'category'              => 'shadcn-blocks',
 			'execute_callback'      => 'shadcn_blocks_ability_list_patterns',
 			'required_capabilities' => array( 'edit_posts' ),
@@ -299,12 +299,12 @@ function shadcn_blocks_mcp_tools(): array {
 	return array(
 		array(
 			'name'        => 'shadcn_blocks_list_blocks',
-			'description' => 'List all 30 Shadcn Basecoat blocks and their enabled states.',
+			'description' => 'List all 30 Shadcn WP blocks and their enabled states.',
 			'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ),
 		),
 		array(
 			'name'        => 'shadcn_blocks_toggle_block',
-			'description' => 'Enable or disable a Shadcn Basecoat block by slug.',
+			'description' => 'Enable or disable a Shadcn WP block by slug.',
 			'inputSchema' => array(
 				'type'       => 'object',
 				'required'   => array( 'slug', 'enabled' ),
@@ -340,7 +340,7 @@ function shadcn_blocks_mcp_tools(): array {
 		),
 		array(
 			'name'        => 'shadcn_blocks_list_patterns',
-			'description' => 'List built-in Shadcn Basecoat block patterns.',
+			'description' => 'List built-in Shadcn WP block patterns.',
 			'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ),
 		),
 		array(

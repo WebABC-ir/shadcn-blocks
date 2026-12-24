@@ -94,7 +94,7 @@ function shadcn_blocks_sanitize_custom_css( string $css ): string {
 }
 
 /**
- * Check whether the companion Shadcn Basecoat theme is active.
+ * Check whether the companion Shadcn WP theme is active.
  */
 function shadcn_blocks_is_theme_active(): bool {
 	return defined( 'SHADCN_VERSION' );

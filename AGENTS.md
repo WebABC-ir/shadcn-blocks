@@ -1,4 +1,4 @@
-# AGENTS.md — Shadcn Basecoat Blocks (`shadcn-blocks` v0.9.2)
+# AGENTS.md — Shadcn WP Blocks (`shadcn-blocks` v0.9.2)
 
 Authoritative guide for AI coding agents working inside `wp-content/plugins/shadcn-blocks`.
 
@@ -27,7 +27,7 @@ Authoritative guide for AI coding agents working inside `wp-content/plugins/shad
 - `inc/dynamic-data.php` — Dynamic field resolver (WP core, post meta, ACF, Meta Box, Pods, Taxonomy, WooCommerce).
 - `inc/forms.php` — Form submission processor, Turnstile/hCaptcha/reCAPTCHA verification, CPT entry storage, webhook dispatch, and CWE-1236-safe CSV export.
 - `inc/rest-api.php` — `shadcn-blocks/v1` REST endpoints (admin settings/blocks/cache + gated public `/query`, `/form/submit`, `/form/entries`, `/auth/register`).
-- `inc/patterns.php` — 14 Shadcn Basecoat patterns (admin/REST/CLI only; skips any pattern referencing a disabled block).
+- `inc/patterns.php` — 14 Shadcn WP patterns (admin/REST/CLI only; skips any pattern referencing a disabled block).
 - `inc/woocommerce.php` — Loaded on `plugins_loaded` (priority 20) only when WooCommerce is active and the `woocommerce` module is enabled. Dequeues unused WC styles/cart-fragments on non-shop pages, registers Shadcn Block Style Variations on 7 built-in `woocommerce/*` blocks, lazy-enqueues `build/css/woocommerce-blocks.css`, and upgrades `woocommerce/product-sale-badge` to `-XX%`.
 - `inc/admin.php` — Admin Dashboard with category-filterable 86-block manager (showing per-block CSS & JS budgets), live style preview, governance, forms, performance audit, MCP/WP-CLI reference, and JSON import/export.
 - `blocks/<slug>/` & `build/blocks/<slug>/` — Source and built block directories (`block.json`, `index.js`, `render.php`, optional `style.css`, and `build/blocks/<slug>/index.asset.php`), indexed by `blocks-manifest.php`.

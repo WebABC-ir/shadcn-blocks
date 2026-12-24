@@ -1,6 +1,6 @@
 <?php
 /**
- * Block Patterns Library (12 Ready-to-Use Shadcn Basecoat Patterns).
+ * Block Patterns Library (12 Ready-to-Use Shadcn WP Patterns).
  *
  * @package ShadcnBlocks
  */
@@ -94,7 +94,7 @@ function shadcn_blocks_register_patterns(): void {
 	if ( function_exists( 'register_block_pattern_category' ) ) {
 		register_block_pattern_category(
 			'shadcn-blocks',
-			array( 'label' => __( 'Shadcn Basecoat', 'shadcn-blocks' ) )
+			array( 'label' => __( 'Shadcn WP', 'shadcn-blocks' ) )
 		);
 	}
 

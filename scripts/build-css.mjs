@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency CSS bundler & minifier for Shadcn Basecoat Blocks.
+ * Zero-dependency CSS bundler & minifier for Shadcn WP Blocks.
  * Minifies plugin CSS assets and per-block stylesheets with zero npm dependencies.
  */
 import fs from 'node:fs';

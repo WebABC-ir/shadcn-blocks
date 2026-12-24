@@ -35,7 +35,7 @@
     },
     "description": {
       "type": "string",
-      "default": "Get started by creating your first Shadcn Basecoat project or importing a starter pattern."
+      "default": "Get started by creating your first Shadcn WP project or importing a starter pattern."
     },
     "primaryLabel": {
       "type": "string",

@@ -1,8 +1,8 @@
-# Shadcn Basecoat Blocks (`shadcn-blocks`)
+# Shadcn WP Blocks (`shadcn-blocks`)
 
 A modern WordPress Gutenberg Block Suite plugin delivering the **shadcn/ui** design language and its **6 official structural styles** (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`) via **Basecoat** (Tailwind CSS + CSS Logical Properties + modular vanilla ES2022+ JavaScript) with **zero React runtime on the public frontend** and **zero jQuery dependencies**.
 
-Designed both as a **companion suite** extending the [Shadcn Basecoat Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 48 plugin blocks = **73 total Basecoat blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
+Designed both as a **companion suite** extending the [Shadcn WP Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 48 plugin blocks = **73 total Basecoat blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
 
 ---
 

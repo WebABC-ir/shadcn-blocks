@@ -1,4 +1,4 @@
-/* Shadcn Basecoat Bridge for Built-in WooCommerce Blocks (RTL-safe CSS Logical Properties) */
+/* Shadcn WP Bridge for Built-in WooCommerce Blocks (RTL-safe CSS Logical Properties) */
 .is-style-shadcn-card .wc-block-product-template,
 .is-style-shadcn-card .wc-block-grid__products {
   gap: 1.25rem;
@@ -14,7 +14,7 @@
 }
 .is-style-shadcn-card .wc-block-product:hover,
 .is-style-shadcn-card .wc-block-grid__product:hover {
-  border-color: color-mix(in srgb, var(--foreground, #09090b) 25%, var(--border, #e4e4e7));
+  border-color: color-mix(in oklch, var(--foreground, #09090b) 25%, var(--border, #e4e4e7));
   box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.12);
 }
 .is-style-shadcn-minimal .wc-block-product {

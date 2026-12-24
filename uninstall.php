@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall routine for Shadcn Basecoat Blocks.
+ * Uninstall routine for Shadcn WP Blocks.
  *
  * @package ShadcnBlocks
  */

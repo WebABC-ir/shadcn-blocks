@@ -3,3 +3,6 @@
 .bcx-logos-marquee__track{display:flex;align-items:center;gap:3rem;animation:bcx-marquee 24s linear infinite;}
 .bcx-logos-marquee:hover .bcx-logos-marquee__track{animation-play-state:paused;}
 @keyframes bcx-marquee{to{transform:translateX(-50%);}}
+[dir="rtl"] .bcx-logos-marquee__track{animation-name:bcx-marquee-rtl;}
+@keyframes bcx-marquee-rtl{to{transform:translateX(50%);}}
+@media (prefers-reduced-motion:reduce){.bcx-logos-marquee__track{animation:none;}}

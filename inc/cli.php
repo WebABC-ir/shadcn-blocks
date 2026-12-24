@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI Commands for Shadcn Basecoat Blocks.
+ * WP-CLI Commands for Shadcn WP Blocks.
  *
  * @package ShadcnBlocks
  */
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 	/**
-	 * Manage Shadcn Basecoat Blocks, structural styles, JIT CSS cache, and settings.
+	 * Manage Shadcn WP Blocks, structural styles, JIT CSS cache, and settings.
 	 */
 	class Shadcn_Blocks_CLI_Command {
 

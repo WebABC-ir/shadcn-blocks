@@ -91,13 +91,13 @@ function shadcn_blocks_render_admin_page(): void {
 			<div>
 				<h1 class="bcx-admin__title">
 					<?php echo shadcn_blocks_get_svg_icon( 'layout-grid', array( 'size' => 22 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<span><?php esc_html_e( 'Shadcn Basecoat Blocks', 'shadcn-blocks' ); ?></span>
+					<span><?php esc_html_e( 'Shadcn WP Blocks', 'shadcn-blocks' ); ?></span>
 					<span class="bcx-badge bcx-badge--primary">v<?php echo esc_html( SHADCN_BLOCKS_VERSION ); ?></span>
 				</h1>
 				<p class="bcx-admin__sub">
 					<?php
 					echo $theme_active
-						? esc_html( sprintf( __( 'Companion Mode Active — Extending Shadcn Basecoat Theme tokens with %1$d modular zero-React blocks & %2$d structural styles.', 'shadcn-blocks' ), count( $catalog ), count( $styles ) ) )
+						? esc_html( sprintf( __( 'Companion Mode Active — Extending Shadcn WP Theme tokens with %1$d modular zero-React blocks & %2$d structural styles.', 'shadcn-blocks' ), count( $catalog ), count( $styles ) ) )
 						: esc_html( sprintf( __( 'Standalone Mode Active — Serving built-in Basecoat tokens, %1$d shadcn/ui structural styles, and %2$d modular zero-React blocks.', 'shadcn-blocks' ), count( $styles ), count( $catalog ) ) );
 					?>
 				</p>

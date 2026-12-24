@@ -27,7 +27,7 @@
   "attributes": {
     "content": {
       "type": "string",
-      "default": "Shadcn Basecoat Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript."
+      "default": "Shadcn WP Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript."
     },
     "columns": {
       "type": "number",

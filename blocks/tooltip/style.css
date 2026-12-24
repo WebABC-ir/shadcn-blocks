@@ -5,3 +5,4 @@
 .bcx-tooltip--start{inset-inline-end:calc(100% + 0.4rem);inset-block-start:50%;transform:translateY(-50%);}
 .bcx-tooltip--end{inset-inline-start:calc(100% + 0.4rem);inset-block-start:50%;transform:translateY(-50%);}
 .bcx-tooltip-wrap:hover .bcx-tooltip,.bcx-tooltip-wrap:focus-within .bcx-tooltip{opacity:1;visibility:visible;}
+[dir="rtl"] .bcx-tooltip--top,[dir="rtl"] .bcx-tooltip--bottom{transform:translateX(50%);}

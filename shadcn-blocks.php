@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Shadcn Basecoat Blocks
+ * Plugin Name:       Shadcn WP Blocks
  * Plugin URI:        https://github.com/WebABC-ir/shadcn-blocks
  * Description:       Modern WordPress Gutenberg Block Suite & Core Block Extender delivering shadcn/ui structural styles (Vega, Nova, Maia, Lyra, Mira, Luma, Sera, Rhea) via Basecoat with zero React runtime on the public frontend.
  * Version:           0.9.2

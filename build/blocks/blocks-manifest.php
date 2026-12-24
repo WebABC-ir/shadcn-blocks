@@ -1485,7 +1485,7 @@ return array(
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Build with Shadcn Basecoat today'
+				'default' => 'Build with Shadcn WP today'
 			),
 			'description' => array(
 				'type' => 'string',
@@ -1805,7 +1805,7 @@ return array(
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Get started by creating your first Shadcn Basecoat project or importing a starter pattern.'
+				'default' => 'Get started by creating your first Shadcn WP project or importing a starter pattern.'
 			),
 			'primaryLabel' => array(
 				'type' => 'string',
@@ -1861,7 +1861,7 @@ return array(
 		'attributes' => array(
 			'content' => array(
 				'type' => 'string',
-				'default' => 'Shadcn Basecoat Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript.'
+				'default' => 'Shadcn WP Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript.'
 			),
 			'columns' => array(
 				'type' => 'number',
@@ -2542,7 +2542,7 @@ return array(
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Shadcn Basecoat'
+				'default' => 'Shadcn WP'
 			),
 			'badge' => array(
 				'type' => 'string',

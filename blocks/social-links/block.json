@@ -6,13 +6,19 @@
   "title": "Social Profile Links",
   "category": "shadcn-blocks",
   "icon": "share",
-  "description": "Zero-JS social profile icon links (X, LinkedIn, GitHub, Facebook, Website, Email) with shadcn button variants.",
+  "description": "Zero-JS Global & Persian social profile SVG links (X, Telegram, WhatsApp, Instagram, Bale, Eitaa, Aparat, Rubika, Soroush+, Gap, iGap, Virgool, etc.) synced with Customizer + Google Preferred Sources.",
   "keywords": [
     "social",
     "social icons",
     "profiles",
     "follow",
-    "links"
+    "links",
+    "bale",
+    "eitaa",
+    "aparat",
+    "rubika",
+    "telegram",
+    "google preferred"
   ],
   "supports": {
     "html": false,
@@ -23,11 +29,15 @@
     }
   },
   "attributes": {
+    "useCustomizer": {
+      "type": "boolean",
+      "default": false
+    },
     "links": {
       "type": "array",
       "default": [
         {
-          "network": "twitter",
+          "network": "x",
           "label": "X",
           "url": "https://x.com"
         },
@@ -47,6 +57,10 @@
       "type": "string",
       "default": "outline"
     },
+    "iconSize": {
+      "type": "number",
+      "default": 18
+    },
     "showLabels": {
       "type": "boolean",
       "default": false
@@ -54,6 +68,18 @@
     "align": {
       "type": "string",
       "default": "start"
+    },
+    "showGooglePreferred": {
+      "type": "boolean",
+      "default": false
+    },
+    "googlePreferredUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "googlePreferredLabel": {
+      "type": "string",
+      "default": ""
     }
   },
   "editorScript": "shadcn-blocks-editor-bundle",

@@ -756,7 +756,54 @@ if(!window.shadcnBlocksConfig||!window.shadcnBlocksConfig.enabledBlocks||window.
 }
 
 if(!window.shadcnBlocksConfig||!window.shadcnBlocksConfig.enabledBlocks||window.shadcnBlocksConfig.enabledBlocks['social-links']!==false){
-(function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,BT=wp.components.Button;wp.blocks.registerBlockType('shadcn-blocks/social-links',{edit:function(p){var a=p.attributes,links=a.links||[],bp=ubp({className:'bcx-slinks bcx-slinks--'+(a.variant||'outline')});function upd(i,k,v){p.setAttributes({links:links.map(function(l,idx){return idx===i?Object.assign({},l,(function(o){o[k]=v;return o;})({})):l;})});}return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'Social Links Settings',initialOpen:true},el(SC,{label:'Variant',value:a.variant,options:['outline','solid','ghost','pill'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({variant:v});}}),el(SC,{label:'Alignment',value:a.align,options:['start','center','end'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({align:v});}}),el(TG,{label:'Show Text Labels',checked:!!a.showLabels,onChange:function(v){p.setAttributes({showLabels:v});}}),links.map(function(l,i){return el('div',{key:i,style:{borderTop:'1px solid #ddd',paddingTop:8,marginTop:8}},el(SC,{label:'Network',value:l.network,options:['twitter','linkedin','github','facebook','globe','mail','phone','send'].map(function(v){return{label:v,value:v};}),onChange:function(v){upd(i,'network',v);}}),el(TC,{label:'Label',value:l.label,onChange:function(v){upd(i,'label',v);}}),el(TC,{label:'Profile URL',value:l.url,onChange:function(v){upd(i,'url',v);}}));}),el(BT,{variant:'secondary',onClick:function(){p.setAttributes({links:links.concat([{network:'globe',label:'Website',url:'https://example.com'}])});}},'Add Profile'))),el('ul',bp,links.map(function(l,i){return el('li',{key:i},el('span',{className:'bcx-slinks__a'},l.label||l.network));})));},save:function(){return null;}});})(window.wp);
+(function(wp){
+var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,RC=wp.components.RangeControl,BT=wp.components.Button;
+var NETS=[
+{label:'X (Twitter)',value:'x'},{label:'Telegram',value:'telegram'},{label:'WhatsApp',value:'whatsapp'},{label:'Instagram',value:'instagram'},{label:'LinkedIn',value:'linkedin'},{label:'YouTube',value:'youtube'},{label:'GitHub',value:'github'},{label:'Facebook',value:'facebook'},{label:'TikTok',value:'tiktok'},{label:'Discord',value:'discord'},{label:'Pinterest',value:'pinterest'},{label:'Reddit',value:'reddit'},{label:'Threads',value:'threads'},{label:'Mastodon',value:'mastodon'},{label:'RSS Feed',value:'rss'},{label:'Website',value:'website'},{label:'Email',value:'email'},{label:'Phone',value:'phone'},
+{label:'Bale (بله)',value:'bale'},{label:'Eitaa (ایتا)',value:'eitaa'},{label:'Aparat (آپارات)',value:'aparat'},{label:'Rubika (روبیکا)',value:'rubika'},{label:'Soroush+ (سروش+)',value:'soroush'},{label:'Gap (گپ)',value:'gap'},{label:'iGap (آی‌گپ)',value:'igap'},{label:'Virgool (ویرگول)',value:'virgool'},{label:'Namasha (نماشا)',value:'namasha'},{label:'Tamasha (تماشا)',value:'tamasha'},{label:'Castbox',value:'castbox'},{label:'Shenoto (شنوتو)',value:'shenoto'}
+];
+wp.blocks.registerBlockType('shadcn-blocks/social-links',{
+edit:function(p){
+var a=p.attributes,links=a.links||[],bp=ubp({className:'bcx-slinks-wrap'});
+function upd(i,k,v){p.setAttributes({links:links.map(function(l,idx){return idx===i?Object.assign({},l,(function(o){o[k]=v;return o;})({})):l;})});}
+function rem(i){p.setAttributes({links:links.filter(function(_,idx){return idx!==i;})});}
+return el(wp.element.Fragment,null,
+el(IC,null,
+el(PB,{title:'Social Links Settings',initialOpen:true},
+el(TG,{label:'Sync Profiles from Customizer',checked:!!a.useCustomizer,onChange:function(v){p.setAttributes({useCustomizer:v});}}),
+el(SC,{label:'Variant',value:a.variant||'outline',options:['outline','solid','ghost','pill','brand'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({variant:v});}}),
+el(SC,{label:'Alignment',value:a.align||'start',options:['start','center','end'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({align:v});}}),
+el(RC,{label:'Icon Size (px)',value:a.iconSize||18,min:14,max:32,onChange:function(v){p.setAttributes({iconSize:v});}}),
+el(TG,{label:'Show Text Labels',checked:!!a.showLabels,onChange:function(v){p.setAttributes({showLabels:v});}}),
+el(TG,{label:'Include Google Preferred Sources',checked:!!a.showGooglePreferred,onChange:function(v){p.setAttributes({showGooglePreferred:v});}}),
+a.showGooglePreferred&&el(TC,{label:'Google Preferred URL (optional)',value:a.googlePreferredUrl||'',onChange:function(v){p.setAttributes({googlePreferredUrl:v});}}),
+a.showGooglePreferred&&el(TC,{label:'Google Preferred Label (optional)',value:a.googlePreferredLabel||'',onChange:function(v){p.setAttributes({googlePreferredLabel:v});}})
+),
+!a.useCustomizer&&el(PB,{title:'Profiles ('+links.length+')',initialOpen:false},
+links.map(function(l,i){
+return el('div',{key:i,style:{borderTop:'1px solid #ddd',paddingTop:8,marginTop:8}},
+el(SC,{label:'Network',value:l.network||'x',options:NETS,onChange:function(v){upd(i,'network',v);}}),
+el(TC,{label:'Label',value:l.label||'',onChange:function(v){upd(i,'label',v);}}),
+el(TC,{label:'Profile URL',value:l.url||'',onChange:function(v){upd(i,'url',v);}}),
+el(BT,{isDestructive:true,variant:'tertiary',isSmall:true,onClick:function(){rem(i);}},'Remove')
+);
+}),
+el(BT,{variant:'secondary',style:{marginTop:8},onClick:function(){p.setAttributes({links:links.concat([{network:'telegram',label:'Telegram',url:''}])});}},'Add Profile')
+)
+),
+el('div',bp,
+el('div',{style:{display:'flex',flexWrap:'wrap',gap:'0.5rem',alignItems:'center'}},
+a.useCustomizer
+? el('span',{style:{fontSize:'0.85rem',opacity:0.75}},'Social Links synced from Customizer ('+(a.variant||'outline')+')')
+: links.map(function(l,i){return el('span',{key:i,style:{display:'inline-flex',alignItems:'center',padding:'0.35rem 0.7rem',border:'1px solid currentColor',borderRadius:'6px',fontSize:'0.85rem'}},l.label||l.network);}),
+a.showGooglePreferred&&el('span',{style:{display:'inline-flex',alignItems:'center',padding:'0.35rem 0.75rem',border:'1px solid #4285F4',borderRadius:'999px',fontSize:'0.82rem'}},a.googlePreferredLabel||'Add to Google Preferred Sources')
+)
+)
+);
+},
+save:function(){return null;}
+});
+})(window.wp);
 }
 
 if(!window.shadcnBlocksConfig||!window.shadcnBlocksConfig.enabledBlocks||window.shadcnBlocksConfig.enabledBlocks['reading-time']!==false){
@@ -794,3 +841,98 @@ if(!window.shadcnBlocksConfig||!window.shadcnBlocksConfig.enabledBlocks||window.
 if(!window.shadcnBlocksConfig||!window.shadcnBlocksConfig.enabledBlocks||window.shadcnBlocksConfig.enabledBlocks['click-to-tweet']!==false){
 (function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,TA=wp.components.TextareaControl;wp.blocks.registerBlockType('shadcn-blocks/click-to-tweet',{edit:function(p){var a=p.attributes,bp=ubp({className:'bcx-ctt'});return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'Click to Tweet Settings',initialOpen:true},el(TA,{label:'Shareable Quote',value:a.quote,onChange:function(v){p.setAttributes({quote:v});}}),el(TC,{label:'@via Handle (optional)',value:a.via,onChange:function(v){p.setAttributes({via:v});}}),el(TC,{label:'Button Label',value:a.buttonLabel,onChange:function(v){p.setAttributes({buttonLabel:v});}}))),el('div',bp,el('p',{className:'bcx-ctt__quote'},a.quote),el('div',{className:'bcx-ctt__foot'},a.via&&el('span',{className:'bcx-ctt__via'},'@'+a.via),el('span',{className:'bcx-ctt__btn'},a.buttonLabel||'Post on X'))));},save:function(){return null;}});})(window.wp);
 }
+(function(wp){if(wp.blocks&&wp.blocks.getBlockType&&wp.blocks.getBlockType('shadcn-blocks/social-share')){wp.blocks.unregisterBlockType('shadcn-blocks/social-share');}})(window.wp);
+(function(wp){
+var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,RC=wp.components.RangeControl,BT=wp.components.Button;
+wp.blocks.registerBlockType('shadcn-blocks/social-share',{
+edit:function(p){
+var a=p.attributes,bp=ubp({className:'bcx-sshare-wrap'});
+var nets=(a.networks||'x,telegram,whatsapp,bale,eitaa,linkedin,email').split(',').map(function(s){return s.trim();}).filter(Boolean);
+return el(wp.element.Fragment,null,
+el(IC,null,
+el(PB,{title:'Social Share Settings',initialOpen:true},
+el(TC,{label:'Heading Label',value:a.label||'',onChange:function(v){p.setAttributes({label:v});}}),
+el(TC,{label:'Networks (comma-separated)',help:'Supported: x, telegram, whatsapp, bale, eitaa, rubika, soroush, gap, igap, linkedin, facebook, reddit, email',value:a.networks||'',onChange:function(v){p.setAttributes({networks:v});}}),
+el('div',{style:{display:'flex',flexWrap:'wrap',gap:'4px',marginBottom:'12px'}},
+el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'x,linkedin,facebook,whatsapp,telegram,email'});}},'Global'),
+el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'telegram,whatsapp,bale,eitaa,rubika,soroush,x,email'});}},'Persian + Global'),
+el(BT,{variant:'secondary',isSmall:true,onClick:function(){p.setAttributes({networks:'x,telegram,whatsapp,bale,eitaa,rubika,soroush,gap,igap,linkedin,facebook,reddit,email'});}},'All')
+),
+el(SC,{label:'Variant',value:a.variant||'outline',options:['outline','solid','ghost','pill','brand'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({variant:v});}}),
+el(SC,{label:'Alignment',value:a.align||'start',options:['start','center','end'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({align:v});}}),
+el(RC,{label:'Icon Size (px)',value:a.iconSize||16,min:12,max:28,onChange:function(v){p.setAttributes({iconSize:v});}}),
+el(TG,{label:'Show Network Labels',checked:a.showLabels!==false,onChange:function(v){p.setAttributes({showLabels:v});}}),
+el(TG,{label:'Include Copy Link Button',checked:!!a.showCopy,onChange:function(v){p.setAttributes({showCopy:v});}}),
+el(TG,{label:'Include Google Preferred Sources',checked:!!a.showGooglePreferred,onChange:function(v){p.setAttributes({showGooglePreferred:v});}}),
+a.showGooglePreferred&&el(TC,{label:'Google Preferred URL (optional)',value:a.googlePreferredUrl||'',onChange:function(v){p.setAttributes({googlePreferredUrl:v});}}),
+a.showGooglePreferred&&el(TC,{label:'Google Preferred Label (optional)',value:a.googlePreferredLabel||'',onChange:function(v){p.setAttributes({googlePreferredLabel:v});}})
+)
+),
+el('div',bp,
+a.label&&el('span',{style:{fontSize:'0.875rem',fontWeight:500}},a.label),
+nets.map(function(n,i){return el('span',{key:i,className:'bcx-btn bcx-btn--outline bcx-btn--sm'},n);}),
+a.showCopy&&el('span',{className:'bcx-btn bcx-btn--secondary bcx-btn--sm'},'Copy Link'),
+a.showGooglePreferred&&el('span',{className:'bcx-btn bcx-btn--outline bcx-btn--sm'},a.googlePreferredLabel||'Google Preferred')
+)
+);
+},
+save:function(){return null;}
+});
+})(window.wp);
+(function(wp){
+var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,BT=wp.components.Button;
+var BADGES=[
+{label:'eNamad (اینماد)',value:'enamad'},
+{label:'Samandehi (ساماندهی)',value:'samandehi'},
+{label:'ZarinPal (زرین‌پال)',value:'zarinpal'},
+{label:'Torob (ترب)',value:'torob'},
+{label:'Emalls (ایمالز)',value:'emalls'},
+{label:'Digikala (دیجی‌کالا)',value:'digikala'},
+{label:'Snapp! Pay (اسنپ‌پی)',value:'snapppay'},
+{label:'Shaparak (شاپرک)',value:'shaparak'},
+{label:'Zibal (زیبال)',value:'zibal'},
+{label:'IDPay (آیدی‌پی)',value:'idpay'},
+{label:'Ecunion (اتحادیه کشوری)',value:'ecunion'}
+];
+wp.blocks.registerBlockType('shadcn-blocks/trust-badges',{
+edit:function(p){
+var a=p.attributes,badges=a.badges||[],bp=ubp({className:'bcx-tbadges-wrap'});
+function upd(i,k,v){p.setAttributes({badges:badges.map(function(b,idx){return idx===i?Object.assign({},b,(function(o){o[k]=v;return o;})({})):b;})});}
+function rem(i){p.setAttributes({badges:badges.filter(function(_,idx){return idx!==i;})});}
+return el(wp.element.Fragment,null,
+el(IC,null,
+el(PB,{title:'Trust Badges Settings',initialOpen:true},
+el(TG,{label:'Sync Badges from Customizer',checked:!!a.useCustomizer,onChange:function(v){p.setAttributes({useCustomizer:v});}}),
+el(SC,{label:'Layout',value:a.layout||'cards',options:[{label:'Cards',value:'cards'},{label:'Compact',value:'compact'},{label:'Inline',value:'inline'}],onChange:function(v){p.setAttributes({layout:v});}}),
+el(SC,{label:'Alignment',value:a.align||'start',options:['start','center','end'].map(function(v){return{label:v,value:v};}),onChange:function(v){p.setAttributes({align:v});}}),
+el(TG,{label:'Grayscale Until Hover',checked:!!a.grayscale,onChange:function(v){p.setAttributes({grayscale:v});}}),
+el(TG,{label:'Show Subtitle',checked:a.showSub!==false,onChange:function(v){p.setAttributes({showSub:v});}}),
+el(TG,{label:'Include Google Preferred Sources',checked:!!a.showGooglePreferred,onChange:function(v){p.setAttributes({showGooglePreferred:v});}})
+),
+!a.useCustomizer&&el(PB,{title:'Custom Badges ('+badges.length+')',initialOpen:false},
+badges.map(function(b,i){
+return el('div',{key:i,style:{borderTop:'1px solid #ddd',paddingTop:8,marginTop:8}},
+el(SC,{label:'Badge Type',value:b.badge||'enamad',options:BADGES,onChange:function(v){upd(i,'badge',v);}}),
+el(TC,{label:'Verification URL',value:b.url||'',onChange:function(v){upd(i,'url',v);}}),
+el(TC,{label:'Official Seal Image URL (lazy-loaded)',value:b.image||'',onChange:function(v){upd(i,'image',v);}}),
+el(TC,{label:'Custom Label (optional)',value:b.label||'',onChange:function(v){upd(i,'label',v);}}),
+el(TC,{label:'Subtitle (optional)',value:b.sub||'',onChange:function(v){upd(i,'sub',v);}}),
+el(BT,{isDestructive:true,variant:'tertiary',isSmall:true,onClick:function(){rem(i);}},'Remove')
+);
+}),
+el(BT,{variant:'secondary',style:{marginTop:8},onClick:function(){p.setAttributes({badges:badges.concat([{badge:'torob',label:'',sub:'',url:'',image:''}])});}},'Add Badge')
+)
+),
+el('div',bp,
+el('div',{style:{display:'flex',flexWrap:'wrap',gap:'0.75rem',alignItems:'center'}},
+a.useCustomizer
+? el('span',{style:{fontSize:'0.85rem',opacity:0.75}},'Trust Badges synced from Customizer ('+(a.layout||'cards')+')')
+: badges.map(function(b,i){return el('span',{key:i,style:{display:'inline-flex',flexDirection:'column',padding:'0.5rem 0.75rem',border:'1px solid currentColor',borderRadius:'8px',fontSize:'0.82rem'}},b.label||b.badge);}),
+a.showGooglePreferred&&el('span',{style:{display:'inline-flex',alignItems:'center',padding:'0.35rem 0.75rem',border:'1px solid #4285F4',borderRadius:'999px',fontSize:'0.82rem'}},'Add to Google Preferred Sources')
+)
+)
+);
+},
+save:function(){return null;}
+});
+})(window.wp);

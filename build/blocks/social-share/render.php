@@ -1,4 +1,10 @@
 <?php
+/**
+ * Render callback: Social Share Bar (Global + Persian inline SVGs, Copy Link, Google Preferred Sources).
+ *
+ * @package ShadcnBlocks
+ */
+
 defined( 'ABSPATH' ) || exit;
 
 $show_copy = ! empty( $attributes['showCopy'] );
@@ -10,27 +16,30 @@ if ( $show_copy ) {
 
 $url   = get_permalink() ?: home_url( '/' );
 $title = get_the_title() ?: get_bloginfo( 'name' );
-$label = (string) ( $attributes['label'] ?? '' );
 
-$links = array(
-	'X'        => 'https://twitter.com/intent/tweet?url=' . rawurlencode( $url ) . '&text=' . rawurlencode( $title ),
-	'LinkedIn' => 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode( $url ),
-	'Facebook' => 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $url ),
-	'WhatsApp' => 'https://wa.me/?text=' . rawurlencode( $title . ' ' . $url ),
-	'Email'    => 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlencode( $url ),
-);
+$share_html = '';
+if ( function_exists( 'shadcn_render_social_share' ) ) {
+	$share_html = shadcn_render_social_share(
+		array(
+			'url'                    => $url,
+			'title'                  => $title,
+			'label'                  => (string) ( $attributes['label'] ?? '' ),
+			'networks'               => (string) ( $attributes['networks'] ?? '' ),
+			'variant'                => (string) ( $attributes['variant'] ?? 'outline' ),
+			'icon_size'              => (int) ( $attributes['iconSize'] ?? 16 ),
+			'show_labels'            => isset( $attributes['showLabels'] ) ? (bool) $attributes['showLabels'] : true,
+			'align'                  => (string) ( $attributes['align'] ?? 'start' ),
+			'show_google_preferred'  => ! empty( $attributes['showGooglePreferred'] ),
+			'google_preferred_url'   => (string) ( $attributes['googlePreferredUrl'] ?? '' ),
+			'google_preferred_label' => (string) ( $attributes['googlePreferredLabel'] ?? '' ),
+		)
+	);
+}
 ?>
-<div <?php echo get_block_wrapper_attributes( array( 'style' => 'display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<?php if ( '' !== $label ) : ?>
-		<span style="font-size:0.875rem;font-weight:500;"><?php echo esc_html( $label ); ?></span>
-	<?php endif; ?>
-	<?php foreach ( $links as $net => $href ) : ?>
-		<a class="bcx-btn bcx-btn--outline bcx-btn--sm" href="<?php echo esc_url( $href ); ?>" target="_blank" rel="noopener noreferrer">
-			<?php echo esc_html( $net ); ?>
-		</a>
-	<?php endforeach; ?>
+<div <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-sshare-wrap' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<?php echo $share_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<?php if ( $show_copy ) : ?>
-		<button type="button" class="bcx-btn bcx-btn--secondary bcx-btn--sm" data-bcx-copy-url="<?php echo esc_url( $url ); ?>" data-copied-label="<?php esc_attr_e( 'Copied!', 'shadcn-blocks' ); ?>">
+		<button type="button" class="bcx-btn bcx-btn--secondary bcx-btn--sm bcx-sshare__copy" data-bcx-copy-url="<?php echo esc_url( $url ); ?>" data-copied-label="<?php esc_attr_e( 'Copied!', 'shadcn-blocks' ); ?>">
 			<?php echo shadcn_blocks_get_svg_icon( 'copy', array( 'size' => 14 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<span><?php esc_html_e( 'Copy Link', 'shadcn-blocks' ); ?></span>
 		</button>

@@ -1,49 +1,36 @@
 <?php
+/**
+ * Render callback: Social Profile Links (Global + Persian inline SVGs, Customizer sync, Google Preferred Sources).
+ *
+ * @package ShadcnBlocks
+ */
+
 defined( 'ABSPATH' ) || exit;
+
 shadcn_blocks_enqueue_block_assets();
 
-$links       = is_array( $attributes['links'] ?? null ) ? $attributes['links'] : array();
-$variant     = in_array( $attributes['variant'] ?? 'outline', array( 'outline', 'solid', 'ghost', 'pill' ), true ) ? (string) $attributes['variant'] : 'outline';
-$show_labels = ! empty( $attributes['showLabels'] );
-$align       = in_array( $attributes['align'] ?? 'start', array( 'start', 'center', 'end' ), true ) ? (string) $attributes['align'] : 'start';
-$icon_map    = array(
-	'twitter'  => 'twitter',
-	'linkedin' => 'linkedin',
-	'github'   => 'github',
-	'facebook' => 'facebook',
-	'globe'    => 'globe',
-	'mail'     => 'mail',
-	'phone'    => 'phone',
-	'send'     => 'send',
-);
-
-if ( empty( $links ) ) {
+if ( ! function_exists( 'shadcn_render_social_links' ) ) {
 	return;
 }
 
-$wrapper = get_block_wrapper_attributes(
+$html = shadcn_render_social_links(
 	array(
-		'class'      => 'bcx-slinks bcx-slinks--' . $variant . ' bcx-slinks--' . $align,
-		'aria-label' => __( 'Social profile links', 'shadcn-blocks' ),
+		'use_customizer'         => ! empty( $attributes['useCustomizer'] ),
+		'links'                  => is_array( $attributes['links'] ?? null ) ? $attributes['links'] : array(),
+		'variant'                => (string) ( $attributes['variant'] ?? 'outline' ),
+		'icon_size'              => (int) ( $attributes['iconSize'] ?? 18 ),
+		'show_labels'            => ! empty( $attributes['showLabels'] ),
+		'align'                  => (string) ( $attributes['align'] ?? 'start' ),
+		'show_google_preferred'  => ! empty( $attributes['showGooglePreferred'] ),
+		'google_preferred_url'   => (string) ( $attributes['googlePreferredUrl'] ?? '' ),
+		'google_preferred_label' => (string) ( $attributes['googlePreferredLabel'] ?? '' ),
 	)
 );
+
+if ( '' === $html ) {
+	return;
+}
 ?>
-<ul <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<?php foreach ( $links as $item ) :
-		$net   = sanitize_key( (string) ( $item['network'] ?? 'globe' ) );
-		$icon  = $icon_map[ $net ] ?? 'globe';
-		$label = (string) ( $item['label'] ?? ucfirst( $net ) );
-		$url   = (string) ( $item['url'] ?? '' );
-		if ( '' === $url ) {
-			continue;
-		}
-		$is_ext = 0 === strpos( $url, 'http' );
-		?>
-		<li>
-			<a class="bcx-slinks__a" href="<?php echo esc_url( $url ); ?>" aria-label="<?php echo esc_attr( $label ); ?>"<?php echo $is_ext ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
-				<?php echo shadcn_blocks_render_icon( $icon, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				<?php if ( $show_labels ) : ?><span><?php echo esc_html( $label ); ?></span><?php endif; ?>
-			</a>
-		</li>
-	<?php endforeach; ?>
-</ul>
+<div <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-slinks-wrap' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+</div>

@@ -1,5 +1,5 @@
 <?php
-// Auto-generated block metadata collection manifest (86 blocks).
+// Auto-generated block metadata manifest for wp_register_block_metadata_collection().
 return array(
 	'accordion' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4110,13 +4110,19 @@ Dedicated engineering channel',
 		'title' => 'Social Profile Links',
 		'category' => 'shadcn-blocks',
 		'icon' => 'share',
-		'description' => 'Zero-JS social profile icon links (X, LinkedIn, GitHub, Facebook, Website, Email) with shadcn button variants.',
+		'description' => 'Zero-JS Global & Persian social profile SVG links (X, Telegram, WhatsApp, Instagram, Bale, Eitaa, Aparat, Rubika, Soroush+, Gap, iGap, Virgool, etc.) synced with Customizer + Google Preferred Sources.',
 		'keywords' => array(
 			'social',
 			'social icons',
 			'profiles',
 			'follow',
-			'links'
+			'links',
+			'bale',
+			'eitaa',
+			'aparat',
+			'rubika',
+			'telegram',
+			'google preferred'
 		),
 		'supports' => array(
 			'html' => false,
@@ -4127,11 +4133,15 @@ Dedicated engineering channel',
 			)
 		),
 		'attributes' => array(
+			'useCustomizer' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
 			'links' => array(
 				'type' => 'array',
 				'default' => array(
 					array(
-						'network' => 'twitter',
+						'network' => 'x',
 						'label' => 'X',
 						'url' => 'https://x.com'
 					),
@@ -4151,6 +4161,10 @@ Dedicated engineering channel',
 				'type' => 'string',
 				'default' => 'outline'
 			),
+			'iconSize' => array(
+				'type' => 'number',
+				'default' => 18
+			),
 			'showLabels' => array(
 				'type' => 'boolean',
 				'default' => false
@@ -4158,6 +4172,18 @@ Dedicated engineering channel',
 			'align' => array(
 				'type' => 'string',
 				'default' => 'start'
+			),
+			'showGooglePreferred' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'googlePreferredUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'googlePreferredLabel' => array(
+				'type' => 'string',
+				'default' => ''
 			)
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
@@ -4168,11 +4194,21 @@ Dedicated engineering channel',
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'shadcn-blocks/social-share',
-		'version' => '0.3.0',
+		'version' => '0.9.2',
 		'title' => 'Social Share',
 		'category' => 'shadcn-blocks',
 		'icon' => 'share',
-		'description' => 'Zero-tracking native share URLs (X, LinkedIn, Facebook, WhatsApp, Email) with optional Copy Link.',
+		'description' => 'Zero-tracking native share bar with inline SVGs for Global & Persian networks (X, Telegram, WhatsApp, Bale, Eitaa, Rubika, Soroush+, LinkedIn, Facebook, Reddit, Email), Copy Link, and Google Preferred Sources.',
+		'keywords' => array(
+			'share',
+			'social share',
+			'telegram',
+			'bale',
+			'eitaa',
+			'rubika',
+			'whatsapp',
+			'google preferred'
+		),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
@@ -4195,12 +4231,45 @@ Dedicated engineering channel',
 				'type' => 'string',
 				'default' => 'Share:'
 			),
+			'networks' => array(
+				'type' => 'string',
+				'default' => 'x,telegram,whatsapp,bale,eitaa,linkedin,email'
+			),
+			'variant' => array(
+				'type' => 'string',
+				'default' => 'outline'
+			),
+			'iconSize' => array(
+				'type' => 'number',
+				'default' => 16
+			),
+			'showLabels' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'align' => array(
+				'type' => 'string',
+				'default' => 'start'
+			),
 			'showCopy' => array(
 				'type' => 'boolean',
 				'default' => true
+			),
+			'showGooglePreferred' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'googlePreferredUrl' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'googlePreferredLabel' => array(
+				'type' => 'string',
+				'default' => ''
 			)
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
 		'render' => 'file:./render.php'
 	),
 	'spacer' => array(
@@ -4901,6 +4970,106 @@ Dedicated engineering channel',
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
 		'style' => 'file:./style.css'
+	),
+	'trust-badges' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/trust-badges',
+		'version' => '0.9.2',
+		'title' => 'Trust & Commerce Badges',
+		'category' => 'shadcn-blocks',
+		'icon' => 'shield',
+		'description' => 'Zero-JS lazy-loaded Persian & commerce trust badges (eNamad, Samandehi, ZarinPal, Torob, Emalls, Digikala, Snapp! Pay, Shaparak, Zibal, IDPay, Ecunion) + Google Preferred Sources.',
+		'keywords' => array(
+			'trust',
+			'badges',
+			'enamad',
+			'samandehi',
+			'zarinpal',
+			'torob',
+			'emalls',
+			'digikala',
+			'snapppay',
+			'shaparak',
+			'zibal',
+			'idpay',
+			'ecunion',
+			'google preferred',
+			'اینماد',
+			'ساماندهی',
+			'زرین‌پال',
+			'ترب'
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true
+			)
+		),
+		'attributes' => array(
+			'useCustomizer' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'badges' => array(
+				'type' => 'array',
+				'default' => array(
+					array(
+						'badge' => 'enamad',
+						'label' => '',
+						'sub' => '',
+						'url' => '',
+						'image' => ''
+					),
+					array(
+						'badge' => 'samandehi',
+						'label' => '',
+						'sub' => '',
+						'url' => '',
+						'image' => ''
+					),
+					array(
+						'badge' => 'zarinpal',
+						'label' => '',
+						'sub' => '',
+						'url' => '',
+						'image' => ''
+					),
+					array(
+						'badge' => 'torob',
+						'label' => '',
+						'sub' => '',
+						'url' => '',
+						'image' => ''
+					)
+				)
+			),
+			'layout' => array(
+				'type' => 'string',
+				'default' => 'cards'
+			),
+			'align' => array(
+				'type' => 'string',
+				'default' => 'start'
+			),
+			'grayscale' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'showSub' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'showGooglePreferred' => array(
+				'type' => 'boolean',
+				'default' => false
+			)
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php'
 	),
 	'video-popup' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',

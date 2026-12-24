@@ -18,7 +18,7 @@ Authoritative guide for AI coding agents working inside `wp-content/plugins/shad
 ## 2. Directory & Module Map
 
 - `shadcn-blocks.php` — Plugin bootstrap, activation/deactivation, HPOS/Blocks compatibility declaration, and conditional module loader.
-- `inc/modules.php` — Canonical registry of all **86 blocks** and **11 extension modules** (memoized per request with automatic option-update invalidation).
+- `inc/modules.php` — Canonical registry of all **87 blocks** and **11 extension modules** (memoized per request with automatic option-update invalidation).
 - `inc/blocks.php` — Block category, `wp_register_block_metadata_collection()` manifest registration, `should_load_separate_core_block_assets`, and `table-of-contents` heading anchor filter.
 - `inc/assets.php` — Lazy style/script registration, `shadcn_blocks_get_script_owners()`, editor iframe assets, and gated UCSS safelists.
 - `inc/block-extensions.php` — Global `render_block` extensions (`bcxStylePreset`, `bcxSurface`, responsive visibility, conditional display, scroll animations, 3D tilt, positioning, scoped JIT CSS).
@@ -70,3 +70,5 @@ wp shadcn-blocks cache flush
 
 This repository includes official WordPress agent skills under `.agents/skills/`:
 - `wordpress-router`, `wp-project-triage`, `wp-block-development`, `wp-block-themes`, `wp-patterns`, `wp-interactivity-api`, `wp-performance`, `wp-rest-api`, `wp-wpcli-and-ops`
+
+- Shared load-once module `inc/social-badges.php` (guarded by `SHADCN_SHARED_SOCIAL_BADGES_LOADED`) powers 30 Global + Persian SVG social networks, 11 lazy-loaded Persian/commerce trust badges, Google Preferred Sources, Customizer panel `shadcn_social_badges_panel`, and blocks `social-links`, `social-share`, and `trust-badges` (#87).

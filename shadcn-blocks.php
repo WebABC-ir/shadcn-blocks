@@ -68,6 +68,7 @@ $shadcn_blocks_core_modules = array(
 	'/inc/tokens.php',
 	'/inc/jit-css.php',
 	'/inc/svg-icons.php',
+	'/inc/social-badges.php',
 	'/inc/assets.php',
 	'/inc/blocks.php',
 	'/inc/block-extensions.php',

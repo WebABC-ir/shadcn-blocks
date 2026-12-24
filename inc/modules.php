@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Canonical catalog of all 86 companion & standalone blocks.
+ * Canonical catalog of all 87 companion & standalone blocks.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -162,7 +162,7 @@ function shadcn_blocks_get_block_catalog(): array {
 			'title'       => __( 'Social Share', 'shadcn-blocks' ),
 			'category'    => 'marketing',
 			'js_budget'   => '0 KB / < 0.5 KB',
-			'description' => __( 'Zero-tracking share links (X, LinkedIn, Facebook, WhatsApp, Telegram, Email) + Copy Link.', 'shadcn-blocks' ),
+			'description' => __( 'Zero-tracking inline-SVG share bar for Global & Persian networks (X, Telegram, WhatsApp, Bale, Eitaa, Rubika, Soroush+, LinkedIn, Email) + Copy Link & Google Preferred Sources.', 'shadcn-blocks' ),
 		),
 		'query-grid'          => array(
 			'title'       => __( 'Advanced Query Grid', 'shadcn-blocks' ),
@@ -475,7 +475,13 @@ function shadcn_blocks_get_block_catalog(): array {
 			'title'       => __( 'Social Profile Links', 'shadcn-blocks' ),
 			'category'    => 'marketing',
 			'js_budget'   => '0 KB',
-			'description' => __( 'Zero-JS social profile icon links with solid, outline, ghost, and pill variants.', 'shadcn-blocks' ),
+			'description' => __( 'Zero-JS inline-SVG social profile links for 30 Global & Persian networks (Bale, Eitaa, Aparat, Rubika, Soroush+, etc.) synced with Customizer + Google Preferred Sources.', 'shadcn-blocks' ),
+		),
+		'trust-badges'         => array(
+			'title'       => __( 'Trust & Commerce Badges', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS lazy-loaded Persian & commerce trust badges (eNamad, Samandehi, ZarinPal, Torob, Emalls, Digikala, Snapp! Pay, Shaparak, Zibal, IDPay, Ecunion) + Google Preferred Sources.', 'shadcn-blocks' ),
 		),
 		'reading-time'         => array(
 			'title'       => __( 'Post Meta & Reading Time', 'shadcn-blocks' ),
@@ -550,7 +556,7 @@ function shadcn_blocks_default_blocks_state(): array {
 }
 
 /**
- * Return current enabled/disabled map for all 86 blocks (memoized per request).
+ * Return current enabled/disabled map for all 87 blocks (memoized per request).
  *
  * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, bool>

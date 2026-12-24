@@ -1,0 +1,100 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/trust-badges",
+  "version": "0.9.2",
+  "title": "Trust & Commerce Badges",
+  "category": "shadcn-blocks",
+  "icon": "shield",
+  "description": "Zero-JS lazy-loaded Persian & commerce trust badges (eNamad, Samandehi, ZarinPal, Torob, Emalls, Digikala, Snapp! Pay, Shaparak, Zibal, IDPay, Ecunion) + Google Preferred Sources.",
+  "keywords": [
+    "trust",
+    "badges",
+    "enamad",
+    "samandehi",
+    "zarinpal",
+    "torob",
+    "emalls",
+    "digikala",
+    "snapppay",
+    "shaparak",
+    "zibal",
+    "idpay",
+    "ecunion",
+    "google preferred",
+    "اینماد",
+    "ساماندهی",
+    "زرین‌پال",
+    "ترب"
+  ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "attributes": {
+    "useCustomizer": {
+      "type": "boolean",
+      "default": true
+    },
+    "badges": {
+      "type": "array",
+      "default": [
+        {
+          "badge": "enamad",
+          "label": "",
+          "sub": "",
+          "url": "",
+          "image": ""
+        },
+        {
+          "badge": "samandehi",
+          "label": "",
+          "sub": "",
+          "url": "",
+          "image": ""
+        },
+        {
+          "badge": "zarinpal",
+          "label": "",
+          "sub": "",
+          "url": "",
+          "image": ""
+        },
+        {
+          "badge": "torob",
+          "label": "",
+          "sub": "",
+          "url": "",
+          "image": ""
+        }
+      ]
+    },
+    "layout": {
+      "type": "string",
+      "default": "cards"
+    },
+    "align": {
+      "type": "string",
+      "default": "start"
+    },
+    "grayscale": {
+      "type": "boolean",
+      "default": false
+    },
+    "showSub": {
+      "type": "boolean",
+      "default": true
+    },
+    "showGooglePreferred": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "editorScript": "shadcn-blocks-editor-bundle",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

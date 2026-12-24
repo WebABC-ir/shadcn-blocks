@@ -3,6 +3,7 @@
 
 @layer tokens {
   :root {
+    color-scheme: light;
     --background: oklch(1 0 0);
     --foreground: oklch(0.141 0.005 285.823);
     --card: oklch(1 0 0);
@@ -51,6 +52,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: oklch(0.141 0.005 285.823);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.141 0.005 285.823);
@@ -224,6 +226,12 @@
   [dir="rtl"] {
     --font-sans: var(--wp--preset--font-family--rtl, "Vazirmatn", "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, system-ui, sans-serif);
     --font-heading: var(--font-sans);
+  }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
   }
 }
 

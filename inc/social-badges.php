@@ -1791,7 +1791,7 @@ add_action(
 			$wp_customize->add_control(
 				'shadcn_share_tpl_' . $slug,
 				array(
-					'label'       => sprintf( '%s (%s)', $meta['label'], $meta['label_fa'] ),
+					'label'       => ! empty( $meta['label_fa'] ) ? ! empty( $meta['label_fa'] ) ? sprintf( '%s (%s)', $meta['label'], $meta['label_fa'] ) : (string) ( $meta['label'] ?? $slug ) : (string) ( $meta['label'] ?? $slug ),
 					'description' => __( 'Placeholders: {url}, {title}, {combo}', 'shadcn-blocks' ),
 					'section'     => 'shadcn_share_templates_section',
 					'settings'    => $setting_id,

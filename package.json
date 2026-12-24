@@ -7,12 +7,11 @@
   "scripts": {
     "build:blocks": "wp-scripts build --webpack-src-dir=blocks --output-path=build/blocks",
     "build:extensions": "wp-scripts build src/extensions/index.js --output-path=build/extensions",
-    "build:css": "tailwindcss -i ./assets/css/base.css -o ./build/css/base.css --minify && tailwindcss -i ./assets/css/tokens.css -o ./build/css/tokens.css --minify && tailwindcss -i ./assets/css/admin.css -o ./build/css/admin.css --minify && tailwindcss -i ./assets/css/editor.css -o ./build/css/editor.css --minify && tailwindcss -i ./assets/css/woocommerce-blocks.css -o ./build/css/woocommerce-blocks.css --minify",
+    "build:css": "node scripts/build-css.mjs",
     "build": "npm run build:blocks && npm run build:extensions && npm run build:css",
     "start": "wp-scripts start --webpack-src-dir=blocks --output-path=build/blocks"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^30.0.0",
-    "tailwindcss": "^3.4.17"
+    "@wordpress/scripts": "^30.0.0"
   }
 }

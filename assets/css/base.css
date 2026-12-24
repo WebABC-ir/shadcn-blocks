@@ -263,3 +263,35 @@
 [class^="bcx-"]:focus-visible,[class*=" bcx-"]:focus-visible{outline:2px solid var(--ring,#18181b);outline-offset:2px;}
 @media (prefers-reduced-motion:reduce){[class^="bcx-"],[class*=" bcx-"]{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}
 @media (pointer:coarse){.bcx-btn--sm{min-block-size:2.75rem;min-inline-size:2.75rem;}.bcx-input,.bcx-select,.bcx-textarea{font-size:1rem;}}
+
+/* 2026 Platform Primitives: @starting-style, Popover API, and [data-slot] Hooks */
+@layer components {
+  dialog.bcx-dialog {
+    transition: opacity 0.18s ease, transform 0.18s ease, overlay 0.18s ease allow-discrete, display 0.18s ease allow-discrete;
+  }
+  dialog.bcx-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    dialog.bcx-dialog[open] {
+      opacity: 0;
+      transform: translateY(0.375rem) scale(0.98);
+    }
+  }
+  [popover].bcx-popover {
+    border: 1px solid var(--border);
+    border-radius: var(--bcx-radius, var(--radius, 0.5rem));
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    padding: 0.75rem 1rem;
+    box-shadow: var(--bcx-shadow-md);
+    transition: opacity 0.15s ease, transform 0.15s ease, overlay 0.15s ease allow-discrete, display 0.15s ease allow-discrete;
+  }
+  @starting-style {
+    [popover].bcx-popover:popover-open {
+      opacity: 0;
+      transform: translateY(0.25rem) scale(0.98);
+    }
+  }
+}

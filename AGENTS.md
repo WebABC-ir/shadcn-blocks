@@ -4,7 +4,7 @@ Authoritative guide for AI coding agents working inside `wp-content/plugins/shad
 
 ## 1. Architecture & Core Principles
 
-- **Zero Frontend React Runtime**: Public pages never load React, `@wordpress/element`, or jQuery. All **84 Gutenberg blocks** use `block.json` (`apiVersion: 3`) with server-rendered `render.php` and optional deferred vanilla ES2022+ scripts (`assets/js/*.js` → `build/js/*.js`).
+- **Zero Frontend React Runtime**: Public pages never load React, `@wordpress/element`, or jQuery. All **86 Gutenberg blocks** use `block.json` (`apiVersion: 3`) with server-rendered `render.php` and optional deferred vanilla ES2022+ scripts (`assets/js/*.js` → `build/js/*.js`).
 - **Zero-Payload Modularity (PHP, CSS & JS)**:
   - **PHP**: Disabled blocks are skipped in `inc/blocks.php` without disk stats; optional PHP files are conditionally loaded in `shadcn-blocks.php` (`/inc/dynamic-data.php`, `/inc/forms.php`, `/inc/patterns.php`, `/inc/maintenance.php`, `/inc/abilities-mcp.php`, `/inc/admin.php`, `/inc/cli.php`, and `/inc/woocommerce.php`). Heading anchor injection (`the_content`) only hooks when `table-of-contents` is enabled. Public REST routes in `inc/rest-api.php` and patterns in `inc/patterns.php` are gated per enabled block.
   - **CSS**: Shared primitives live in `build/css/base.css` (11.6 KB minified). Block-specific styles live in per-block `blocks/<slug>/style.css` + `build/blocks/<slug>/style.css` declared via `"style": "file:./style.css"` in `block.json` and `blocks-manifest.php`, paired with `should_load_separate_core_block_assets` (`__return_true`). Disabled or unused blocks ship **0 B** of CSS.
@@ -18,7 +18,7 @@ Authoritative guide for AI coding agents working inside `wp-content/plugins/shad
 ## 2. Directory & Module Map
 
 - `shadcn-blocks.php` — Plugin bootstrap, activation/deactivation, HPOS/Blocks compatibility declaration, and conditional module loader.
-- `inc/modules.php` — Canonical registry of all **84 blocks** and **11 extension modules** (memoized per request with automatic option-update invalidation).
+- `inc/modules.php` — Canonical registry of all **86 blocks** and **11 extension modules** (memoized per request with automatic option-update invalidation).
 - `inc/blocks.php` — Block category, `wp_register_block_metadata_collection()` manifest registration, `should_load_separate_core_block_assets`, and `table-of-contents` heading anchor filter.
 - `inc/assets.php` — Lazy style/script registration, `shadcn_blocks_get_script_owners()`, editor iframe assets, and gated UCSS safelists.
 - `inc/block-extensions.php` — Global `render_block` extensions (`bcxStylePreset`, `bcxSurface`, responsive visibility, conditional display, scroll animations, 3D tilt, positioning, scoped JIT CSS).
@@ -29,7 +29,7 @@ Authoritative guide for AI coding agents working inside `wp-content/plugins/shad
 - `inc/rest-api.php` — `shadcn-blocks/v1` REST endpoints (admin settings/blocks/cache + gated public `/query`, `/form/submit`, `/form/entries`, `/auth/register`).
 - `inc/patterns.php` — 14 Shadcn Basecoat patterns (admin/REST/CLI only; skips any pattern referencing a disabled block).
 - `inc/woocommerce.php` — Loaded on `plugins_loaded` (priority 20) only when WooCommerce is active and the `woocommerce` module is enabled. Dequeues unused WC styles/cart-fragments on non-shop pages, registers Shadcn Block Style Variations on 7 built-in `woocommerce/*` blocks, lazy-enqueues `build/css/woocommerce-blocks.css`, and upgrades `woocommerce/product-sale-badge` to `-XX%`.
-- `inc/admin.php` — Admin Dashboard with category-filterable 84-block manager (showing per-block CSS & JS budgets), live style preview, governance, forms, performance audit, MCP/WP-CLI reference, and JSON import/export.
+- `inc/admin.php` — Admin Dashboard with category-filterable 86-block manager (showing per-block CSS & JS budgets), live style preview, governance, forms, performance audit, MCP/WP-CLI reference, and JSON import/export.
 - `blocks/<slug>/` & `build/blocks/<slug>/` — Source and built block directories (`block.json`, `index.js`, `render.php`, optional `style.css`, and `build/blocks/<slug>/index.asset.php`), indexed by `blocks-manifest.php`.
 
 ## 3. Rules for Adding or Modifying a Block

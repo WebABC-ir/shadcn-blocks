@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Canonical catalog of all 84 companion & standalone blocks.
+ * Canonical catalog of all 86 companion & standalone blocks.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -520,6 +520,19 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '0 KB',
 			'description' => __( 'Zero-JS dynamic single-post Previous & Next article cards with RTL-aware arrows and optional thumbnails.', 'shadcn-blocks' ),
 		),
+
+		'click-to-tweet'       => array(
+			'title'       => __( 'Click to Tweet / Share Quote', 'shadcn-blocks' ),
+			'category'    => 'marketing',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS shareable pull-quote card with 1-click X/Twitter intent link and optional @via attribution.', 'shadcn-blocks' ),
+		),
+		'bar-chart'            => array(
+			'title'       => __( 'Accessible Bar Chart', 'shadcn-blocks' ),
+			'category'    => 'dynamic',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS pure-CSS accessible vertical bar chart with value labels, unit suffix, and semantic color tokens.', 'shadcn-blocks' ),
+		),
 	);
 }
 
@@ -537,7 +550,7 @@ function shadcn_blocks_default_blocks_state(): array {
 }
 
 /**
- * Return current enabled/disabled map for all 84 blocks (memoized per request).
+ * Return current enabled/disabled map for all 86 blocks (memoized per request).
  *
  * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, bool>

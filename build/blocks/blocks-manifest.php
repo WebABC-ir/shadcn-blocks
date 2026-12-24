@@ -1,5 +1,5 @@
 <?php
-// Auto-generated block metadata collection manifest (84 blocks).
+// Auto-generated block metadata collection manifest (86 blocks).
 return array(
 	'accordion' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -441,6 +441,81 @@ return array(
 			)
 		),
 		'textdomain' => 'shadcn-blocks',
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php'
+	),
+	'bar-chart' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/bar-chart',
+		'version' => '0.9.2',
+		'title' => 'Accessible Bar Chart',
+		'category' => 'shadcn-blocks',
+		'icon' => 'chart-bar',
+		'description' => 'Zero-JS pure-CSS accessible vertical bar chart with value labels, unit suffix, and semantic color tokens.',
+		'keywords' => array(
+			'chart',
+			'bar chart',
+			'graph',
+			'data',
+			'analytics',
+			'metrics'
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true
+			)
+		),
+		'attributes' => array(
+			'title' => array(
+				'type' => 'string',
+				'default' => 'Core Web Vitals — Page Weight (KB)'
+			),
+			'caption' => array(
+				'type' => 'string',
+				'default' => 'Lower is faster. Measured on cold mobile cache.'
+			),
+			'unit' => array(
+				'type' => 'string',
+				'default' => 'KB'
+			),
+			'height' => array(
+				'type' => 'number',
+				'default' => 200
+			),
+			'bars' => array(
+				'type' => 'array',
+				'default' => array(
+					array(
+						'label' => 'Shadcn',
+						'value' => 16,
+						'highlight' => true
+					),
+					array(
+						'label' => 'Suite A',
+						'value' => 94,
+						'highlight' => false
+					),
+					array(
+						'label' => 'Suite B',
+						'value' => 148,
+						'highlight' => false
+					),
+					array(
+						'label' => 'Suite C',
+						'value' => 210,
+						'highlight' => false
+					)
+				)
+			)
+		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
 		'render' => 'file:./render.php'
@@ -946,6 +1021,51 @@ return array(
 						)
 					)
 				)
+			)
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php'
+	),
+	'click-to-tweet' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/click-to-tweet',
+		'version' => '0.9.2',
+		'title' => 'Click to Tweet / Share Quote',
+		'category' => 'shadcn-blocks',
+		'icon' => 'twitter',
+		'description' => 'Zero-JS shareable pull-quote card with 1-click X/Twitter intent URL and optional @via attribution.',
+		'keywords' => array(
+			'tweet',
+			'click to tweet',
+			'share quote',
+			'x',
+			'social quote'
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true
+			)
+		),
+		'attributes' => array(
+			'quote' => array(
+				'type' => 'string',
+				'default' => 'Zero frontend React and modular per-block CSS/JS makes WordPress feel instant.'
+			),
+			'via' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'buttonLabel' => array(
+				'type' => 'string',
+				'default' => 'Post on X'
 			)
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',

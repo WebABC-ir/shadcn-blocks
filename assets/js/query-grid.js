@@ -29,6 +29,29 @@
       '&meta=' + encodeURIComponent(showMeta);
   }
 
+  function syncUrlState(wrap, termId) {
+    if (!window.history || typeof window.history.replaceState !== 'function' || typeof URL === 'undefined') return;
+    try {
+      var u = new URL(window.location.href);
+      var searchEl = wrap.querySelector('[data-bcx-q-search]');
+      var sortEl = wrap.querySelector('[data-bcx-q-sort]');
+      var q = searchEl ? searchEl.value.trim() : '';
+      var sort = sortEl ? sortEl.value : (wrap.getAttribute('data-current-sort') || 'date_desc');
+      var t = String(termId || 0);
+
+      if (t && t !== '0') u.searchParams.set('bcx_term', t);
+      else u.searchParams.delete('bcx_term');
+
+      if (q) u.searchParams.set('bcx_q', q);
+      else u.searchParams.delete('bcx_q');
+
+      if (sort && sort !== 'date_desc') u.searchParams.set('bcx_sort', sort);
+      else u.searchParams.delete('bcx_sort');
+
+      window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (err) {}
+  }
+
   function prefetchNextPage(target) {
     var more = target && target.closest ? target.closest('[data-bcx-load-more]') : null;
     if (!more) return;
@@ -47,7 +70,7 @@
 
   var controllers = new WeakMap();
 
-  function fetchGrid(wrap, termId, page, append) {
+  function fetchGrid(wrap, termId, page, append, skipUrlSync) {
     var grid = wrap.querySelector('.bcx-query-grid');
     var url = buildUrl(wrap, termId, page);
     if (!grid || !url) return;
@@ -81,6 +104,7 @@
           grid.innerHTML = '';
           grid.appendChild(p);
         }
+        if (!skipUrlSync) syncUrlState(wrap, termId);
       } else if (html) {
         grid.insertAdjacentHTML('beforeend', html);
       }
@@ -165,4 +189,33 @@
       fetchGrid(wrap, wrap.getAttribute('data-current-term') || '0', 1, false);
     }
   });
+
+  // Hydrate initial filter state from URL query parameters (?bcx_term=&bcx_q=&bcx_sort=)
+  if (typeof URLSearchParams !== 'undefined' && window.location.search) {
+    var params = new URLSearchParams(window.location.search);
+    var initTerm = params.get('bcx_term');
+    var initQ = params.get('bcx_q');
+    var initSort = params.get('bcx_sort');
+    if (initTerm || initQ || initSort) {
+      var firstWrap = document.querySelector('.bcx-query-wrap');
+      if (firstWrap) {
+        if (initQ) {
+          var searchInp = firstWrap.querySelector('[data-bcx-q-search]');
+          if (searchInp) searchInp.value = initQ;
+        }
+        if (initSort) {
+          var sortSel = firstWrap.querySelector('[data-bcx-q-sort]');
+          if (sortSel) sortSel.value = initSort;
+        }
+        if (initTerm) {
+          firstWrap.querySelectorAll('[data-bcx-filter-term]').forEach(function (b) {
+            var match = b.getAttribute('data-bcx-filter-term') === initTerm;
+            b.className = match ? 'bcx-btn bcx-btn--sm' : 'bcx-btn bcx-btn--outline bcx-btn--sm';
+            b.setAttribute('aria-pressed', match ? 'true' : 'false');
+          });
+        }
+        fetchGrid(firstWrap, initTerm || '0', 1, false, true);
+      }
+    }
+  }
 })();

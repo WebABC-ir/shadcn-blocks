@@ -50,13 +50,20 @@ function shadcn_blocks_enqueue_shop_kit_assets(): void {
 		'shadcnShopKit',
 		array(
 			'restUrl'  => esc_url_raw( rest_url( 'shadcn-blocks/v1/wishlist' ) ),
+			'restBase' => esc_url_raw( untrailingslashit( rest_url( 'shadcn-blocks/v1' ) ) ),
 			'nonce'    => wp_create_nonce( 'wp_rest' ),
 			'loggedIn' => is_user_logged_in(),
 			'wishlist' => is_user_logged_in() ? array_map( 'absint', (array) get_user_meta( get_current_user_id(), '_shadcn_wishlist', true ) ) : array(),
+			'currency' => function_exists( 'get_woocommerce_currency_symbol' ) ? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) : '$',
 			'i18n'     => array(
-				'added'   => __( 'Saved to wishlist', 'shadcn-blocks' ),
-				'removed' => __( 'Removed from wishlist', 'shadcn-blocks' ),
-				'close'   => __( 'Dismiss notice', 'shadcn-blocks' ),
+				'added'       => __( 'Saved to wishlist', 'shadcn-blocks' ),
+				'removed'     => __( 'Removed from wishlist', 'shadcn-blocks' ),
+				'close'       => __( 'Dismiss notice', 'shadcn-blocks' ),
+				'bumpAdded'   => __( 'Offer added to your order', 'shadcn-blocks' ),
+				'bumpRemoved' => __( 'Offer removed from your order', 'shadcn-blocks' ),
+				'fbtAdded'    => __( 'Selected items added to cart', 'shadcn-blocks' ),
+				'voteSaved'   => __( 'Thanks for your feedback', 'shadcn-blocks' ),
+				'voteExists'  => __( 'You already voted on this review', 'shadcn-blocks' ),
 			),
 		)
 	);
@@ -384,3 +391,309 @@ function shadcn_blocks_render_dynamic_cart_notice(): void {
 }
 add_action( 'woocommerce_before_cart', 'shadcn_blocks_render_dynamic_cart_notice', 15 );
 add_action( 'woocommerce_before_checkout_form', 'shadcn_blocks_render_dynamic_cart_notice', 15 );
+
+/**
+ * 8. Product Brands Taxonomy (registered only if not already provided by WooCommerce/plugin).
+ */
+function shadcn_blocks_register_product_brand_taxonomy(): void {
+	if ( taxonomy_exists( 'product_brand' ) ) {
+		return;
+	}
+	register_taxonomy(
+		'product_brand',
+		array( 'product' ),
+		array(
+			'labels'            => array(
+				'name'          => __( 'Brands', 'shadcn-blocks' ),
+				'singular_name' => __( 'Brand', 'shadcn-blocks' ),
+				'add_new_item'  => __( 'Add New Brand', 'shadcn-blocks' ),
+				'search_items'  => __( 'Search Brands', 'shadcn-blocks' ),
+			),
+			'public'            => true,
+			'hierarchical'      => true,
+			'show_ui'           => true,
+			'show_in_rest'      => true,
+			'show_admin_column' => true,
+			'rewrite'           => array(
+				'slug'         => 'brand',
+				'with_front'   => false,
+				'hierarchical' => true,
+			),
+		)
+	);
+}
+add_action( 'init', 'shadcn_blocks_register_product_brand_taxonomy', 15 );
+
+/**
+ * Ensure WooCommerce cart/session is initialized in REST API requests.
+ */
+function shadcn_blocks_ensure_wc_cart(): bool {
+	if ( ! function_exists( 'WC' ) ) {
+		return false;
+	}
+	if ( null === WC()->cart && function_exists( 'wc_load_cart' ) ) {
+		wc_load_cart();
+	}
+	return null !== WC()->cart;
+}
+
+/**
+ * 9. Sales Booster — 1-Click Checkout Order Bump.
+ */
+function shadcn_blocks_render_checkout_order_bump(): void {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+		return;
+	}
+	$cfg = get_option( 'shadcn_shop_kit_order_bump', array() );
+	if ( ! is_array( $cfg ) || empty( $cfg['enabled'] ) || empty( $cfg['product_id'] ) ) {
+		return;
+	}
+	$pid     = absint( $cfg['product_id'] );
+	$product = wc_get_product( $pid );
+	if ( ! $product || ! $product->is_purchasable() || ! $product->is_in_stock() ) {
+		return;
+	}
+
+	$in_cart = false;
+	foreach ( WC()->cart->get_cart() as $item ) {
+		if ( (int) ( $item['product_id'] ?? 0 ) === $pid ) {
+			$in_cart = true;
+			break;
+		}
+	}
+
+	$badge    = ! empty( $cfg['badge'] ) ? (string) $cfg['badge'] : __( 'One-Time Offer', 'shadcn-blocks' );
+	$headline = ! empty( $cfg['headline'] ) ? (string) $cfg['headline'] : sprintf( __( 'Add %s to your order', 'shadcn-blocks' ), $product->get_name() );
+	$desc     = ! empty( $cfg['description'] ) ? (string) $cfg['description'] : wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 18 );
+
+	echo '<aside class="bcx-order-bump" aria-label="' . esc_attr__( 'Order bump offer', 'shadcn-blocks' ) . '">';
+	echo '<div class="bcx-order-bump__head"><span class="bcx-order-bump__badge">' . esc_html( $badge ) . '</span><span class="bcx-order-bump__price">' . wp_kses_post( $product->get_price_html() ) . '</span></div>';
+	echo '<label class="bcx-order-bump__label">';
+	echo '<input type="checkbox" class="bcx-order-bump__check" data-bcx-bump-toggle="' . $pid . '"' . checked( $in_cart, true, false ) . ' />';
+	echo '<span class="bcx-order-bump__thumb">' . $product->get_image( array( 56, 56 ) ) . '</span>';
+	echo '<span class="bcx-order-bump__body"><strong>' . esc_html( $headline ) . '</strong>';
+	if ( '' !== $desc ) {
+		echo '<span class="bcx-order-bump__desc">' . esc_html( $desc ) . '</span>';
+	}
+	echo '</span></label></aside>';
+}
+add_action( 'woocommerce_review_order_before_submit', 'shadcn_blocks_render_checkout_order_bump', 15 );
+
+/**
+ * 10. Sales Booster — Frequently Bought Together (uses native WooCommerce Cross-Sells).
+ */
+function shadcn_blocks_render_fbt_bundle(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product || ! $product->is_purchasable() || ! $product->is_in_stock() ) {
+		return;
+	}
+	$cross_ids = array_slice( array_map( 'absint', $product->get_cross_sell_ids() ), 0, 3 );
+	if ( empty( $cross_ids ) ) {
+		return;
+	}
+
+	$bundle = array( $product );
+	foreach ( $cross_ids as $cid ) {
+		$cp = wc_get_product( $cid );
+		if ( $cp && $cp->is_purchasable() && $cp->is_in_stock() && $cp->is_type( 'simple' ) ) {
+			$bundle[] = $cp;
+		}
+	}
+	if ( count( $bundle ) < 2 ) {
+		return;
+	}
+
+	$total = 0.0;
+	echo '<section class="bcx-fbt" data-bcx-fbt aria-label="' . esc_attr__( 'Frequently bought together', 'shadcn-blocks' ) . '">';
+	echo '<h3 class="bcx-fbt__title">' . esc_html__( 'Frequently Bought Together', 'shadcn-blocks' ) . '</h3>';
+	echo '<div class="bcx-fbt__list">';
+	foreach ( $bundle as $idx => $item ) {
+		$price  = (float) wc_get_price_to_display( $item );
+		$total += $price;
+		echo '<label class="bcx-fbt__item">';
+		echo '<input type="checkbox" checked data-bcx-fbt-item="' . (int) $item->get_id() . '" data-price="' . esc_attr( (string) $price ) . '"' . ( 0 === $idx ? ' disabled' : '' ) . ' />';
+		echo '<span class="bcx-fbt__thumb">' . $item->get_image( array( 64, 64 ) ) . '</span>';
+		echo '<span class="bcx-fbt__info"><span class="bcx-fbt__name">' . esc_html( $item->get_name() ) . '</span><span class="bcx-fbt__price">' . wp_kses_post( $item->get_price_html() ) . '</span></span>';
+		echo '</label>';
+	}
+	echo '</div>';
+	echo '<div class="bcx-fbt__footer">';
+	echo '<div class="bcx-fbt__summary">' . esc_html__( 'Total price:', 'shadcn-blocks' ) . ' <strong data-bcx-fbt-total>' . wp_kses_post( wc_price( $total ) ) . '</strong></div>';
+	echo '<button type="button" class="bc-btn bc-btn--primary bcx-fbt__btn" data-bcx-fbt-submit>' . esc_html__( 'Add selected to cart', 'shadcn-blocks' ) . '</button>';
+	echo '</div></section>';
+}
+add_action( 'woocommerce_after_single_product_summary', 'shadcn_blocks_render_fbt_bundle', 12 );
+
+/**
+ * 11. Advanced Reviews — 5-Star Rating Histogram & Helpful Voting.
+ */
+function shadcn_blocks_render_review_histogram(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+	$count = (int) $product->get_review_count();
+	if ( $count < 1 ) {
+		return;
+	}
+	$counts = array(
+		5 => 0,
+		4 => 0,
+		3 => 0,
+		2 => 0,
+		1 => 0,
+	);
+	$reviews = get_comments(
+		array(
+			'post_id' => $product->get_id(),
+			'status'  => 'approve',
+			'type'    => 'review',
+			'fields'  => 'ids',
+		)
+	);
+	foreach ( $reviews as $cid ) {
+		$r = (int) get_comment_meta( (int) $cid, 'rating', true );
+		if ( isset( $counts[ $r ] ) ) {
+			++$counts[ $r ];
+		}
+	}
+	$avg = (float) $product->get_average_rating();
+	echo '<div class="bcx-review-summary" aria-label="' . esc_attr__( 'Rating breakdown', 'shadcn-blocks' ) . '">';
+	echo '<div class="bcx-review-summary__score"><strong>' . esc_html( number_format_i18n( $avg, 1 ) ) . '</strong><span>' . esc_html( sprintf( _n( '%d review', '%d reviews', $count, 'shadcn-blocks' ), $count ) ) . '</span></div>';
+	echo '<div class="bcx-review-summary__bars">';
+	foreach ( $counts as $star => $star_count ) {
+		$pct = $count > 0 ? round( ( $star_count / $count ) * 100 ) : 0;
+		echo '<div class="bcx-review-bar">';
+		echo '<span class="bcx-review-bar__label">' . esc_html( sprintf( __( '%d ★', 'shadcn-blocks' ), $star ) ) . '</span>';
+		echo '<div class="bcx-review-bar__track" role="progressbar" aria-valuenow="' . (int) $pct . '" aria-valuemin="0" aria-valuemax="100"><span class="bcx-review-bar__fill" style="inline-size:' . (int) $pct . '%"></span></div>';
+		echo '<span class="bcx-review-bar__count">' . (int) $star_count . '</span>';
+		echo '</div>';
+	}
+	echo '</div></div>';
+}
+add_action( 'woocommerce_review_before_comment_list', 'shadcn_blocks_render_review_histogram', 10 );
+
+/**
+ * Render Helpful Yes/No voting buttons below each product review.
+ *
+ * @param WP_Comment $comment Review comment object.
+ */
+function shadcn_blocks_render_review_helpful_buttons( WP_Comment $comment ): void {
+	if ( 'review' !== $comment->comment_type ) {
+		return;
+	}
+	$cid  = (int) $comment->comment_ID;
+	$up   = absint( get_comment_meta( $cid, '_shadcn_helpful_up', true ) );
+	$down = absint( get_comment_meta( $cid, '_shadcn_helpful_down', true ) );
+	echo '<div class="bcx-review-helpful" data-bcx-review-id="' . $cid . '">';
+	echo '<span class="bcx-review-helpful__label">' . esc_html__( 'Helpful?', 'shadcn-blocks' ) . '</span>';
+	echo '<button type="button" class="bcx-review-helpful__btn" data-bcx-review-vote="up" data-comment-id="' . $cid . '" aria-pressed="false">' . esc_html__( 'Yes', 'shadcn-blocks' ) . ' (<span data-bcx-vote-count="up">' . $up . '</span>)</button>';
+	echo '<button type="button" class="bcx-review-helpful__btn" data-bcx-review-vote="down" data-comment-id="' . $cid . '" aria-pressed="false">' . esc_html__( 'No', 'shadcn-blocks' ) . ' (<span data-bcx-vote-count="down">' . $down . '</span>)</button>';
+	echo '</div>';
+}
+add_action( 'woocommerce_review_after_comment_text', 'shadcn_blocks_render_review_helpful_buttons', 20 );
+
+/**
+ * Register REST routes for Order Bump, Frequently Bought Together, and Review Voting.
+ */
+function shadcn_blocks_register_shop_kit_booster_rest(): void {
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/order-bump',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! shadcn_blocks_ensure_wc_cart() ) {
+					return new WP_REST_Response( array( 'ok' => false ), 503 );
+				}
+				$pid    = absint( $request->get_param( 'product_id' ) );
+				$action = sanitize_key( (string) $request->get_param( 'action' ) );
+				if ( $pid < 1 ) {
+					return new WP_REST_Response( array( 'ok' => false ), 400 );
+				}
+				$in_cart = false;
+				if ( 'remove' === $action ) {
+					foreach ( WC()->cart->get_cart() as $key => $item ) {
+						if ( (int) ( $item['product_id'] ?? 0 ) === $pid ) {
+							WC()->cart->remove_cart_item( $key );
+						}
+					}
+				} else {
+					WC()->cart->add_to_cart( $pid, 1 );
+					$in_cart = true;
+				}
+				return rest_ensure_response(
+					array(
+						'ok'         => true,
+						'in_cart'    => $in_cart,
+						'cart_count' => (int) WC()->cart->get_cart_contents_count(),
+					)
+				);
+			},
+		)
+	);
+
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/fbt-add',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! shadcn_blocks_ensure_wc_cart() ) {
+					return new WP_REST_Response( array( 'ok' => false ), 503 );
+				}
+				$raw_ids = (array) $request->get_param( 'product_ids' );
+				$ids     = array_values( array_unique( array_filter( array_map( 'absint', $raw_ids ) ) ) );
+				$added   = 0;
+				foreach ( array_slice( $ids, 0, 6 ) as $pid ) {
+					$prod = wc_get_product( $pid );
+					if ( $prod && $prod->is_purchasable() && $prod->is_in_stock() ) {
+						if ( WC()->cart->add_to_cart( $pid, 1 ) ) {
+							++$added;
+						}
+					}
+				}
+				return rest_ensure_response(
+					array(
+						'ok'         => $added > 0,
+						'added'      => $added,
+						'cart_count' => (int) WC()->cart->get_cart_contents_count(),
+					)
+				);
+			},
+		)
+	);
+
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/review-vote',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				$cid  = absint( $request->get_param( 'comment_id' ) );
+				$vote = sanitize_key( (string) $request->get_param( 'vote' ) );
+				if ( $cid < 1 || ! in_array( $vote, array( 'up', 'down' ), true ) ) {
+					return new WP_REST_Response( array( 'ok' => false ), 400 );
+				}
+				$comment = get_comment( $cid );
+				if ( ! $comment || 'review' !== $comment->comment_type || '1' !== (string) $comment->comment_approved ) {
+					return new WP_REST_Response( array( 'ok' => false ), 404 );
+				}
+				$meta_key = 'up' === $vote ? '_shadcn_helpful_up' : '_shadcn_helpful_down';
+				$new_val  = absint( get_comment_meta( $cid, $meta_key, true ) ) + 1;
+				update_comment_meta( $cid, $meta_key, $new_val );
+				return rest_ensure_response(
+					array(
+						'ok'   => true,
+						'up'   => absint( get_comment_meta( $cid, '_shadcn_helpful_up', true ) ),
+						'down' => absint( get_comment_meta( $cid, '_shadcn_helpful_down', true ) ),
+					)
+				);
+			},
+		)
+	);
+}
+add_action( 'rest_api_init', 'shadcn_blocks_register_shop_kit_booster_rest' );

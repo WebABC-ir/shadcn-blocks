@@ -213,6 +213,230 @@ dialog.bcx-shop-dialog::backdrop {
   text-decoration: underline;
 }
 
+/* 6. Checkout Order Bump */
+.bcx-order-bump {
+  margin-block: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius, 0.625rem);
+  border: 1.5px dashed var(--primary, oklch(0.205 0 0));
+  background-color: color-mix(in oklch, var(--accent, oklch(0.97 0 0)) 65%, transparent);
+}
+
+.bcx-order-bump__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 0.625rem;
+}
+
+.bcx-order-bump__badge {
+  display: inline-flex;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--primary, oklch(0.205 0 0));
+  color: var(--primary-foreground, oklch(0.985 0 0));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bcx-order-bump__label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.bcx-order-bump__check {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--primary, oklch(0.205 0 0));
+  flex-shrink: 0;
+}
+
+.bcx-order-bump__thumb img {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: calc(var(--radius, 0.625rem) - 2px);
+  object-fit: cover;
+  display: block;
+}
+
+.bcx-order-bump__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+}
+
+.bcx-order-bump__desc {
+  color: var(--muted-foreground, oklch(0.556 0 0));
+  font-size: 0.8125rem;
+}
+
+/* 7. Frequently Bought Together */
+.bcx-fbt {
+  margin-block: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border, oklch(0.922 0 0));
+  border-radius: var(--radius, 0.625rem);
+  background-color: var(--card, var(--background, oklch(1 0 0)));
+}
+
+.bcx-fbt__title {
+  margin-block: 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.bcx-fbt__list {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.bcx-fbt__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border, oklch(0.922 0 0));
+  border-radius: calc(var(--radius, 0.625rem) - 2px);
+  cursor: pointer;
+}
+
+.bcx-fbt__thumb img {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: calc(var(--radius, 0.625rem) - 4px);
+  object-fit: cover;
+  display: block;
+}
+
+.bcx-fbt__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+}
+
+.bcx-fbt__name {
+  font-weight: 500;
+}
+
+.bcx-fbt__price {
+  color: var(--muted-foreground, oklch(0.556 0 0));
+  font-size: 0.8125rem;
+}
+
+.bcx-fbt__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border, oklch(0.922 0 0));
+}
+
+/* 8. Advanced Reviews Histogram & Helpful Voting */
+.bcx-review-summary {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  margin-block-end: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border, oklch(0.922 0 0));
+  border-radius: var(--radius, 0.625rem);
+  background-color: var(--card, var(--background, oklch(1 0 0)));
+}
+
+@media (max-width: 520px) {
+  .bcx-review-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bcx-review-summary__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bcx-review-summary__score strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.bcx-review-summary__score span {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground, oklch(0.556 0 0));
+}
+
+.bcx-review-summary__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bcx-review-bar {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 2rem;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.bcx-review-bar__track {
+  block-size: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--muted, oklch(0.97 0 0));
+  overflow: hidden;
+}
+
+.bcx-review-bar__fill {
+  display: block;
+  block-size: 100%;
+  border-radius: 9999px;
+  background-color: var(--primary, oklch(0.205 0 0));
+}
+
+.bcx-review-bar__count {
+  text-align: end;
+  color: var(--muted-foreground, oklch(0.556 0 0));
+}
+
+.bcx-review-helpful {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.bcx-review-helpful__label {
+  color: var(--muted-foreground, oklch(0.556 0 0));
+}
+
+.bcx-review-helpful__btn {
+  padding: 0.2rem 0.6rem;
+  border-radius: calc(var(--radius, 0.5rem) - 2px);
+  border: 1px solid var(--border, oklch(0.922 0 0));
+  background: transparent;
+  color: var(--foreground, oklch(0.145 0 0));
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.bcx-review-helpful__btn[aria-pressed="true"] {
+  border-color: var(--primary, oklch(0.205 0 0));
+  background-color: var(--accent, oklch(0.97 0 0));
+  font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bcx-wc-hover-img {
     transition: none;

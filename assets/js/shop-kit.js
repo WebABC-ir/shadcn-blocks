@@ -4,6 +4,8 @@
 
   var cfg = window.shadcnShopKit || {};
   var STORAGE_KEY = 'bcx_wishlist_ids';
+  var VOTE_KEY = 'bcx_review_votes';
+  var restBase = cfg.restBase || (cfg.restUrl ? cfg.restUrl.replace(/\/wishlist\/?$/, '') : '');
 
   // 1. Snackbar toast helper + auto-upgrade of WooCommerce notices
   var stack = null;
@@ -110,5 +112,135 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(currentIds));
       } catch (err) {}
     }
+  });
+
+  // 4. Checkout 1-Click Order Bump
+  document.addEventListener('change', function (e) {
+    var bump = e.target.closest('[data-bcx-bump-toggle]');
+    if (!bump || !restBase || !window.fetch) return;
+    var pid = parseInt(bump.getAttribute('data-bcx-bump-toggle') || '0', 10);
+    if (!pid) return;
+    var action = bump.checked ? 'add' : 'remove';
+    bump.disabled = true;
+
+    fetch(restBase + '/order-bump', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': cfg.nonce || '',
+      },
+      body: JSON.stringify({ product_id: pid, action: action }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          showSnackbar((cfg.i18n && (data.in_cart ? cfg.i18n.bumpAdded : cfg.i18n.bumpRemoved)) || 'Order updated', false);
+          if (window.jQuery) window.jQuery(document.body).trigger('update_checkout');
+          document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
+        }
+      })
+      .catch(function () {})
+      .finally(function () { bump.disabled = false; });
+  });
+
+  // 5. Frequently Bought Together live total + batch add to cart
+  document.addEventListener('change', function (e) {
+    var item = e.target.closest('[data-bcx-fbt-item]');
+    if (!item) return;
+    var fbt = item.closest('[data-bcx-fbt]');
+    if (!fbt) return;
+    var total = 0;
+    fbt.querySelectorAll('[data-bcx-fbt-item]:checked').forEach(function (cb) {
+      total += parseFloat(cb.getAttribute('data-price') || '0') || 0;
+    });
+    var totalEl = fbt.querySelector('[data-bcx-fbt-total]');
+    if (totalEl) {
+      totalEl.textContent = (cfg.currency || '$') + total.toFixed(2);
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var submit = e.target.closest('[data-bcx-fbt-submit]');
+    if (!submit || !restBase || !window.fetch) return;
+    var fbt = submit.closest('[data-bcx-fbt]');
+    if (!fbt) return;
+    var ids = [];
+    fbt.querySelectorAll('[data-bcx-fbt-item]:checked').forEach(function (cb) {
+      var id = parseInt(cb.getAttribute('data-bcx-fbt-item') || '0', 10);
+      if (id > 0) ids.push(id);
+    });
+    if (!ids.length) return;
+
+    submit.disabled = true;
+    fetch(restBase + '/fbt-add', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': cfg.nonce || '',
+      },
+      body: JSON.stringify({ product_ids: ids }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          showSnackbar((cfg.i18n && cfg.i18n.fbtAdded) || 'Selected items added to cart', false);
+          if (window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
+          document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
+        }
+      })
+      .catch(function () {})
+      .finally(function () { submit.disabled = false; });
+  });
+
+  // 6. Helpful Review Voting (with localStorage double-vote guard)
+  function getVotedMap() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(VOTE_KEY) || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-bcx-review-vote]');
+    if (!btn || !restBase || !window.fetch) return;
+    var cid = btn.getAttribute('data-comment-id') || '';
+    var vote = btn.getAttribute('data-bcx-review-vote') || '';
+    if (!cid || (vote !== 'up' && vote !== 'down')) return;
+
+    var voted = getVotedMap();
+    if (voted[cid]) {
+      showSnackbar((cfg.i18n && cfg.i18n.voteExists) || 'Already voted', false);
+      return;
+    }
+
+    btn.disabled = true;
+    fetch(restBase + '/review-vote', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': cfg.nonce || '',
+      },
+      body: JSON.stringify({ comment_id: parseInt(cid, 10), vote: vote }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          var box = btn.closest('[data-bcx-review-id]');
+          if (box) {
+            var upEl = box.querySelector('[data-bcx-vote-count="up"]');
+            var downEl = box.querySelector('[data-bcx-vote-count="down"]');
+            if (upEl) upEl.textContent = String(data.up);
+            if (downEl) downEl.textContent = String(data.down);
+          }
+          btn.setAttribute('aria-pressed', 'true');
+          voted[cid] = vote;
+          try { localStorage.setItem(VOTE_KEY, JSON.stringify(voted)); } catch (err) {}
+          showSnackbar((cfg.i18n && cfg.i18n.voteSaved) || 'Thanks for your feedback', false);
+        }
+      })
+      .catch(function () {})
+      .finally(function () { btn.disabled = false; });
   });
 })();

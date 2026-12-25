@@ -19,11 +19,25 @@ if ( is_singular() ) {
 	$post_id = get_queried_object_id();
 	$pt      = get_post_type( $post_id );
 	if ( 'post' === $pt ) {
-		$cats = get_the_category( $post_id );
-		if ( ! empty( $cats ) ) {
+		$primary = null;
+		foreach ( array( '_yoast_wpseo_primary_category', 'rank_math_primary_category' ) as $meta_key ) {
+			$pid = absint( get_post_meta( $post_id, $meta_key, true ) );
+			if ( $pid > 0 ) {
+				$candidate = get_term( $pid, 'category' );
+				if ( $candidate instanceof WP_Term && ! is_wp_error( $candidate ) ) {
+					$primary = $candidate;
+					break;
+				}
+			}
+		}
+		if ( ! $primary ) {
+			$cats    = get_the_category( $post_id );
+			$primary = ! empty( $cats ) ? $cats[0] : null;
+		}
+		if ( $primary instanceof WP_Term ) {
 			$trail[] = array(
-				'name' => $cats[0]->name,
-				'url'  => (string) get_category_link( $cats[0]->term_id ),
+				'name' => $primary->name,
+				'url'  => (string) get_category_link( $primary->term_id ),
 			);
 		}
 	} elseif ( 'page' === $pt ) {

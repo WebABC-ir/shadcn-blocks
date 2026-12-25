@@ -27,7 +27,7 @@ function shadcn_blocks_register_conversion_cpt(): void {
 			),
 			'public'          => false,
 			'show_ui'         => true,
-			'show_in_menu'    => 'shadcn-blocks',
+			'show_in_menu'    => false,
 			'show_in_rest'    => true,
 			'supports'        => array( 'title', 'editor', 'custom-fields' ),
 			'capability_type' => 'page',

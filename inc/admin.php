@@ -24,8 +24,69 @@ function shadcn_blocks_register_admin_menu(): void {
 		$icon_svg,
 		59
 	);
+
+	$submenus = array(
+		'blocks'      => array( __( 'Blocks', 'shadcn-blocks' ), 'shadcn-blocks' ),
+		'styles'      => array( __( 'Styles & Tokens', 'shadcn-blocks' ), 'shadcn-blocks&tab=styles' ),
+		'extensions'  => array( __( 'Extensions', 'shadcn-blocks' ), 'shadcn-blocks&tab=extensions' ),
+		'conversions' => array( __( 'Conversions', 'shadcn-blocks' ), 'shadcn-blocks&tab=conversions' ),
+		'forms'       => array( __( 'Forms & Entries', 'shadcn-blocks' ), 'shadcn-blocks&tab=forms' ),
+		'shopkit'     => array( __( 'Shop Kit', 'shadcn-blocks' ), 'shadcn-blocks&tab=shopkit' ),
+		'performance' => array( __( 'Performance', 'shadcn-blocks' ), 'shadcn-blocks&tab=performance' ),
+		'mcp'         => array( __( 'MCP & WP-CLI', 'shadcn-blocks' ), 'shadcn-blocks&tab=mcp' ),
+		'io'          => array( __( 'Import / Export', 'shadcn-blocks' ), 'shadcn-blocks&tab=io' ),
+	);
+
+	foreach ( $submenus as $tab_key => list( $label, $slug ) ) {
+		add_submenu_page(
+			'shadcn-blocks',
+			$label . ' — ' . __( 'Shadcn Blocks', 'shadcn-blocks' ),
+			$label,
+			'manage_options',
+			$slug,
+			'shadcn_blocks_render_admin_page'
+		);
+	}
 }
 add_action( 'admin_menu', 'shadcn_blocks_register_admin_menu' );
+
+/**
+ * Keep the active Shadcn Blocks submenu highlighted when on tab URLs or editing a Conversion CPT.
+ *
+ * @param string|null $parent_file Active parent menu slug.
+ * @return string|null
+ */
+function shadcn_blocks_highlight_parent_menu( ?string $parent_file ): ?string {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( $screen && 'shadcn_conversion' === $screen->post_type ) {
+		return 'shadcn-blocks';
+	}
+	return $parent_file;
+}
+add_filter( 'parent_file', 'shadcn_blocks_highlight_parent_menu' );
+
+/**
+ * Highlight the matching Shadcn Blocks submenu entry based on ?tab= or Conversion CPT screen.
+ *
+ * @param string|null $submenu_file Active submenu slug.
+ * @return string|null
+ */
+function shadcn_blocks_highlight_submenu( ?string $submenu_file ): ?string {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( $screen && 'shadcn_conversion' === $screen->post_type ) {
+		return 'shadcn-blocks&tab=conversions';
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( isset( $_GET['page'], $_GET['tab'] ) && 'shadcn-blocks' === $_GET['page'] ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab = sanitize_key( wp_unslash( (string) $_GET['tab'] ) );
+		if ( in_array( $tab, array( 'styles', 'extensions', 'conversions', 'forms', 'shopkit', 'performance', 'mcp', 'io' ), true ) ) {
+			return 'shadcn-blocks&tab=' . $tab;
+		}
+	}
+	return $submenu_file;
+}
+add_filter( 'submenu_file', 'shadcn_blocks_highlight_submenu' );
 
 /**
  * Enqueue admin dashboard CSS only on our plugin admin page.
@@ -73,6 +134,21 @@ function shadcn_blocks_render_admin_page(): void {
 		'rose'    => array( 'label' => 'Rose', 'hex' => '#e11d48' ),
 		'blue'    => array( 'label' => 'Blue', 'hex' => '#2563eb' ),
 		'emerald' => array( 'label' => 'Emerald', 'hex' => '#059669' ),
+	);
+
+	$allowed_tabs = array( 'blocks', 'styles', 'extensions', 'conversions', 'forms', 'shopkit', 'performance', 'mcp', 'io' );
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$req_tab      = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( (string) $_GET['tab'] ) ) : 'blocks';
+	$active_tab   = in_array( $req_tab, $allowed_tabs, true ) ? $req_tab : 'blocks';
+
+	$conversions = get_posts(
+		array(
+			'post_type'      => 'shadcn_conversion',
+			'posts_per_page' => 50,
+			'post_status'    => array( 'publish', 'draft', 'pending', 'future' ),
+			'orderby'        => 'modified',
+			'order'          => 'DESC',
+		)
 	);
 
 	$entries = get_posts(
@@ -131,18 +207,19 @@ function shadcn_blocks_render_admin_page(): void {
 		<div id="bcx-toast-bar" class="notice notice-success is-dismissible" style="display:none;margin-inline:0;"><p></p></div>
 
 		<div class="bcx-admin__tabs" role="tablist">
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="true" data-tab="blocks"><?php echo esc_html( sprintf( __( 'Blocks (%d)', 'shadcn-blocks' ), count( $catalog ) ) ); ?></button>
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="styles"><?php esc_html_e( 'Styles & Tokens', 'shadcn-blocks' ); ?></button>
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="extensions"><?php esc_html_e( 'Extensions & Governance', 'shadcn-blocks' ); ?></button>
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="forms"><?php esc_html_e( 'Forms & Entries', 'shadcn-blocks' ); ?></button>
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="shopkit"><?php esc_html_e( 'Shop Kit', 'shadcn-blocks' ); ?></button>
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="performance"><?php esc_html_e( 'Performance & Lighthouse', 'shadcn-blocks' ); ?></button>
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="mcp"><?php esc_html_e( 'MCP, Abilities & WP-CLI', 'shadcn-blocks' ); ?></button>
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="io"><?php esc_html_e( 'Import / Export', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'blocks' === $active_tab ? 'true' : 'false'; ?>" data-tab="blocks"><?php echo esc_html( sprintf( __( 'Blocks (%d)', 'shadcn-blocks' ), count( $catalog ) ) ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'styles' === $active_tab ? 'true' : 'false'; ?>" data-tab="styles"><?php esc_html_e( 'Styles & Tokens', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'extensions' === $active_tab ? 'true' : 'false'; ?>" data-tab="extensions"><?php esc_html_e( 'Extensions & Governance', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'conversions' === $active_tab ? 'true' : 'false'; ?>" data-tab="conversions"><?php echo esc_html( sprintf( __( 'Conversions (%d)', 'shadcn-blocks' ), count( $conversions ) ) ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'forms' === $active_tab ? 'true' : 'false'; ?>" data-tab="forms"><?php esc_html_e( 'Forms & Entries', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'shopkit' === $active_tab ? 'true' : 'false'; ?>" data-tab="shopkit"><?php esc_html_e( 'Shop Kit', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'performance' === $active_tab ? 'true' : 'false'; ?>" data-tab="performance"><?php esc_html_e( 'Performance & Lighthouse', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'mcp' === $active_tab ? 'true' : 'false'; ?>" data-tab="mcp"><?php esc_html_e( 'MCP, Abilities & WP-CLI', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'io' === $active_tab ? 'true' : 'false'; ?>" data-tab="io"><?php esc_html_e( 'Import / Export', 'shadcn-blocks' ); ?></button>
 		</div>
 
 		<!-- TAB 1: BLOCKS -->
-		<section class="bcx-admin__panel is-active" data-panel="blocks">
+		<section class="bcx-admin__panel<?php echo 'blocks' === $active_tab ? ' is-active' : ''; ?>" data-panel="blocks">
 			<?php
 			$categories = array_values( array_unique( array_map( static fn( array $m ): string => (string) $m['category'], $catalog ) ) );
 			?>
@@ -192,7 +269,7 @@ function shadcn_blocks_render_admin_page(): void {
 		</section>
 
 		<!-- TAB 2: SHADCN STYLES & TOKENS -->
-		<section class="bcx-admin__panel" data-panel="styles">
+		<section class="bcx-admin__panel<?php echo 'styles' === $active_tab ? ' is-active' : ''; ?>" data-panel="styles">
 			<div class="bcx-admin__grid-2">
 				<div class="bcx-admin__card">
 					<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'Official Shadcn Structural Styles', 'shadcn-blocks' ); ?></h2>
@@ -278,7 +355,7 @@ function shadcn_blocks_render_admin_page(): void {
 		</section>
 
 		<!-- TAB 3: EXTENSIONS & GOVERNANCE -->
-		<section class="bcx-admin__panel" data-panel="extensions">
+		<section class="bcx-admin__panel<?php echo 'extensions' === $active_tab ? ' is-active' : ''; ?>" data-panel="extensions">
 			<div class="bcx-admin__card">
 				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'Global Extension Modules', 'shadcn-blocks' ); ?></h2>
 				<table class="bcx-admin__table">
@@ -337,8 +414,62 @@ function shadcn_blocks_render_admin_page(): void {
 			</div>
 		</section>
 
+		<!-- TAB: CONVERSIONS -->
+		<section class="bcx-admin__panel<?php echo 'conversions' === $active_tab ? ' is-active' : ''; ?>" data-panel="conversions">
+			<div class="bcx-admin__card">
+				<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-block-end:1rem;">
+					<div>
+						<h2 style="margin:0;font-size:1.125rem;"><?php esc_html_e( 'Conversions (Popups, Slide-ins, Banners & In-Content)', 'shadcn-blocks' ); ?></h2>
+						<p style="margin:0.25rem 0 0;font-size:0.8125rem;color:var(--muted-foreground);"><?php esc_html_e( 'Zero-bloat native <dialog> popups and logical LTR/RTL slide-ins with scheduling, UTM/referrer targeting, and local beacon counters.', 'shadcn-blocks' ); ?></p>
+					</div>
+					<div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+						<a class="bcx-btn bcx-btn--outline" href="<?php echo esc_url( admin_url( 'edit.php?post_type=shadcn_conversion' ) ); ?>"><?php esc_html_e( 'Manage All', 'shadcn-blocks' ); ?></a>
+						<a class="bcx-btn" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=shadcn_conversion' ) ); ?>"><?php esc_html_e( 'Add New Conversion', 'shadcn-blocks' ); ?></a>
+					</div>
+				</div>
+				<table class="bcx-admin__table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Title', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Type', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Trigger', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Target', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Status', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Impressions / Conversions', 'shadcn-blocks' ); ?></th>
+							<th><?php esc_html_e( 'Actions', 'shadcn-blocks' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php if ( empty( $conversions ) ) : ?>
+							<tr><td colspan="7" style="color:var(--muted-foreground);"><?php esc_html_e( 'No conversions created yet. Click "Add New Conversion" to create your first popup, slide-in, or banner.', 'shadcn-blocks' ); ?></td></tr>
+						<?php else : ?>
+							<?php foreach ( $conversions as $conv ) : ?>
+								<?php
+								$c_type = (string) get_post_meta( $conv->ID, '_bcx_conv_type', true ) ?: 'popup';
+								$c_trig = (string) get_post_meta( $conv->ID, '_bcx_conv_trigger', true ) ?: 'time';
+								$c_targ = (string) get_post_meta( $conv->ID, '_bcx_conv_target', true ) ?: 'all';
+								$c_imp  = (int) get_post_meta( $conv->ID, '_bcx_conv_impressions', true );
+								$c_hit  = (int) get_post_meta( $conv->ID, '_bcx_conv_conversions', true );
+								$c_cvr  = $c_imp > 0 ? number_format( ( $c_hit / $c_imp ) * 100, 1 ) . '%' : '—';
+								?>
+								<tr>
+									<td><strong><a href="<?php echo esc_url( (string) get_edit_post_link( $conv->ID ) ); ?>"><?php echo esc_html( $conv->post_title ?: __( '(Untitled)', 'shadcn-blocks' ) ); ?></a></strong></td>
+									<td><span class="bcx-badge"><?php echo esc_html( str_replace( '_', ' ', ucfirst( $c_type ) ) ); ?></span></td>
+									<td><?php echo esc_html( str_replace( '_', ' ', ucfirst( $c_trig ) ) ); ?></td>
+									<td><?php echo esc_html( str_replace( '_', ' ', ucfirst( $c_targ ) ) ); ?></td>
+									<td><span class="bcx-badge <?php echo 'publish' === $conv->post_status ? 'bcx-badge--primary' : ''; ?>"><?php echo esc_html( ucfirst( $conv->post_status ) ); ?></span></td>
+									<td><?php echo esc_html( sprintf( '%d / %d (%s)', $c_imp, $c_hit, $c_cvr ) ); ?></td>
+									<td><a class="bcx-btn bcx-btn--outline bcx-btn--sm" href="<?php echo esc_url( (string) get_edit_post_link( $conv->ID ) ); ?>"><?php esc_html_e( 'Edit', 'shadcn-blocks' ); ?></a></td>
+								</tr>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
 		<!-- TAB 4: FORMS & ENTRIES -->
-		<section class="bcx-admin__panel" data-panel="forms">
+		<section class="bcx-admin__panel<?php echo 'forms' === $active_tab ? ' is-active' : ''; ?>" data-panel="forms">
 			<div class="bcx-admin__card">
 				<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-block-end:1rem;">
 					<h2 style="margin:0;font-size:1.125rem;"><?php esc_html_e( 'Form Configuration & Recent Entries', 'shadcn-blocks' ); ?></h2>
@@ -391,7 +522,7 @@ function shadcn_blocks_render_admin_page(): void {
 		</section>
 
 		<!-- TAB 4B: SHOP KIT -->
-		<section class="bcx-admin__panel" data-panel="shopkit">
+		<section class="bcx-admin__panel<?php echo 'shopkit' === $active_tab ? ' is-active' : ''; ?>" data-panel="shopkit">
 			<div class="bcx-admin__card">
 				<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-block-end:1rem;">
 					<h2 style="margin:0;font-size:1.125rem;"><?php esc_html_e( 'WooCommerce Shop Kit Settings', 'shadcn-blocks' ); ?></h2>
@@ -552,7 +683,7 @@ function shadcn_blocks_render_admin_page(): void {
 		</section>
 
 		<!-- TAB 5: PERFORMANCE -->
-		<section class="bcx-admin__panel" data-panel="performance">
+		<section class="bcx-admin__panel<?php echo 'performance' === $active_tab ? ' is-active' : ''; ?>" data-panel="performance">
 			<div class="bcx-admin__card">
 				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( '100/100 Lighthouse Asset Budget Audit', 'shadcn-blocks' ); ?></h2>
 				<p style="font-size:0.8125rem;color:var(--muted-foreground);"><?php esc_html_e( 'Pages without Shadcn Blocks load 0 B of plugin CSS and 0 B of plugin JS. Static blocks emit 0 B of JavaScript.', 'shadcn-blocks' ); ?></p>
@@ -597,7 +728,7 @@ function shadcn_blocks_render_admin_page(): void {
 		</section>
 
 		<!-- TAB 6: MCP, ABILITIES & WP-CLI -->
-		<section class="bcx-admin__panel" data-panel="mcp">
+		<section class="bcx-admin__panel<?php echo 'mcp' === $active_tab ? ' is-active' : ''; ?>" data-panel="mcp">
 			<div class="bcx-admin__card">
 				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'WordPress Abilities API, MCP Server & WP-CLI', 'shadcn-blocks' ); ?></h2>
 				<p><strong><?php esc_html_e( 'MCP JSON-RPC 2.0 Endpoint:', 'shadcn-blocks' ); ?></strong> <code><?php echo esc_html( $rest_base . '/mcp' ); ?></code></p>
@@ -615,7 +746,7 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 		</section>
 
 		<!-- TAB 7: IMPORT / EXPORT -->
-		<section class="bcx-admin__panel" data-panel="io">
+		<section class="bcx-admin__panel<?php echo 'io' === $active_tab ? ' is-active' : ''; ?>" data-panel="io">
 			<div class="bcx-admin__card">
 				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'Export / Import Configuration JSON', 'shadcn-blocks' ); ?></h2>
 				<textarea id="bcx-io-json" class="bcx-textarea" rows="10"><?php echo esc_textarea( (string) wp_json_encode( array( 'settings' => $settings, 'blocks' => $enabled_blocks, 'modules' => $modules ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) ); ?></textarea>
@@ -655,6 +786,12 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 				tab.setAttribute('aria-selected', 'true');
 				var panel = root.querySelector('[data-panel="' + tab.dataset.tab + '"]');
 				if (panel) panel.classList.add('is-active');
+				if (window.history && window.history.replaceState) {
+					var url = new URL(window.location.href);
+					if (tab.dataset.tab === 'blocks') { url.searchParams.delete('tab'); }
+					else { url.searchParams.set('tab', tab.dataset.tab); }
+					window.history.replaceState({}, '', url.toString());
+				}
 			});
 		});
 

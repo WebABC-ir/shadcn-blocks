@@ -271,3 +271,119 @@ function shadcn_blocks_register_seo_block_bindings(): void {
 	);
 }
 add_action( 'init', 'shadcn_blocks_register_seo_block_bindings' );
+
+/**
+ * Resolve inline {{tag}} placeholders inside Query Grid inner blocks and dynamic templates.
+ *
+ * Supported tags:
+ * {{post_date}}, {{post_modified}}, {{author_name}}, {{author_avatar}}, {{reading_time}},
+ * {{term_list}}, {{term_list:taxonomy}}, {{comment_count}},
+ * {{wc_price}}, {{wc_sale_badge}}, {{wc_rating}}, {{wc_stock}},
+ * {{meta:field_key}}, {{acf:field_key}}.
+ *
+ * @param string   $content Rendered block HTML.
+ * @param int|null $post_id Optional post ID (defaults to current loop post).
+ * @return string
+ */
+function shadcn_blocks_replace_dynamic_tags( string $content, ?int $post_id = null ): string {
+	if ( false === strpos( $content, '{{' ) ) {
+		return $content;
+	}
+	$pid = $post_id ?? (int) get_the_ID();
+	if ( $pid < 1 ) {
+		return $content;
+	}
+
+	return (string) preg_replace_callback(
+		'/\{\{\s*([a-zA-Z0-9_]+)(?::([a-zA-Z0-9_\-]+))?\s*\}\}/',
+		static function ( array $m ) use ( $pid ): string {
+			$tag = sanitize_key( $m[1] );
+			$arg = isset( $m[2] ) ? sanitize_text_field( $m[2] ) : '';
+
+			switch ( $tag ) {
+				case 'post_date':
+					return esc_html( (string) get_the_date( '', $pid ) );
+				case 'post_modified':
+					return esc_html( (string) get_the_modified_date( '', $pid ) );
+				case 'author_name':
+					return esc_html( (string) get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $pid ) ) );
+				case 'author_avatar':
+					$size = '' !== $arg ? max( 16, min( 128, absint( $arg ) ) ) : 32;
+					return (string) get_avatar( (int) get_post_field( 'post_author', $pid ), $size, '', '', array( 'class' => 'bc-dyn-avatar' ) );
+				case 'reading_time':
+					$raw   = (string) get_post_field( 'post_content', $pid );
+					$text  = trim( wp_strip_all_tags( strip_shortcodes( $raw ) ) );
+					$words = '' === $text ? 0 : count( preg_split( '/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY ) ?: array() );
+					$mins  = max( 1, (int) ceil( $words / 220 ) );
+					return esc_html( sprintf( _n( '%d min read', '%d min read', $mins, 'shadcn-blocks' ), $mins ) );
+				case 'term_list':
+					$tax   = '' !== $arg ? sanitize_key( $arg ) : 'category';
+					$terms = get_the_terms( $pid, $tax );
+					if ( ! is_array( $terms ) || is_wp_error( $terms ) ) {
+						return '';
+					}
+					return esc_html( implode( ', ', wp_list_pluck( $terms, 'name' ) ) );
+				case 'comment_count':
+					return esc_html( (string) get_comments_number( $pid ) );
+				case 'wc_price':
+					if ( function_exists( 'wc_get_product' ) ) {
+						$p = wc_get_product( $pid );
+						return $p instanceof WC_Product ? wp_kses_post( $p->get_price_html() ) : '';
+					}
+					return '';
+				case 'wc_sale_badge':
+					if ( function_exists( 'wc_get_product' ) ) {
+						$p = wc_get_product( $pid );
+						if ( $p instanceof WC_Product && $p->is_on_sale() ) {
+							$reg  = (float) $p->get_regular_price();
+							$sale = (float) $p->get_sale_price();
+							$pct  = ( $reg > 0 && $sale > 0 && $sale < $reg ) ? '-' . (int) round( ( ( $reg - $sale ) / $reg ) * 100 ) . '%' : __( 'Sale', 'shadcn-blocks' );
+							return '<span class="bc-badge bc-badge--destructive">' . esc_html( $pct ) . '</span>';
+						}
+					}
+					return '';
+				case 'wc_rating':
+					if ( function_exists( 'wc_get_product' ) ) {
+						$p = wc_get_product( $pid );
+						return ( $p instanceof WC_Product && (float) $p->get_average_rating() > 0 )
+							? esc_html( number_format_i18n( (float) $p->get_average_rating(), 1 ) . ' ★' )
+							: '';
+					}
+					return '';
+				case 'wc_stock':
+					if ( function_exists( 'wc_get_product' ) ) {
+						$p = wc_get_product( $pid );
+						return $p instanceof WC_Product ? esc_html( $p->is_in_stock() ? __( 'In Stock', 'shadcn-blocks' ) : __( 'Out of Stock', 'shadcn-blocks' ) ) : '';
+					}
+					return '';
+				case 'meta':
+					return '' !== $arg ? esc_html( shadcn_blocks_resolve_dynamic_field( 'post_meta', $arg, $pid ) ) : '';
+				case 'acf':
+					return '' !== $arg ? esc_html( shadcn_blocks_resolve_dynamic_field( 'acf', $arg, $pid ) ) : '';
+			}
+
+			return $m[0];
+		},
+		$content
+	);
+}
+
+/**
+ * Expand inline dynamic tags in rendered blocks (Query Grid inner blocks & dynamic text).
+ *
+ * @param string               $block_content Rendered block HTML.
+ * @param array<string, mixed> $block         Parsed block array.
+ * @param WP_Block|null        $instance      Block instance (provides postId context).
+ * @return string
+ */
+function shadcn_blocks_filter_render_dynamic_tags( string $block_content, array $block, $instance = null ): string {
+	if ( is_admin() || false === strpos( $block_content, '{{' ) ) {
+		return $block_content;
+	}
+	$pid = ( $instance instanceof WP_Block && ! empty( $instance->context['postId'] ) )
+		? (int) $instance->context['postId']
+		: (int) get_the_ID();
+	return shadcn_blocks_replace_dynamic_tags( $block_content, $pid > 0 ? $pid : null );
+}
+add_filter( 'render_block', 'shadcn_blocks_filter_render_dynamic_tags', 15, 3 );
+

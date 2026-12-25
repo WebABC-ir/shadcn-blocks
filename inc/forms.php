@@ -173,6 +173,8 @@ function shadcn_blocks_process_form_submission( array $payload ): array|WP_Error
 		);
 	}
 
+	shadcn_blocks_dispatch_esp_subscriber( $cfg, $settings, $clean );
+
 	return array(
 		'success'  => true,
 		'entry_id' => $entry_id,
@@ -246,6 +248,11 @@ function shadcn_blocks_form_config_from_attributes( array $attributes ): array {
 		'auto_respond' => ! empty( $attributes['autoRespond'] ),
 		'auto_subject' => sanitize_text_field( (string) ( $attributes['autoRespondSubject'] ?? '' ) ),
 		'auto_message' => sanitize_textarea_field( (string) ( $attributes['autoRespondMessage'] ?? '' ) ),
+		'esp_provider' => sanitize_key( (string) ( $attributes['espProvider'] ?? '' ) ),
+		'esp_endpoint' => esc_url_raw( (string) ( $attributes['espEndpoint'] ?? '' ) ),
+		'esp_api_key'  => sanitize_text_field( (string) ( $attributes['espApiKey'] ?? '' ) ),
+		'esp_list_id'  => sanitize_text_field( (string) ( $attributes['espListId'] ?? '' ) ),
+		'esp_tags'     => sanitize_text_field( (string) ( $attributes['espTags'] ?? '' ) ),
 	);
 }
 
@@ -345,4 +352,106 @@ function shadcn_blocks_resolve_form_config( string $form_id, int $post_id = 0 ):
 	}
 
 	return array();
+}
+
+/**
+ * Dispatch a form subscriber to a configured Email Service Provider (Mailchimp, Brevo, ConvertKit).
+ *
+ * @param array<string, mixed>  $cfg      Resolved form configuration.
+ * @param array<string, mixed>  $settings Global plugin settings.
+ * @param array<string, string> $clean    Sanitized form field map.
+ */
+function shadcn_blocks_dispatch_esp_subscriber( array $cfg, array $settings, array $clean ): void {
+	$provider = sanitize_key( (string) ( $cfg['esp_provider'] ?? ( $settings['esp_provider'] ?? '' ) ) );
+	if ( '' === $provider || 'none' === $provider ) {
+		return;
+	}
+
+	$email = '';
+	foreach ( $clean as $k => $v ) {
+		if ( false !== strpos( $k, 'email' ) && is_email( $v ) ) {
+			$email = sanitize_email( $v );
+			break;
+		}
+	}
+	if ( '' === $email ) {
+		return;
+	}
+
+	$api_key  = trim( (string) ( $cfg['esp_api_key'] ?? ( $settings[ 'esp_' . $provider . '_api_key' ] ?? '' ) ) );
+	$list_id  = trim( (string) ( $cfg['esp_list_id'] ?? ( $settings[ 'esp_' . $provider . '_list_id' ] ?? '' ) ) );
+	$endpoint = esc_url_raw( (string) ( $cfg['esp_endpoint'] ?? ( $settings[ 'esp_' . $provider . '_endpoint' ] ?? '' ) ) );
+	$tags     = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $cfg['esp_tags'] ?? '' ) ) ) ) );
+	$name     = sanitize_text_field( (string) ( $clean['name'] ?? ( $clean['first_name'] ?? '' ) ) );
+
+	if ( '' === $api_key || '' === $list_id ) {
+		return;
+	}
+
+	$scheme  = 'https://';
+	$headers = array( 'Content-Type' => 'application/json' );
+	$body    = array();
+
+	if ( 'mailchimp' === $provider ) {
+		$parts = explode( '-', $api_key );
+		$dc    = count( $parts ) > 1 ? sanitize_key( (string) end( $parts ) ) : '';
+		if ( '' === $endpoint && '' !== $dc ) {
+			$endpoint = $scheme . $dc . '.api.mailchimp.com/3.0/lists/' . rawurlencode( $list_id ) . '/members';
+		}
+		$headers['Authorization'] = 'Basic ' . base64_encode( 'anystring:' . $api_key );
+		$body                     = array(
+			'email_address' => $email,
+			'status'        => 'subscribed',
+		);
+		if ( '' !== $name ) {
+			$body['merge_fields'] = array( 'FNAME' => $name );
+		}
+		if ( ! empty( $tags ) ) {
+			$body['tags'] = $tags;
+		}
+	} elseif ( 'brevo' === $provider ) {
+		if ( '' === $endpoint ) {
+			$endpoint = $scheme . 'api.brevo.com/v3/contacts';
+		}
+		$headers['api-key'] = $api_key;
+		$body               = array(
+			'email'         => $email,
+			'listIds'       => array( absint( $list_id ) ),
+			'updateEnabled' => true,
+		);
+		if ( '' !== $name ) {
+			$body['attributes'] = array( 'FIRSTNAME' => $name );
+		}
+	} elseif ( 'convertkit' === $provider ) {
+		if ( '' === $endpoint ) {
+			$endpoint = $scheme . 'api.convertkit.com/v3/forms/' . rawurlencode( $list_id ) . '/subscribe';
+		}
+		$body = array(
+			'api_key' => $api_key,
+			'email'   => $email,
+		);
+		if ( '' !== $name ) {
+			$body['first_name'] = $name;
+		}
+		if ( ! empty( $tags ) ) {
+			$body['tags'] = array_values( array_filter( array_map( 'absint', $tags ) ) );
+		}
+	} else {
+		return;
+	}
+
+	$endpoint = (string) apply_filters( 'shadcn_blocks_esp_endpoint', $endpoint, $provider, $list_id, $cfg );
+	if ( '' === $endpoint || ! wp_http_validate_url( $endpoint ) ) {
+		return;
+	}
+
+	wp_safe_remote_post(
+		$endpoint,
+		array(
+			'timeout'  => 5,
+			'blocking' => false,
+			'headers'  => $headers,
+			'body'     => (string) wp_json_encode( $body ),
+		)
+	);
 }

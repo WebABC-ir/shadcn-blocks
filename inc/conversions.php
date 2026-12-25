@@ -2,7 +2,7 @@
 /**
  * Conversion Engine (Popups, Slide-ins, Banners & In-Content Injections).
  *
- * Cherry-picked from Kadence Conversions: zero-bloat Gutenberg CPT with
+ * Zero-bloat Gutenberg CPT with
  * native <dialog> popups, logical LTR/RTL slide-ins, smart triggers (time,
  * scroll, exit-intent, click, WooCommerce cart), scheduling/targeting rules,
  * and navigator.sendBeacon() local impression/conversion counters.
@@ -388,7 +388,7 @@ function shadcn_blocks_register_conversion_analytics_rest(): void {
 add_action( 'rest_api_init', 'shadcn_blocks_register_conversion_analytics_rest' );
 
 /**
- * Exclude internal non-public Shadcn Blocks CPTs from core, Yoast, and Rank Math XML sitemaps.
+ * Exclude internal non-public Shadcn Blocks CPTs from XML sitemaps.
  *
  * @param array<string, WP_Post_Type> $post_types Sitemap post types.
  * @return array<string, WP_Post_Type>
@@ -402,7 +402,7 @@ function shadcn_blocks_exclude_internal_cpts_from_sitemaps( array $post_types ):
 add_filter( 'wp_sitemaps_post_types', 'shadcn_blocks_exclude_internal_cpts_from_sitemaps' );
 
 /**
- * Exclude internal Shadcn Blocks CPTs from Yoast SEO and Rank Math XML sitemaps.
+ * Exclude internal Shadcn Blocks CPTs from XML sitemaps.
  *
  * @param bool   $excluded  Whether excluded.
  * @param string $post_type Post type slug.

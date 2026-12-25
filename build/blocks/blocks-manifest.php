@@ -1489,7 +1489,7 @@ return array(
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Zero frontend React overhead. 100/100 Lighthouse performance out of the box.'
+				'default' => 'Zero frontend React overhead. Fast, lightweight performance out of the box.'
 			),
 			'primaryLabel' => array(
 				'type' => 'string',
@@ -4493,7 +4493,7 @@ Dedicated engineering channel',
 					array(
 						'number' => '03',
 						'badge' => 'Ship',
-						'title' => '100/100 Lighthouse',
+						'title' => 'Fast & Lightweight',
 						'description' => 'Zero React frontend runtime and deferred vanilla JS.'
 					)
 				)

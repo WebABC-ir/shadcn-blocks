@@ -22,7 +22,7 @@ function shadcn_blocks_get_patterns_catalog(): array {
 		'shadcn-blocks/features-bento-showcase'   => array(
 			'title'       => __( 'Features Bento Showcase', 'shadcn-blocks' ),
 			'description' => __( 'Section with heading and 3-column Shadcn features showcase.', 'shadcn-blocks' ),
-			'content'     => '<!-- wp:shadcn-blocks/section {"surface":"muted","padding":"md"} --><section class="wp-block-shadcn-blocks-section bcx-section bcx-section--surface-muted bcx-section--pad-md"><div class="bcx-section__inner bcx-section__inner--wide"><!-- wp:shadcn-blocks/heading {"eyebrow":"Capabilities","text":"Engineered for 100/100 Lighthouse"} /--><!-- wp:shadcn-blocks/features {"columns":3} /--></div></section><!-- /wp:shadcn-blocks/section -->',
+			'content'     => '<!-- wp:shadcn-blocks/section {"surface":"muted","padding":"md"} --><section class="wp-block-shadcn-blocks-section bcx-section bcx-section--surface-muted bcx-section--pad-md"><div class="bcx-section__inner bcx-section__inner--wide"><!-- wp:shadcn-blocks/heading {"eyebrow":"Capabilities","text":"Engineered for Fast & Lightweight"} /--><!-- wp:shadcn-blocks/features {"columns":3} /--></div></section><!-- /wp:shadcn-blocks/section -->',
 		),
 		'shadcn-blocks/steps-onboarding'          => array(
 			'title'       => __( '3-Step Onboarding Flow', 'shadcn-blocks' ),

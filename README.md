@@ -15,7 +15,7 @@ Designed both as a **companion suite** extending the [Shadcn WP Theme](https://g
   - **Lyra** — Sharp, boxy developer/technical UI (`0px` corners, crisp borders, monospace labels/badges)
   - **Mira** — Ultra-dense dashboard & data-heavy tool layout (`0.35rem` radius, `1.875rem` controls)
   - **Luma** — Breathable, rounded, softly elevated modern OS surfaces (`0.75rem` radius, layered elevation)
-- **Zero React Frontend & 100/100 Lighthouse Architecture:**
+- **Zero React Frontend Architecture:**
   - Pages without `shadcn-blocks/*` blocks ship **0 B** of plugin CSS and **0 B** of plugin JS.
   - Static blocks render server-side (`render.php`) with **0 B** of frontend JS.
   - Interactive blocks conditionally enqueue only their deferred (`strategy: defer`, `in_footer: true`) vanilla JS module.

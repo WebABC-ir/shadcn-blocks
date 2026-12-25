@@ -31,7 +31,7 @@ function shadcn_blocks_register_admin_menu(): void {
 		'extensions'  => array( __( 'Extensions', 'shadcn-blocks' ), 'shadcn-blocks&tab=extensions' ),
 		'conversions' => array( __( 'Conversions', 'shadcn-blocks' ), 'shadcn-blocks&tab=conversions' ),
 		'forms'       => array( __( 'Forms & Entries', 'shadcn-blocks' ), 'shadcn-blocks&tab=forms' ),
-		'shopkit'     => array( __( 'Shop Kit', 'shadcn-blocks' ), 'shadcn-blocks&tab=shopkit' ),
+		'shopkit'     => array( __( 'WooKit', 'shadcn-blocks' ), 'shadcn-blocks&tab=shopkit' ),
 		'performance' => array( __( 'Performance', 'shadcn-blocks' ), 'shadcn-blocks&tab=performance' ),
 		'mcp'         => array( __( 'MCP & WP-CLI', 'shadcn-blocks' ), 'shadcn-blocks&tab=mcp' ),
 		'io'          => array( __( 'Import / Export', 'shadcn-blocks' ), 'shadcn-blocks&tab=io' ),
@@ -212,7 +212,7 @@ function shadcn_blocks_render_admin_page(): void {
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'extensions' === $active_tab ? 'true' : 'false'; ?>" data-tab="extensions"><?php esc_html_e( 'Extensions & Governance', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'conversions' === $active_tab ? 'true' : 'false'; ?>" data-tab="conversions"><?php echo esc_html( sprintf( __( 'Conversions (%d)', 'shadcn-blocks' ), count( $conversions ) ) ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'forms' === $active_tab ? 'true' : 'false'; ?>" data-tab="forms"><?php esc_html_e( 'Forms & Entries', 'shadcn-blocks' ); ?></button>
-			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'shopkit' === $active_tab ? 'true' : 'false'; ?>" data-tab="shopkit"><?php esc_html_e( 'Shop Kit', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'shopkit' === $active_tab ? 'true' : 'false'; ?>" data-tab="shopkit"><?php esc_html_e( 'WooKit', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'performance' === $active_tab ? 'true' : 'false'; ?>" data-tab="performance"><?php esc_html_e( 'Performance & Lighthouse', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'mcp' === $active_tab ? 'true' : 'false'; ?>" data-tab="mcp"><?php esc_html_e( 'MCP, Abilities & WP-CLI', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'io' === $active_tab ? 'true' : 'false'; ?>" data-tab="io"><?php esc_html_e( 'Import / Export', 'shadcn-blocks' ); ?></button>
@@ -521,11 +521,11 @@ function shadcn_blocks_render_admin_page(): void {
 			</div>
 		</section>
 
-		<!-- TAB 4B: SHOP KIT -->
+		<!-- TAB 4B: WOOKIT -->
 		<section class="bcx-admin__panel<?php echo 'shopkit' === $active_tab ? ' is-active' : ''; ?>" data-panel="shopkit">
 			<div class="bcx-admin__card">
 				<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-block-end:1rem;">
-					<h2 style="margin:0;font-size:1.125rem;"><?php esc_html_e( 'WooCommerce Shop Kit Settings', 'shadcn-blocks' ); ?></h2>
+					<h2 style="margin:0;font-size:1.125rem;"><?php esc_html_e( 'WooCommerce WooKit Settings', 'shadcn-blocks' ); ?></h2>
 					<div style="display:flex;gap:0.5rem;">
 						<span class="bcx-badge <?php echo $wc_active ? 'bcx-badge--primary' : ''; ?>"><?php echo $wc_active ? esc_html__( 'WooCommerce Active', 'shadcn-blocks' ) : esc_html__( 'WooCommerce Inactive', 'shadcn-blocks' ); ?></span>
 						<span class="bcx-badge"><?php echo ! empty( $modules['shop-kit'] ) ? esc_html__( 'Module Enabled', 'shadcn-blocks' ) : esc_html__( 'Module Disabled', 'shadcn-blocks' ); ?></span>
@@ -678,14 +678,14 @@ function shadcn_blocks_render_admin_page(): void {
 					</label>
 				</div>
 
-				<button type="button" class="bcx-btn" id="bcx-save-shopkit-btn"><?php esc_html_e( 'Save Shop Kit Settings', 'shadcn-blocks' ); ?></button>
+				<button type="button" class="bcx-btn" id="bcx-save-shopkit-btn"><?php esc_html_e( 'Save WooKit Settings', 'shadcn-blocks' ); ?></button>
 			</div>
 		</section>
 
 		<!-- TAB 5: PERFORMANCE -->
 		<section class="bcx-admin__panel<?php echo 'performance' === $active_tab ? ' is-active' : ''; ?>" data-panel="performance">
 			<div class="bcx-admin__card">
-				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( '100/100 Lighthouse Asset Budget Audit', 'shadcn-blocks' ); ?></h2>
+				<h2 style="margin-top:0;font-size:1.125rem;"><?php esc_html_e( 'Asset Budget Audit', 'shadcn-blocks' ); ?></h2>
 				<p style="font-size:0.8125rem;color:var(--muted-foreground);"><?php esc_html_e( 'Pages without Shadcn Blocks load 0 B of plugin CSS and 0 B of plugin JS. Static blocks emit 0 B of JavaScript.', 'shadcn-blocks' ); ?></p>
 				<table class="bcx-admin__table">
 					<thead>
@@ -989,7 +989,7 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 						optional_phone: document.getElementById('bcx-sk-cf-opt-phone').checked,
 						hide_order_notes: document.getElementById('bcx-sk-cf-notes').checked
 					}
-				}).then(function() { notify('Shop Kit settings saved.'); });
+				}).then(function() { notify('WooKit settings saved.'); });
 			});
 		}
 

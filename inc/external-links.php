@@ -2,7 +2,7 @@
 /**
  * Optional External Link Attributes Processor (WP_HTML_Tag_Processor).
  *
- * Cherry-picked from Rank Math Free (frontend/class-link-attributes.php).
+ * Automatic external link attribute hardening.
  * Opt-in via option `shadcn_blocks_external_links_enabled` (default false).
  *
  * @package ShadcnBlocks

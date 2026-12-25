@@ -738,7 +738,7 @@ function shadcn_blocks_enqueue_block_editor_assets(): void {
 add_action( 'enqueue_block_editor_assets', 'shadcn_blocks_enqueue_block_editor_assets' );
 
 /**
- * LiteSpeed Cache & WP Rocket UCSS Safelist.
+ * CSS Purge Safelist.
  *
  * @param array<int, string> $list Existing safelist selectors.
  * @return array<int, string>

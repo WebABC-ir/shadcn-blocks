@@ -1,8 +1,7 @@
 <?php
 /**
- * WooCommerce Shop Kit Suite (Zero-jQuery, OKLCH, RTL-Native).
+ * WooCommerce WooKit Suite (Zero-jQuery, OKLCH, RTL-Native).
  *
- * Cherry-picked from Kadence Shop Kit:
  * 1. Snackbar WooCommerce Notices (floating OKLCH toasts)
  * 2. Product Size Charts CPT + accessible native <dialog> modal
  * 3. Product Wishlists (guest localStorage + logged-in user meta + [shadcn_wishlist])
@@ -19,7 +18,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Enqueue lightweight Shop Kit CSS & deferred JS on WooCommerce pages.
+ * Enqueue lightweight WooKit CSS & deferred JS on WooCommerce pages.
  */
 function shadcn_blocks_enqueue_shop_kit_assets(): void {
 	if ( is_admin() ) {
@@ -116,7 +115,7 @@ function shadcn_blocks_register_shop_kit_cpts(): void {
 add_action( 'init', 'shadcn_blocks_register_shop_kit_cpts' );
 
 /**
- * Flush cached Shop Kit CPT transients on save/delete/trash.
+ * Flush cached WooKit CPT transients on save/delete/trash.
  *
  * @param int $post_id Changed post ID.
  */

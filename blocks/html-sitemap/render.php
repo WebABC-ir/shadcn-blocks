@@ -2,7 +2,7 @@
 /**
  * Zero-JS Server-Rendered HTML Sitemap Block.
  *
- * Cherry-picked from Rank Math Free (modules/sitemap/html-sitemap/).
+ * Zero-JS semantic HTML sitemap renderer.
  *
  * @package ShadcnBlocks
  */

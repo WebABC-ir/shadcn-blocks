@@ -219,7 +219,6 @@ function shadcn_blocks_resolve_dynamic_field( string $source, string $key, ?int 
 /**
  * Register native WordPress Block Bindings source: shadcn/seo-data (WP 6.5–7.2).
  *
- * Borrowed from SEOPress Pro (BlockBindings/SeoDataSource.php).
  */
 function shadcn_blocks_register_seo_block_bindings(): void {
 	if ( ! function_exists( 'register_block_bindings_source' ) ) {

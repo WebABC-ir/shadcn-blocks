@@ -39,7 +39,7 @@
     },
     "description": {
       "type": "string",
-      "default": "Zero frontend React overhead. 100/100 Lighthouse performance out of the box."
+      "default": "Zero frontend React overhead. Fast, lightweight performance out of the box."
     },
     "primaryLabel": {
       "type": "string",

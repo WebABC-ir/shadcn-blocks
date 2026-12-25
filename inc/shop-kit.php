@@ -896,3 +896,211 @@ function shadcn_blocks_register_ajax_atc_rest(): void {
 	);
 }
 add_action( 'rest_api_init', 'shadcn_blocks_register_ajax_atc_rest' );
+
+/**
+ * 15. Variable Product Price Display ("From $X" / "Up to $X" instead of range).
+ *
+ * @param string     $price   Default HTML price range.
+ * @param WC_Product $product Variable product instance.
+ * @return string
+ */
+function shadcn_blocks_variable_price_format( string $price, $product ): string {
+	$mode = sanitize_key( (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ) );
+	if ( 'range' === $mode || '' === $mode || ! $product instanceof WC_Product_Variable ) {
+		return $price;
+	}
+	$prices = $product->get_variation_prices( true );
+	if ( empty( $prices['price'] ) ) {
+		return $price;
+	}
+	$min_price = (float) current( $prices['price'] );
+	$max_price = (float) end( $prices['price'] );
+	if ( $min_price === $max_price ) {
+		return $price;
+	}
+
+	if ( 'low' === $mode ) {
+		/* translators: %s: formatted lowest variation price */
+		return sprintf( '<span class="bcx-price-prefix">%s</span> %s', esc_html__( 'From', 'shadcn-blocks' ), wc_price( $min_price ) );
+	}
+	if ( 'high' === $mode ) {
+		/* translators: %s: formatted highest variation price */
+		return sprintf( '<span class="bcx-price-prefix">%s</span> %s', esc_html__( 'Up to', 'shadcn-blocks' ), wc_price( $max_price ) );
+	}
+	return $price;
+}
+add_filter( 'woocommerce_variable_price_html', 'shadcn_blocks_variable_price_format', 25, 2 );
+add_filter( 'woocommerce_variable_sale_price_html', 'shadcn_blocks_variable_price_format', 25, 2 );
+
+/**
+ * 16. Zero-jQuery Variation Swatches (accessible radio pills synced to native Woo <select>).
+ *
+ * @param string               $html Default dropdown HTML.
+ * @param array<string, mixed> $args Dropdown arguments.
+ * @return string
+ */
+function shadcn_blocks_variation_swatches_html( string $html, array $args ): string {
+	if ( is_admin() || ! get_option( 'shadcn_shop_kit_swatches_enabled', true ) ) {
+		return $html;
+	}
+	$options   = is_array( $args['options'] ?? null ) ? $args['options'] : array();
+	$product   = $args['product'] ?? null;
+	$attribute = (string) ( $args['attribute'] ?? '' );
+	if ( empty( $options ) || ! $product instanceof WC_Product || '' === $attribute ) {
+		return $html;
+	}
+
+	$selected  = (string) ( $args['selected'] ?? '' );
+	$attr_name = 'attribute_' . sanitize_title( $attribute );
+	$is_tax    = taxonomy_exists( $attribute );
+	$is_color  = false !== stripos( $attribute, 'color' ) || false !== stripos( $attribute, 'colour' );
+
+	$pills = '<div class="bcx-swatches" role="radiogroup" data-bcx-swatch-group="' . esc_attr( $attr_name ) . '" aria-label="' . esc_attr( wc_attribute_label( $attribute, $product ) ) . '">';
+	foreach ( $options as $opt ) {
+		$val   = (string) $opt;
+		$label = $val;
+		$color = '';
+
+		if ( $is_tax ) {
+			$term = get_term_by( 'slug', $val, $attribute );
+			if ( $term instanceof WP_Term ) {
+				$label = $term->name;
+				$color = sanitize_hex_color( (string) get_term_meta( $term->term_id, '_shadcn_swatch_color', true ) ) ?: '';
+			}
+		}
+
+		if ( '' === $color && $is_color && preg_match( '/^[a-z]{3,20}$/i', $val ) ) {
+			$color = strtolower( $val );
+		}
+
+		$checked = ( $selected === $val ) ? 'true' : 'false';
+		$cls     = 'bcx-swatch' . ( '' !== $color ? ' bcx-swatch--color' : '' );
+		$pills  .= '<button type="button" role="radio" class="' . esc_attr( $cls ) . '" data-bcx-swatch-value="' . esc_attr( $val ) . '" aria-checked="' . $checked . '" title="' . esc_attr( $label ) . '">';
+		if ( '' !== $color ) {
+			$pills .= '<span class="bcx-swatch__dot" style="background-color:' . esc_attr( $color ) . ';" aria-hidden="true"></span>';
+		}
+		$pills .= '<span class="bcx-swatch__label">' . esc_html( $label ) . '</span></button>';
+	}
+	$pills .= '</div>';
+
+	return '<div class="bcx-swatch-field">' . $pills . '<div class="bcx-swatch-native">' . $html . '</div></div>';
+}
+add_filter( 'woocommerce_dropdown_variation_attribute_options_html', 'shadcn_blocks_variation_swatches_html', 25, 2 );
+
+/**
+ * 17. Lightweight Variation Gallery (admin field + available variation payload).
+ */
+function shadcn_blocks_variation_gallery_admin_field( int $loop, array $variation_data, WP_Post $variation ): void {
+	$ids = (string) get_post_meta( $variation->ID, '_bcx_variation_gallery_ids', true );
+	woocommerce_wp_text_input(
+		array(
+			'id'          => 'bcx_variation_gallery_ids_' . $loop,
+			'name'        => 'bcx_variation_gallery_ids[' . $loop . ']',
+			'value'       => $ids,
+			'label'       => __( 'Variation Gallery Image IDs', 'shadcn-blocks' ),
+			'placeholder' => __( 'e.g. 102, 105, 118', 'shadcn-blocks' ),
+			'desc_tip'    => true,
+			'description' => __( 'Comma-separated media attachment IDs shown when this variation is selected.', 'shadcn-blocks' ),
+		)
+	);
+}
+add_action( 'woocommerce_product_after_variable_attributes', 'shadcn_blocks_variation_gallery_admin_field', 15, 3 );
+
+/**
+ * Save variation gallery attachment IDs.
+ *
+ * @param int $variation_id Variation post ID.
+ * @param int $loop         Loop index.
+ */
+function shadcn_blocks_save_variation_gallery_ids( int $variation_id, int $loop ): void {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Handled by WooCommerce variation save nonce.
+	if ( ! isset( $_POST['bcx_variation_gallery_ids'][ $loop ] ) ) {
+		return;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$raw   = sanitize_text_field( wp_unslash( (string) $_POST['bcx_variation_gallery_ids'][ $loop ] ) );
+	$clean = implode( ',', array_values( array_unique( array_filter( array_map( 'absint', explode( ',', $raw ) ) ) ) ) );
+	if ( '' !== $clean ) {
+		update_post_meta( $variation_id, '_bcx_variation_gallery_ids', $clean );
+	} else {
+		delete_post_meta( $variation_id, '_bcx_variation_gallery_ids' );
+	}
+}
+add_action( 'woocommerce_save_product_variation', 'shadcn_blocks_save_variation_gallery_ids', 15, 2 );
+
+/**
+ * Attach variation gallery image URLs to WooCommerce variation JSON payload.
+ *
+ * @param array<string, mixed> $data      Variation data array.
+ * @param WC_Product           $product   Parent variable product.
+ * @param WC_Product_Variation $variation Variation instance.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_expose_variation_gallery( array $data, $product, $variation ): array {
+	if ( ! $variation instanceof WC_Product_Variation ) {
+		return $data;
+	}
+	$raw = (string) get_post_meta( $variation->get_id(), '_bcx_variation_gallery_ids', true );
+	if ( '' === $raw ) {
+		return $data;
+	}
+	$gallery = array();
+	foreach ( array_filter( array_map( 'absint', explode( ',', $raw ) ) ) as $att_id ) {
+		$full  = wp_get_attachment_image_url( $att_id, 'woocommerce_single' );
+		$thumb = wp_get_attachment_image_url( $att_id, 'woocommerce_gallery_thumbnail' );
+		if ( $full ) {
+			$gallery[] = array(
+				'id'    => $att_id,
+				'src'   => $full,
+				'thumb' => $thumb ?: $full,
+				'alt'   => (string) get_post_meta( $att_id, '_wp_attachment_image_alt', true ),
+			);
+		}
+	}
+	if ( ! empty( $gallery ) ) {
+		$data['bcx_variation_gallery'] = $gallery;
+	}
+	return $data;
+}
+add_filter( 'woocommerce_available_variation', 'shadcn_blocks_expose_variation_gallery', 20, 3 );
+
+/**
+ * 18. Checkout Field Manager Lite (hide/optionalize non-essential checkout fields).
+ *
+ * @param array<string, array<string, mixed>> $fields WooCommerce checkout fields.
+ * @return array<string, array<string, mixed>>
+ */
+function shadcn_blocks_filter_checkout_fields( array $fields ): array {
+	$cfg = get_option( 'shadcn_shop_kit_checkout_fields', array() );
+	if ( ! is_array( $cfg ) || empty( $cfg ) ) {
+		return $fields;
+	}
+	if ( ! empty( $cfg['hide_company'] ) ) {
+		unset( $fields['billing']['billing_company'], $fields['shipping']['shipping_company'] );
+	}
+	if ( ! empty( $cfg['hide_address_2'] ) ) {
+		unset( $fields['billing']['billing_address_2'], $fields['shipping']['shipping_address_2'] );
+	}
+	if ( ! empty( $cfg['hide_phone'] ) ) {
+		unset( $fields['billing']['billing_phone'] );
+	} elseif ( ! empty( $cfg['optional_phone'] ) && isset( $fields['billing']['billing_phone'] ) ) {
+		$fields['billing']['billing_phone']['required'] = false;
+	}
+	if ( ! empty( $cfg['hide_order_notes'] ) ) {
+		unset( $fields['order']['order_comments'] );
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_checkout_fields', 'shadcn_blocks_filter_checkout_fields', 30 );
+
+/**
+ * Disable order notes section cleanly when hide_order_notes is enabled.
+ */
+function shadcn_blocks_filter_order_notes_enabled( bool $enabled ): bool {
+	$cfg = get_option( 'shadcn_shop_kit_checkout_fields', array() );
+	if ( is_array( $cfg ) && ! empty( $cfg['hide_order_notes'] ) ) {
+		return false;
+	}
+	return $enabled;
+}
+add_filter( 'woocommerce_enable_order_notes_field', 'shadcn_blocks_filter_order_notes_enabled', 30 );

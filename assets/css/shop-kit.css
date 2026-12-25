@@ -437,8 +437,87 @@ dialog.bcx-shop-dialog::backdrop {
   font-weight: 600;
 }
 
+/* 9. Variation Swatches & Variation Gallery Strip */
+.bcx-swatch-native {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bcx-swatch-field {
+  position: relative;
+}
+
+.bcx-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.bcx-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 2.125rem;
+  padding-block: 0.25rem;
+  padding-inline: 0.65rem;
+  border-radius: var(--radius, 0.5rem);
+  border: 1px solid var(--border, oklch(0.922 0 0));
+  background-color: var(--background, oklch(1 0 0));
+  color: var(--foreground, oklch(0.145 0 0));
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.bcx-swatch[aria-checked="true"] {
+  border-color: var(--primary, oklch(0.205 0 0));
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary, oklch(0.205 0 0)) 25%, transparent);
+  background-color: var(--accent, oklch(0.97 0 0));
+}
+
+.bcx-swatch__dot {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklch, var(--foreground, oklch(0.145 0 0)) 20%, transparent);
+  flex-shrink: 0;
+}
+
+.bcx-var-gallery-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.bcx-var-gallery-thumb {
+  padding: 0;
+  border: 1.5px solid var(--border, oklch(0.922 0 0));
+  border-radius: calc(var(--radius, 0.5rem) - 2px);
+  overflow: hidden;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bcx-var-gallery-thumb.is-active {
+  border-color: var(--primary, oklch(0.205 0 0));
+}
+
+.bcx-var-gallery-thumb img {
+  display: block;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  object-fit: cover;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bcx-wc-hover-img {
+  .bcx-wc-hover-img,
+  .bcx-swatch {
     transition: none;
   }
 }

@@ -304,4 +304,77 @@
         submitBtn.removeAttribute('aria-busy');
       });
   });
+
+  // 8. Zero-jQuery Variation Swatches sync with native WooCommerce <select>
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-bcx-swatch-value]') : null;
+    if (!btn) return;
+    var group = btn.closest('[data-bcx-swatch-group]');
+    var field = btn.closest('.bcx-swatch-field');
+    if (!group || !field) return;
+    var sel = field.querySelector('select');
+    if (!sel) return;
+
+    var val = btn.getAttribute('data-bcx-swatch-value') || '';
+    var wasChecked = btn.getAttribute('aria-checked') === 'true';
+    var nextVal = wasChecked ? '' : val;
+
+    sel.value = nextVal;
+    group.querySelectorAll('[data-bcx-swatch-value]').forEach(function (b) {
+      b.setAttribute('aria-checked', b.getAttribute('data-bcx-swatch-value') === nextVal ? 'true' : 'false');
+    });
+
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    if (window.jQuery) window.jQuery(sel).trigger('change');
+  });
+
+  document.addEventListener('click', function (e) {
+    var reset = e.target && e.target.closest ? e.target.closest('.reset_variations') : null;
+    if (!reset) return;
+    var form = reset.closest('form.variations_form');
+    if (!form) return;
+    form.querySelectorAll('[data-bcx-swatch-value]').forEach(function (b) {
+      b.setAttribute('aria-checked', 'false');
+    });
+    var strip = document.querySelector('.bcx-var-gallery-strip');
+    if (strip) strip.remove();
+  });
+
+  // 9. Variation Gallery thumbnail strip swap
+  if (window.jQuery) {
+    window.jQuery(document).on('found_variation', 'form.variations_form', function (_ev, variation) {
+      var existing = document.querySelector('.bcx-var-gallery-strip');
+      if (existing) existing.remove();
+      if (!variation || !Array.isArray(variation.bcx_variation_gallery) || !variation.bcx_variation_gallery.length) return;
+      var gallery = document.querySelector('.woocommerce-product-gallery');
+      if (!gallery) return;
+
+      var strip = document.createElement('div');
+      strip.className = 'bcx-var-gallery-strip';
+      strip.setAttribute('role', 'list');
+      variation.bcx_variation_gallery.forEach(function (img) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bcx-var-gallery-thumb';
+        b.setAttribute('aria-label', img.alt || 'View variation image');
+        var im = document.createElement('img');
+        im.src = img.thumb || img.src;
+        im.alt = img.alt || '';
+        im.loading = 'lazy';
+        b.appendChild(im);
+        b.addEventListener('click', function () {
+          var mainImg = gallery.querySelector('.woocommerce-product-gallery__image img, img.wp-post-image');
+          if (mainImg) {
+            mainImg.src = img.src;
+            mainImg.removeAttribute('srcset');
+          }
+          strip.querySelectorAll('.bcx-var-gallery-thumb').forEach(function (t) {
+            t.classList.toggle('is-active', t === b);
+          });
+        });
+        strip.appendChild(b);
+      });
+      gallery.appendChild(strip);
+    });
+  }
 })();

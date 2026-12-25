@@ -242,18 +242,32 @@ function shadcn_blocks_styles_inline_size_limit( int $limit ): int {
 add_filter( 'styles_inline_size_limit', 'shadcn_blocks_styles_inline_size_limit' );
 
 /**
+ * Check whether the plugin has queued or emitted an explicit LCP image preload on this request.
+ *
+ * @return bool
+ */
+function shadcn_blocks_has_lcp_preload(): bool {
+	return (bool) shadcn_blocks_resource_hint_queue( array( 'type' => 'query_lcp' ) );
+}
+
+/**
  * Queue a single LCP image <link rel="preload"> or third-party <link rel="preconnect">
  * for emission in wp_head (works on FSE block themes where blocks render before wp_head).
  *
  * @param array<string, mixed>|null $entry Preload/preconnect entry or null to flush.
+ * @return bool True when querying LCP state and a preload was queued/emitted.
  */
-function shadcn_blocks_resource_hint_queue( ?array $entry = null ): void {
+function shadcn_blocks_resource_hint_queue( ?array $entry = null ): bool {
 	static $lcp_preload = null;
+	static $lcp_emitted = false;
 	static $preconnects = array();
 	static $hooked      = false;
 
 	if ( is_array( $entry ) ) {
 		$type = (string) ( $entry['type'] ?? '' );
+		if ( 'query_lcp' === $type ) {
+			return $lcp_emitted || ( is_array( $lcp_preload ) && ! empty( $lcp_preload['href'] ) );
+		}
 		if ( 'lcp' === $type && null === $lcp_preload && ! empty( $entry['href'] ) ) {
 			$lcp_preload = $entry;
 		} elseif ( 'preconnect' === $type && ! empty( $entry['origin'] ) ) {
@@ -270,7 +284,7 @@ function shadcn_blocks_resource_hint_queue( ?array $entry = null ): void {
 				2
 			);
 		}
-		return;
+		return false;
 	}
 
 	foreach ( array_keys( $preconnects ) as $origin ) {
@@ -288,7 +302,10 @@ function shadcn_blocks_resource_hint_queue( ?array $entry = null ): void {
 		}
 		echo '<link ' . $attrs . ' />' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped per attribute above.
 		$lcp_preload = false;
+		$lcp_emitted = true;
 	}
+
+	return $lcp_emitted;
 }
 
 /**

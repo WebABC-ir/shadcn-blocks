@@ -119,7 +119,23 @@ function shadcn_blocks_conversion_matches_request( int $post_id ): bool {
 }
 
 /**
- * Fetch matching published conversions for the current request (memoized).
+ * Flush cached published conversion IDs whenever a conversion CPT changes.
+ *
+ * @param int $post_id Changed post ID.
+ */
+function shadcn_blocks_flush_conversion_ids_cache( int $post_id = 0 ): void {
+	if ( $post_id > 0 && 'shadcn_conversion' !== get_post_type( $post_id ) ) {
+		return;
+	}
+	delete_transient( 'shadcn_blocks_conversion_ids' );
+}
+add_action( 'save_post_shadcn_conversion', 'shadcn_blocks_flush_conversion_ids_cache' );
+add_action( 'deleted_post', 'shadcn_blocks_flush_conversion_ids_cache' );
+add_action( 'trashed_post', 'shadcn_blocks_flush_conversion_ids_cache' );
+add_action( 'untrashed_post', 'shadcn_blocks_flush_conversion_ids_cache' );
+
+/**
+ * Fetch matching published conversions for the current request (transient + request memoized).
  *
  * @return WP_Post[]
  */
@@ -133,18 +149,32 @@ function shadcn_blocks_get_active_conversions(): array {
 		return $cached;
 	}
 
-	$posts = get_posts(
-		array(
-			'post_type'      => 'shadcn_conversion',
-			'post_status'    => 'publish',
-			'posts_per_page' => 20,
-			'no_found_rows'  => true,
-		)
-	);
+	$ids = get_transient( 'shadcn_blocks_conversion_ids' );
+	if ( ! is_array( $ids ) ) {
+		$ids = get_posts(
+			array(
+				'post_type'              => 'shadcn_conversion',
+				'post_status'            => 'publish',
+				'posts_per_page'         => 20,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		$ids = array_values( array_map( 'absint', $ids ) );
+		set_transient( 'shadcn_blocks_conversion_ids', $ids, 12 * HOUR_IN_SECONDS );
+	}
+
+	if ( empty( $ids ) ) {
+		$cached = array();
+		return $cached;
+	}
 
 	$matched = array();
-	foreach ( $posts as $post ) {
-		if ( shadcn_blocks_conversion_matches_request( $post->ID ) ) {
+	foreach ( $ids as $post_id ) {
+		$post = get_post( (int) $post_id );
+		if ( $post instanceof WP_Post && 'publish' === $post->post_status && shadcn_blocks_conversion_matches_request( $post->ID ) ) {
 			$matched[] = $post;
 		}
 	}

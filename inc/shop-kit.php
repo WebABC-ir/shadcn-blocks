@@ -115,6 +115,64 @@ function shadcn_blocks_register_shop_kit_cpts(): void {
 add_action( 'init', 'shadcn_blocks_register_shop_kit_cpts' );
 
 /**
+ * Flush cached Shop Kit CPT transients on save/delete/trash.
+ *
+ * @param int $post_id Changed post ID.
+ */
+function shadcn_blocks_flush_shop_kit_cpt_caches( int $post_id = 0 ): void {
+	$type = $post_id > 0 ? get_post_type( $post_id ) : '';
+	if ( '' === $type || 'shadcn_size_chart' === $type ) {
+		delete_transient( 'shadcn_blocks_size_chart_map' );
+	}
+	if ( '' === $type || 'shadcn_product_tab' === $type ) {
+		delete_transient( 'shadcn_blocks_product_tab_ids' );
+	}
+}
+add_action( 'save_post_shadcn_size_chart', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
+add_action( 'save_post_shadcn_product_tab', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
+add_action( 'deleted_post', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
+add_action( 'trashed_post', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
+add_action( 'untrashed_post', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
+
+/**
+ * Return cached product_cat term_id => size chart post_id map.
+ *
+ * @return array<int, int>
+ */
+function shadcn_blocks_get_size_chart_category_map(): array {
+	$map = get_transient( 'shadcn_blocks_size_chart_map' );
+	if ( is_array( $map ) ) {
+		return $map;
+	}
+
+	$map   = array();
+	$ids   = get_posts(
+		array(
+			'post_type'              => 'shadcn_size_chart',
+			'post_status'            => 'publish',
+			'posts_per_page'         => 50,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+		)
+	);
+	foreach ( $ids as $chart_id ) {
+		$terms = wp_get_post_terms( (int) $chart_id, 'product_cat', array( 'fields' => 'ids' ) );
+		if ( ! is_wp_error( $terms ) ) {
+			foreach ( $terms as $term_id ) {
+				$tid = (int) $term_id;
+				if ( ! isset( $map[ $tid ] ) ) {
+					$map[ $tid ] = (int) $chart_id;
+				}
+			}
+		}
+	}
+
+	set_transient( 'shadcn_blocks_size_chart_map', $map, 12 * HOUR_IN_SECONDS );
+	return $map;
+}
+
+/**
  * 2. Render Size Chart trigger + native <dialog> modal on single product pages.
  */
 function shadcn_blocks_render_product_size_chart(): void {
@@ -127,24 +185,21 @@ function shadcn_blocks_render_product_size_chart(): void {
 	$chart    = $chart_id > 0 ? get_post( $chart_id ) : null;
 
 	if ( ! $chart || 'publish' !== $chart->post_status ) {
-		$cats = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'ids' ) );
-		if ( ! is_wp_error( $cats ) && ! empty( $cats ) ) {
-			$found = get_posts(
-				array(
-					'post_type'      => 'shadcn_size_chart',
-					'post_status'    => 'publish',
-					'posts_per_page' => 1,
-					'no_found_rows'  => true,
-					'tax_query'      => array(
-						array(
-							'taxonomy' => 'product_cat',
-							'field'    => 'term_id',
-							'terms'    => $cats,
-						),
-					),
-				)
-			);
-			$chart = $found[0] ?? null;
+		$map = shadcn_blocks_get_size_chart_category_map();
+		if ( ! empty( $map ) ) {
+			$cats = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'ids' ) );
+			if ( ! is_wp_error( $cats ) && ! empty( $cats ) ) {
+				foreach ( $cats as $term_id ) {
+					$tid = (int) $term_id;
+					if ( isset( $map[ $tid ] ) ) {
+						$candidate = get_post( $map[ $tid ] );
+						if ( $candidate instanceof WP_Post && 'publish' === $candidate->post_status ) {
+							$chart = $candidate;
+							break;
+						}
+					}
+				}
+			}
 		}
 	}
 
@@ -175,20 +230,37 @@ function shadcn_blocks_add_global_product_tabs( array $tabs ): array {
 		return $tabs;
 	}
 
-	$cats        = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'ids' ) );
-	$cat_ids     = is_wp_error( $cats ) ? array() : array_map( 'absint', $cats );
-	$global_tabs = get_posts(
-		array(
-			'post_type'      => 'shadcn_product_tab',
-			'post_status'    => 'publish',
-			'posts_per_page' => 10,
-			'orderby'        => 'menu_order',
-			'order'          => 'ASC',
-			'no_found_rows'  => true,
-		)
-	);
+	$tab_ids = get_transient( 'shadcn_blocks_product_tab_ids' );
+	if ( ! is_array( $tab_ids ) ) {
+		$tab_ids = get_posts(
+			array(
+				'post_type'              => 'shadcn_product_tab',
+				'post_status'            => 'publish',
+				'posts_per_page'         => 10,
+				'orderby'                => 'menu_order',
+				'order'                  => 'ASC',
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		$tab_ids = array_values( array_map( 'absint', $tab_ids ) );
+		set_transient( 'shadcn_blocks_product_tab_ids', $tab_ids, 12 * HOUR_IN_SECONDS );
+	}
 
-	foreach ( $global_tabs as $index => $tab_post ) {
+	if ( empty( $tab_ids ) ) {
+		return $tabs;
+	}
+
+	$cats    = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'ids' ) );
+	$cat_ids = is_wp_error( $cats ) ? array() : array_map( 'absint', $cats );
+
+	foreach ( $tab_ids as $index => $tab_id ) {
+		$tab_post = get_post( (int) $tab_id );
+		if ( ! $tab_post instanceof WP_Post || 'publish' !== $tab_post->post_status ) {
+			continue;
+		}
 		$tab_cats = wp_get_post_terms( $tab_post->ID, 'product_cat', array( 'fields' => 'ids' ) );
 		if ( ! is_wp_error( $tab_cats ) && ! empty( $tab_cats ) ) {
 			if ( empty( array_intersect( $cat_ids, array_map( 'absint', $tab_cats ) ) ) ) {

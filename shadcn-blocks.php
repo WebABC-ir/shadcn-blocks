@@ -88,8 +88,14 @@ if ( shadcn_blocks_is_block_enabled( 'form' ) || shadcn_blocks_is_module_enabled
 	shadcn_blocks_require_module( '/inc/forms.php' );
 }
 
-// REST API only executes on rest_api_init (zero frontend overhead); public routes inside are gated per enabled block.
-shadcn_blocks_require_module( '/inc/rest-api.php' );
+// Lazy-load REST API routes on rest_api_init (priority 1) so public HTML pages skip parsing 17.7 KB of PHP.
+add_action(
+	'rest_api_init',
+	static function (): void {
+		shadcn_blocks_require_module( '/inc/rest-api.php' );
+	},
+	1
+);
 
 if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	shadcn_blocks_require_module( '/inc/patterns.php' );
@@ -107,7 +113,12 @@ if ( shadcn_blocks_is_module_enabled( 'conversions' ) ) {
 }
 
 if ( shadcn_blocks_is_module_enabled( 'mcp-abilities' ) ) {
-	shadcn_blocks_require_module( '/inc/abilities-mcp.php' );
+	$shadcn_blocks_load_abilities = static function (): void {
+		shadcn_blocks_require_module( '/inc/abilities-mcp.php' );
+	};
+	add_action( 'rest_api_init', $shadcn_blocks_load_abilities, 1 );
+	add_action( 'wp_abilities_api_categories_init', $shadcn_blocks_load_abilities, 1 );
+	add_action( 'wp_abilities_api_init', $shadcn_blocks_load_abilities, 1 );
 }
 
 if ( is_admin() ) {

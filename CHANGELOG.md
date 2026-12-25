@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.7.1] - 2026-12-17
 
 ### Added
-- Compiled production `build/` assets for all 48 blocks, expanded editor extensions, and minified Tailwind/Basecoat stylesheets.
+- Compiled production `build/` assets for all 48 blocks, expanded editor extensions, and minified Tailwind/Shadcn stylesheets.
 - Updated `README.md`, `CHANGELOG.md`, `AGENTS.md`, and `wpml-config.xml` for full 48-block coverage.
 
 ## [0.7.0] - 2026-12-17
@@ -39,7 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Removed unused `sprintf` guard in `blocks/query-grid/edit.js`.
 
 ### Added
-- Compiled production `build/` assets for initial 30 blocks, global editor extensions, and minified Tailwind/Basecoat stylesheets.
+- Compiled production `build/` assets for initial 30 blocks, global editor extensions, and minified Tailwind/Shadcn stylesheets.
 
 ## [0.4.0] - 2026-12-17
 

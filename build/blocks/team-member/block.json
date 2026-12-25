@@ -39,7 +39,7 @@
     },
     "bio": {
       "type": "string",
-      "default": "Building zero-bloat WordPress experiences with Basecoat and logical CSS."
+      "default": "Building zero-bloat WordPress experiences with Shadcn and logical CSS."
     },
     "avatarUrl": {
       "type": "string",

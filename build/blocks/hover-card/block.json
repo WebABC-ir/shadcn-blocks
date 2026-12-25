@@ -27,7 +27,7 @@
   "attributes": {
     "triggerLabel": {
       "type": "string",
-      "default": "@shadcn-basecoat"
+      "default": "@shadcn-wp"
     },
     "triggerUrl": {
       "type": "string",

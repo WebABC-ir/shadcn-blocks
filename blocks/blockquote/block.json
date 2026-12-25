@@ -6,7 +6,7 @@
   "title": "Editorial Blockquote",
   "category": "shadcn-blocks",
   "icon": "format-quote",
-  "description": "Zero-JS Basecoat editorial pull-quote with border-start, card, or centered variants.",
+  "description": "Zero-JS Shadcn editorial pull-quote with border-start, card, or centered variants.",
   "supports": {
     "html": false,
     "anchor": true,
@@ -27,7 +27,7 @@
   "attributes": {
     "quote": {
       "type": "string",
-      "default": "Basecoat keeps our frontend at zero kilobytes of JavaScript while maintaining full shadcn/ui polish."
+      "default": "Shadcn keeps our frontend at zero kilobytes of JavaScript while maintaining full shadcn/ui polish."
     },
     "author": {
       "type": "string",

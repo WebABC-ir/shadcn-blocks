@@ -650,7 +650,7 @@ return array(
 		'title' => 'Editorial Blockquote',
 		'category' => 'shadcn-blocks',
 		'icon' => 'format-quote',
-		'description' => 'Zero-JS Basecoat editorial pull-quote with border-start, card, or centered variants.',
+		'description' => 'Zero-JS Shadcn editorial pull-quote with border-start, card, or centered variants.',
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
@@ -671,7 +671,7 @@ return array(
 		'attributes' => array(
 			'quote' => array(
 				'type' => 'string',
-				'default' => 'Basecoat keeps our frontend at zero kilobytes of JavaScript while maintaining full shadcn/ui polish.'
+				'default' => 'Shadcn keeps our frontend at zero kilobytes of JavaScript while maintaining full shadcn/ui polish.'
 			),
 			'author' => array(
 				'type' => 'string',
@@ -1929,7 +1929,7 @@ return array(
 					array(
 						'date' => '2027-02-14',
 						'time' => '10:00 AM',
-						'title' => 'Basecoat v1.0 Community Summit',
+						'title' => 'Shadcn WP v1.0 Community Summit',
 						'location' => 'San Francisco / Online',
 						'url' => '#'
 					),
@@ -2534,7 +2534,7 @@ return array(
 		'attributes' => array(
 			'triggerLabel' => array(
 				'type' => 'string',
-				'default' => '@shadcn-basecoat'
+				'default' => '@shadcn-wp'
 			),
 			'triggerUrl' => array(
 				'type' => 'string',
@@ -2696,7 +2696,7 @@ return array(
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Pure Basecoat CSS and inline SVGs with zero icon-font requests.'
+				'default' => 'Pure Shadcn CSS and inline SVGs with zero icon-font requests.'
 			),
 			'linkUrl' => array(
 				'type' => 'string',
@@ -2973,7 +2973,7 @@ return array(
 						'url' => ''
 					),
 					array(
-						'name' => 'Basecoat UI',
+						'name' => 'Shadcn UI',
 						'url' => ''
 					),
 					array(
@@ -3121,7 +3121,7 @@ return array(
 		'title' => 'Shadcn Pagination',
 		'category' => 'shadcn-blocks',
 		'icon' => 'leftright',
-		'description' => 'Zero-JS semantic archive/query pagination styled with Basecoat buttons and RTL-mirrored arrows.',
+		'description' => 'Zero-JS semantic archive/query pagination styled with Shadcn buttons and RTL-mirrored arrows.',
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
@@ -3850,7 +3850,7 @@ Dedicated engineering channel',
 		'title' => 'Section / Container',
 		'category' => 'shadcn-blocks',
 		'icon' => 'align-wide',
-		'description' => 'Zero-JS Basecoat container with max-width, semantic surface, sticky mode, background overlay, and clickable link.',
+		'description' => 'Zero-JS Shadcn container with max-width, semantic surface, sticky mode, background overlay, and clickable link.',
 		'supports' => array(
 			'html' => false,
 			'align' => array(
@@ -4673,7 +4673,7 @@ Dedicated engineering channel',
 			),
 			'bio' => array(
 				'type' => 'string',
-				'default' => 'Building zero-bloat WordPress experiences with Basecoat and logical CSS.'
+				'default' => 'Building zero-bloat WordPress experiences with Shadcn and logical CSS.'
 			),
 			'avatarUrl' => array(
 				'type' => 'string',
@@ -4755,7 +4755,7 @@ Dedicated engineering channel',
 				'type' => 'array',
 				'default' => array(
 					array(
-						'quote' => 'Switching to Basecoat gave us 100/100 mobile Lighthouse scores overnight.',
+						'quote' => 'Switching to Shadcn gave us 100/100 mobile Lighthouse scores overnight.',
 						'author' => 'Maya Lin',
 						'role' => 'CTO, Vercelio',
 						'avatarUrl' => '',
@@ -4884,7 +4884,7 @@ Dedicated engineering channel',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Your Basecoat component changes are live.'
+				'default' => 'Your Shadcn component changes are live.'
 			),
 			'position' => array(
 				'type' => 'string',

@@ -1,8 +1,8 @@
 # Shadcn WP Blocks (`shadcn-blocks`)
 
-A modern WordPress Gutenberg Block Suite plugin delivering the **shadcn/ui** design language and its **6 official structural styles** (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`) via **Basecoat** (Tailwind CSS + CSS Logical Properties + modular vanilla ES2022+ JavaScript) with **zero React runtime on the public frontend** and **zero jQuery dependencies**.
+A modern WordPress Gutenberg Block Suite plugin delivering the **shadcn/ui** design language and its **6 official structural styles** (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`) via **Shadcn** (Tailwind CSS + CSS Logical Properties + modular vanilla ES2022+ JavaScript) with **zero React runtime on the public frontend** and **zero jQuery dependencies**.
 
-Designed both as a **companion suite** extending the [Shadcn WP Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 48 plugin blocks = **73 total Basecoat blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
+Designed both as a **companion suite** extending the [Shadcn WP Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 48 plugin blocks = **73 total Shadcn blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
 
 ---
 
@@ -65,7 +65,7 @@ Designed both as a **companion suite** extending the [Shadcn WP Theme](https://g
 | `shadcn-blocks/popup` | Popup / Trigger Modal | Interactive | `0.79 KB` gz | InnerBlocks modal with Click, Delay, Scroll %, or Exit-Intent triggers |
 | `shadcn-blocks/table-of-contents` | Table of Contents | Navigation | `0 KB` / `0.44 KB` gz | Auto H2–H4 outline with anchor injection and optional scrollspy |
 | `shadcn-blocks/search` | Command Search | Navigation | `0.94 KB` gz | Inline search or `Cmd/Ctrl+K` REST search command palette |
-| `shadcn-blocks/pagination` | Shadcn Pagination | Navigation | `0 KB` | Semantic archive pagination styled with Basecoat buttons & RTL icons |
+| `shadcn-blocks/pagination` | Shadcn Pagination | Navigation | `0 KB` | Semantic archive pagination styled with Shadcn buttons & RTL icons |
 | `shadcn-blocks/cta` | Call to Action | Marketing | `0 KB` | Centered/split conversion banner with eyebrow and dual CTAs |
 | `shadcn-blocks/features` | Features Showcase | Marketing | `0 KB` | Multi-column features & services showcase grid with icons & badges |
 | `shadcn-blocks/steps` | Numbered Steps | Marketing | `0 KB` | Horizontal or vertical numbered process steps & onboarding stepper |

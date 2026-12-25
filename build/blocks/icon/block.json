@@ -47,7 +47,7 @@
     },
     "description": {
       "type": "string",
-      "default": "Pure Basecoat CSS and inline SVGs with zero icon-font requests."
+      "default": "Pure Shadcn CSS and inline SVGs with zero icon-font requests."
     },
     "linkUrl": {
       "type": "string",

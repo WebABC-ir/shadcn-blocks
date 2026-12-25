@@ -6,7 +6,7 @@
   "title": "Section / Container",
   "category": "shadcn-blocks",
   "icon": "align-wide",
-  "description": "Zero-JS Basecoat container with max-width, semantic surface, sticky mode, background overlay, and clickable link.",
+  "description": "Zero-JS Shadcn container with max-width, semantic surface, sticky mode, background overlay, and clickable link.",
   "supports": {
     "html": false,
     "align": [

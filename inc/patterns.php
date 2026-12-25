@@ -15,13 +15,13 @@ defined( 'ABSPATH' ) || exit;
 function shadcn_blocks_get_patterns_catalog(): array {
 	return array(
 		'shadcn-blocks/hero-saas-launch'          => array(
-			'title'       => __( 'Hero SaaS Launch (Basecoat)', 'shadcn-blocks' ),
+			'title'       => __( 'Hero SaaS Launch', 'shadcn-blocks' ),
 			'description' => __( 'Centered launch hero with eyebrow badge, heading, CTA, and logo cloud.', 'shadcn-blocks' ),
 			'content'     => '<!-- wp:shadcn-blocks/section {"surface":"background","padding":"lg"} --><section class="wp-block-shadcn-blocks-section bcx-section bcx-section--surface-background bcx-section--pad-lg"><div class="bcx-section__inner bcx-section__inner--wide"><!-- wp:shadcn-blocks/heading {"tag":"h1","size":"xl","align":"center","eyebrow":"v0.7 Release","text":"Build WordPress UI with zero React bloat","gradient":true} /--><!-- wp:shadcn-blocks/cta {"layout":"centered","surface":"muted"} /--><!-- wp:shadcn-blocks/logo-cloud {"mode":"grid"} /--></div></section><!-- /wp:shadcn-blocks/section -->',
 		),
 		'shadcn-blocks/features-bento-showcase'   => array(
 			'title'       => __( 'Features Bento Showcase', 'shadcn-blocks' ),
-			'description' => __( 'Section with heading and 3-column Basecoat features showcase.', 'shadcn-blocks' ),
+			'description' => __( 'Section with heading and 3-column Shadcn features showcase.', 'shadcn-blocks' ),
 			'content'     => '<!-- wp:shadcn-blocks/section {"surface":"muted","padding":"md"} --><section class="wp-block-shadcn-blocks-section bcx-section bcx-section--surface-muted bcx-section--pad-md"><div class="bcx-section__inner bcx-section__inner--wide"><!-- wp:shadcn-blocks/heading {"eyebrow":"Capabilities","text":"Engineered for 100/100 Lighthouse"} /--><!-- wp:shadcn-blocks/features {"columns":3} /--></div></section><!-- /wp:shadcn-blocks/section -->',
 		),
 		'shadcn-blocks/steps-onboarding'          => array(

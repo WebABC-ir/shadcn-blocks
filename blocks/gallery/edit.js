@@ -76,7 +76,7 @@ export default function Edit({ attributes, setAttributes }) {
       <div {...blockProps}>
         {images.length === 0 ? (
           <div className="bcx-card bcx-card__inner" style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--muted-foreground)' }}>
-            {__('Select images in the inspector to populate the Basecoat gallery.', 'shadcn-blocks')}
+            {__('Select images in the inspector to populate the Shadcn gallery.', 'shadcn-blocks')}
           </div>
         ) : images.map((img, idx) => (
           <figure key={idx} className="bcx-gallery__item" style={layout === 'grid' || layout === 'carousel' ? { aspectRatio } : undefined}>

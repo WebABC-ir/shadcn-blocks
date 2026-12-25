@@ -288,7 +288,7 @@ function shadcn_blocks_get_block_catalog(): array {
 			'title'       => __( 'Shadcn Pagination', 'shadcn-blocks' ),
 			'category'    => 'navigation',
 			'js_budget'   => '0 KB',
-			'description' => __( 'Semantic archive pagination styled with Basecoat buttons and RTL-mirrored icons.', 'shadcn-blocks' ),
+			'description' => __( 'Semantic archive pagination styled with Shadcn buttons and RTL-mirrored icons.', 'shadcn-blocks' ),
 		),
 		'menu-list'           => array(
 			'title'       => __( 'Food / Service Menu List', 'shadcn-blocks' ),

@@ -34,7 +34,7 @@
       "type": "array",
       "default": [
         {
-          "quote": "Switching to Basecoat gave us 100/100 mobile Lighthouse scores overnight.",
+          "quote": "Switching to Shadcn gave us 100/100 mobile Lighthouse scores overnight.",
           "author": "Maya Lin",
           "role": "CTO, Vercelio",
           "avatarUrl": "",

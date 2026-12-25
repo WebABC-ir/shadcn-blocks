@@ -1,4 +1,4 @@
-/* Shadcn / Basecoat Standalone Design Tokens — shadcn/ui v4 OKLCH + @layer Cascade (LTR & RTL Native) */
+/* Shadcn Standalone Design Tokens — shadcn/ui v4 OKLCH + @layer Cascade (LTR & RTL Native) */
 @layer tokens, base, components, styles, utilities;
 
 @layer tokens {

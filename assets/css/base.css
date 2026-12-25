@@ -1,7 +1,7 @@
 @layer tokens, base, components, styles, utilities;
 
 @layer components {
-/* Shared Basecoat Primitives (Core, Always Needed Only When Any Block Renders) */
+/* Shared Shadcn Primitives (Core, Always Needed Only When Any Block Renders) */
 .bcx-btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;white-space:nowrap;border-radius:var(--bcx-btn-radius,var(--radius,0.5rem));font-size:var(--bcx-control-fs,0.875rem);font-weight:500;line-height:1.25;min-block-size:var(--bcx-control-h,2.5rem);padding-inline:var(--bcx-control-px,1rem);border:1px solid transparent;background-color:var(--primary);color:var(--primary-foreground);cursor:pointer;text-decoration:none;box-shadow:var(--bcx-shadow-sm);transition:background-color .15s ease,color .15s ease,border-color .15s ease,opacity .15s ease,box-shadow .15s ease,transform .1s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 .bcx-btn:hover{opacity:0.92;}
 .bcx-btn:active:not(:disabled):not([aria-disabled="true"]):not([data-disabled="true"]){transform:scale(0.97);}

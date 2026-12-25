@@ -351,8 +351,10 @@ a.bcx-btn--destructive,a.bcx-btn--destructive:visited{color:var(--destructive-fo
 a.bcx-btn--outline,a.bcx-btn--outline:visited,a.bcx-btn--ghost,a.bcx-btn--ghost:visited{color:var(--foreground);}
 a.bcx-btn--outline:hover,a.bcx-btn--ghost:hover{color:var(--accent-foreground);}
 
-/* Modern Web Guidance: typography balance, scrollbar stability, and container-aware cards */
+/* Modern Web Guidance: typography balance, scrollbar stability, view transitions, and container-aware cards */
 :root{scrollbar-gutter:stable;}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto;}}
+.bcx-qgrid > .bcx-qcard,.bcx-wc-grid > .bcx-wc-card{content-visibility:auto;contain-intrinsic-size:auto 320px;}
 .bcx-heading,.bcx-card h2,.bcx-card h3{text-wrap:balance;}
 .bcx-card p{text-wrap:pretty;}
 .bcx-qcard,.bcx-wc-card{container-type:inline-size;}

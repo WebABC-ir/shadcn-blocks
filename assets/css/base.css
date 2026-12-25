@@ -350,3 +350,13 @@ a.bcx-btn--secondary,a.bcx-btn--secondary:visited{color:var(--secondary-foregrou
 a.bcx-btn--destructive,a.bcx-btn--destructive:visited{color:var(--destructive-foreground);}
 a.bcx-btn--outline,a.bcx-btn--outline:visited,a.bcx-btn--ghost,a.bcx-btn--ghost:visited{color:var(--foreground);}
 a.bcx-btn--outline:hover,a.bcx-btn--ghost:hover{color:var(--accent-foreground);}
+
+/* Modern Web Guidance: typography balance, scrollbar stability, and container-aware cards */
+:root{scrollbar-gutter:stable;}
+.bcx-heading,.bcx-card h2,.bcx-card h3{text-wrap:balance;}
+.bcx-card p{text-wrap:pretty;}
+.bcx-qcard,.bcx-wc-card{container-type:inline-size;}
+@container (max-width:240px){
+  .bcx-qcard .bcx-card__inner,.bcx-wc-card .bcx-card__inner{padding:0.75rem;}
+  .bcx-qcard__title,.bcx-wc-card__title{font-size:0.9375rem;}
+}

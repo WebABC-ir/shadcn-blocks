@@ -47,10 +47,16 @@ function shadcn_blocks_register_conversion_cpt(): void {
 		'_bcx_conv_auth'          => 'string',  // any | logged_in | logged_out
 		'_bcx_conv_device'        => 'string',  // all | desktop | mobile
 		'_bcx_conv_min_cart'      => 'number',  // optional WooCommerce cart subtotal threshold
-		'_bcx_conv_starts'        => 'string',  // optional YYYY-MM-DD HH:MM
-		'_bcx_conv_expires'       => 'string',  // optional YYYY-MM-DD HH:MM
-		'_bcx_conv_impressions'   => 'integer',
-		'_bcx_conv_conversions'   => 'integer',
+		'_bcx_conv_starts'            => 'string',  // optional YYYY-MM-DD HH:MM
+		'_bcx_conv_expires'           => 'string',  // optional YYYY-MM-DD HH:MM
+		'_bcx_conv_recurring_days'    => 'string',  // comma-separated weekday slugs e.g. mon,fri,sat,sun
+		'_bcx_conv_recurring_start'   => 'string',  // optional HH:MM daily window start
+		'_bcx_conv_recurring_stop'    => 'string',  // optional HH:MM daily window end
+		'_bcx_conv_utm_param'         => 'string',  // optional query match e.g. utm_source=newsletter
+		'_bcx_conv_referrer'          => 'string',  // optional HTTP_REFERER substring match
+		'_bcx_conv_suppress_converted' => 'boolean', // hide permanently after conversion
+		'_bcx_conv_impressions'       => 'integer',
+		'_bcx_conv_conversions'       => 'integer',
 	);
 
 	foreach ( $meta_fields as $key => $type ) {
@@ -86,6 +92,53 @@ function shadcn_blocks_conversion_matches_request( int $post_id ): bool {
 	}
 	if ( '' !== $expires && strtotime( $expires ) < $now ) {
 		return false;
+	}
+
+	$rec_days = trim( (string) get_post_meta( $post_id, '_bcx_conv_recurring_days', true ) );
+	if ( '' !== $rec_days ) {
+		$allowed_days = array_map( 'strtolower', array_map( 'trim', explode( ',', $rec_days ) ) );
+		$today_slug   = strtolower( wp_date( 'D', $now ) );
+		$today_num    = (string) wp_date( 'w', $now );
+		if ( ! in_array( $today_slug, $allowed_days, true ) && ! in_array( $today_num, $allowed_days, true ) ) {
+			return false;
+		}
+	}
+
+	$rec_start = trim( (string) get_post_meta( $post_id, '_bcx_conv_recurring_start', true ) );
+	$rec_stop  = trim( (string) get_post_meta( $post_id, '_bcx_conv_recurring_stop', true ) );
+	if ( '' !== $rec_start || '' !== $rec_stop ) {
+		$hhmm = wp_date( 'H:i', $now );
+		if ( '' !== $rec_start && $hhmm < $rec_start ) {
+			return false;
+		}
+		if ( '' !== $rec_stop && $hhmm > $rec_stop ) {
+			return false;
+		}
+	}
+
+	$utm = trim( (string) get_post_meta( $post_id, '_bcx_conv_utm_param', true ) );
+	if ( '' !== $utm ) {
+		$parts = explode( '=', $utm, 2 );
+		$qkey  = sanitize_key( $parts[0] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( '' === $qkey || ! isset( $_GET[ $qkey ] ) ) {
+			return false;
+		}
+		if ( 2 === count( $parts ) && '' !== $parts[1] ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$qval = sanitize_text_field( wp_unslash( (string) $_GET[ $qkey ] ) );
+			if ( 0 !== strcasecmp( $qval, trim( $parts[1] ) ) ) {
+				return false;
+			}
+		}
+	}
+
+	$ref_match = trim( (string) get_post_meta( $post_id, '_bcx_conv_referrer', true ) );
+	if ( '' !== $ref_match ) {
+		$referer = isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_REFERER'] ) ) : '';
+		if ( '' === $referer || false === stripos( $referer, $ref_match ) ) {
+			return false;
+		}
 	}
 
 	$auth = sanitize_key( (string) get_post_meta( $post_id, '_bcx_conv_auth', true ) );
@@ -241,10 +294,12 @@ function shadcn_blocks_render_overlay_conversions(): void {
 		$position = sanitize_key( (string) get_post_meta( $item->ID, '_bcx_conv_position', true ) ) ?: ( 'banner' === $type ? 'top' : 'end' );
 		$cooldown = max( 0, (int) get_post_meta( $item->ID, '_bcx_conv_cooldown', true ) );
 		$device   = sanitize_key( (string) get_post_meta( $item->ID, '_bcx_conv_device', true ) ) ?: 'all';
+		$suppress = get_post_meta( $item->ID, '_bcx_conv_suppress_converted', true );
+		$sup_flag = ( '' === $suppress || (bool) $suppress ) ? '1' : '0';
 		$content  = do_blocks( $item->post_content );
 
 		$attrs = sprintf(
-			'class="bcx-conv bcx-conv--%1$s bcx-conv--pos-%2$s" data-bcx-conv-id="%3$d" data-bcx-trigger="%4$s" data-bcx-delay="%5$d" data-bcx-scroll="%6$d" data-bcx-selector="%7$s" data-bcx-cooldown="%8$d" data-bcx-device="%9$s" aria-label="%10$s"',
+			'class="bcx-conv bcx-conv--%1$s bcx-conv--pos-%2$s" data-bcx-conv-id="%3$d" data-bcx-trigger="%4$s" data-bcx-delay="%5$d" data-bcx-scroll="%6$d" data-bcx-selector="%7$s" data-bcx-cooldown="%8$d" data-bcx-device="%9$s" data-bcx-suppress-converted="%11$s" aria-label="%10$s"',
 			esc_attr( $type ),
 			esc_attr( $position ),
 			(int) $item->ID,
@@ -254,7 +309,8 @@ function shadcn_blocks_render_overlay_conversions(): void {
 			esc_attr( $selector ),
 			$cooldown,
 			esc_attr( $device ),
-			esc_attr( get_the_title( $item ) )
+			esc_attr( get_the_title( $item ) ),
+			esc_attr( $sup_flag )
 		);
 
 		$close_btn = '<button type="button" class="bcx-conv__close" data-bcx-conv-close aria-label="' . esc_attr__( 'Close', 'shadcn-blocks' ) . '">&times;</button>';
@@ -330,3 +386,33 @@ function shadcn_blocks_register_conversion_analytics_rest(): void {
 	);
 }
 add_action( 'rest_api_init', 'shadcn_blocks_register_conversion_analytics_rest' );
+
+/**
+ * Exclude internal non-public Shadcn Blocks CPTs from core, Yoast, and Rank Math XML sitemaps.
+ *
+ * @param array<string, WP_Post_Type> $post_types Sitemap post types.
+ * @return array<string, WP_Post_Type>
+ */
+function shadcn_blocks_exclude_internal_cpts_from_sitemaps( array $post_types ): array {
+	foreach ( array( 'shadcn_conversion', 'shadcn_size_chart', 'shadcn_product_tab', 'shadcn_form_entry' ) as $cpt ) {
+		unset( $post_types[ $cpt ] );
+	}
+	return $post_types;
+}
+add_filter( 'wp_sitemaps_post_types', 'shadcn_blocks_exclude_internal_cpts_from_sitemaps' );
+
+/**
+ * Exclude internal Shadcn Blocks CPTs from Yoast SEO and Rank Math XML sitemaps.
+ *
+ * @param bool   $excluded  Whether excluded.
+ * @param string $post_type Post type slug.
+ * @return bool
+ */
+function shadcn_blocks_exclude_internal_cpts_from_seo_sitemaps( bool $excluded, string $post_type ): bool {
+	if ( in_array( $post_type, array( 'shadcn_conversion', 'shadcn_size_chart', 'shadcn_product_tab', 'shadcn_form_entry' ), true ) ) {
+		return true;
+	}
+	return $excluded;
+}
+add_filter( 'wpseo_sitemap_exclude_post_type', 'shadcn_blocks_exclude_internal_cpts_from_seo_sitemaps', 10, 2 );
+add_filter( 'rank_math/sitemap/exclude_post_type', 'shadcn_blocks_exclude_internal_cpts_from_seo_sitemaps', 10, 2 );

@@ -22,6 +22,7 @@
 
   function isDismissed(id) {
     try {
+      if (localStorage.getItem('bcx_conv_converted_' + id) === '1') return true;
       var until = parseInt(localStorage.getItem('bcx_conv_hide_' + id) || '0', 10);
       return until > Date.now();
     } catch (e) {
@@ -33,6 +34,12 @@
     if (!cooldownDays || cooldownDays <= 0) return;
     try {
       localStorage.setItem('bcx_conv_hide_' + id, String(Date.now() + cooldownDays * 86400000));
+    } catch (e) {}
+  }
+
+  function markConverted(id) {
+    try {
+      localStorage.setItem('bcx_conv_converted_' + id, '1');
     } catch (e) {}
   }
 
@@ -75,8 +82,18 @@
     el.addEventListener('click', function (e) {
       if (e.target.closest('[data-bcx-conv-close]') || e.target === el) {
         closeConv();
-      } else if (e.target.closest('a, button[type="submit"], .bc-btn, .bcx-btn')) {
+      } else if (e.target.closest('[data-bcx-conv-goal], a, button[type="submit"], .bc-btn, .bcx-btn')) {
         sendEvent(id, 'conversion');
+        if (el.getAttribute('data-bcx-suppress-converted') !== '0') {
+          markConverted(id);
+        }
+      }
+    });
+
+    el.addEventListener('bcx:form:submitted', function () {
+      sendEvent(id, 'conversion');
+      if (el.getAttribute('data-bcx-suppress-converted') !== '0') {
+        markConverted(id);
       }
     });
 

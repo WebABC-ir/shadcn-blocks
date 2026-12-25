@@ -9,8 +9,14 @@
     conditionals.forEach(function (box) {
       var target = box.getAttribute('data-show-if-field');
       var expected = box.getAttribute('data-show-if-value') || '';
-      var actual = fd.get(target);
-      var show = expected === '' ? !!actual : String(actual || '') === expected;
+      var op = box.getAttribute('data-show-if-op') || 'equals';
+      var actual = String(fd.get(target) || '');
+      var show = true;
+      if (op === 'not_empty') show = actual.trim() !== '';
+      else if (op === 'is_empty') show = actual.trim() === '';
+      else if (op === 'not_equals') show = actual !== expected;
+      else if (op === 'contains') show = expected !== '' && actual.toLowerCase().indexOf(expected.toLowerCase()) !== -1;
+      else show = expected === '' ? actual.trim() !== '' : actual === expected;
       box.style.display = show ? '' : 'none';
       box.querySelectorAll('input,select,textarea').forEach(function (el) {
         el.disabled = !show;
@@ -76,6 +82,7 @@
       .then(function (res) {
         if (btn) btn.disabled = false;
         if (res && res.success) {
+          form.dispatchEvent(new CustomEvent('bcx:form:submitted', { bubbles: true, detail: { formId: form.getAttribute('data-form-id') || '', fields: fields } }));
           var redirect = form.getAttribute('data-redirect') || '';
           if (redirect) {
             window.location.href = redirect;

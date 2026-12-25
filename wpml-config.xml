@@ -1,4 +1,33 @@
 <wpml-config>
+  <admin-texts>
+    <key name="shadcn_blocks_settings">
+      <key name="maintenance_title" />
+      <key name="maintenance_message" />
+    </key>
+    <key name="shadcn_shop_kit_cart_notice">
+      <key name="message" />
+      <key name="cta_label" />
+      <key name="cta_url" />
+    </key>
+    <key name="shadcn_shop_kit_order_bump">
+      <key name="badge" />
+      <key name="headline" />
+      <key name="description" />
+    </key>
+    <key name="shadcn_shop_kit_atc_text">
+      <key name="simple" />
+      <key name="variable" />
+      <key name="single" />
+      <key name="grouped" />
+      <key name="external" />
+    </key>
+  </admin-texts>
+  <custom-types>
+    <custom-type translate="1">shadcn_conversion</custom-type>
+    <custom-type translate="1">shadcn_size_chart</custom-type>
+    <custom-type translate="1">shadcn_product_tab</custom-type>
+    <custom-type translate="0">shadcn_form_entry</custom-type>
+  </custom-types>
   <gutenberg-blocks>
     <gutenberg-block type="shadcn-blocks/heading" translate="1">
       <key name="text" />

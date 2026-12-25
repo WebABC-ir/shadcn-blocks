@@ -17,6 +17,7 @@ $raw  = $post instanceof WP_Post ? $post->post_content : '';
 $headings = array();
 
 if ( '' !== $raw && preg_match_all( '/<h([2-4])([^>]*)>(.*?)<\/h\1>/is', $raw, $matches, PREG_SET_ORDER ) ) {
+	$used_ids = array();
 	foreach ( $matches as $m ) {
 		$lvl = (int) $m[1];
 		if ( $lvl > $max_depth ) {
@@ -26,11 +27,23 @@ if ( '' !== $raw && preg_match_all( '/<h([2-4])([^>]*)>(.*?)<\/h\1>/is', $raw, $
 		if ( '' === $label ) {
 			continue;
 		}
-		$id = '';
-		if ( preg_match( '/id=["\']([^"\']+)["\']/i', $m[2], $id_m ) ) {
+		if ( preg_match( '/\bid=["\']([^"\']+)["\']/i', $m[2], $id_m ) ) {
 			$id = sanitize_title( $id_m[1] );
+			if ( '' !== $id && ! isset( $used_ids[ $id ] ) ) {
+				$used_ids[ $id ] = 1;
+			}
 		} else {
-			$id = sanitize_title( $label );
+			$base = sanitize_title( $label );
+			if ( '' === $base ) {
+				continue;
+			}
+			$id = $base;
+			if ( isset( $used_ids[ $base ] ) ) {
+				++$used_ids[ $base ];
+				$id = $base . '-' . $used_ids[ $base ];
+			} else {
+				$used_ids[ $base ] = 1;
+			}
 		}
 		$headings[] = array(
 			'level' => $lvl,

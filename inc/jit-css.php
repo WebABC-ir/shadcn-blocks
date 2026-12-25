@@ -103,10 +103,8 @@ class Shadcn_Blocks_JIT_CSS {
 
 		$compiled = implode( '', $pending );
 		if ( '' !== $compiled ) {
-			$safe = function_exists( 'shadcn_blocks_sanitize_custom_css' )
-				? shadcn_blocks_sanitize_custom_css( $compiled )
-				: wp_strip_all_tags( $compiled );
-			echo '<style id="' . esc_attr( $style_id ) . '">' . $safe . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Strictly sanitized CSS output.
+			// Every entry in self::$rules is already sanitized and minified in self::add().
+			echo '<style id="' . esc_attr( $style_id ) . '">' . $compiled . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Strictly sanitized in self::add().
 		}
 	}
 
@@ -162,7 +160,6 @@ function shadcn_blocks_purge_jit_cache( int $post_id = 0 ): void {
 	}
 }
 
-add_action( 'save_post', 'shadcn_blocks_purge_jit_cache' );
 add_action( 'update_option_shadcn_blocks_settings', static function (): void {
 	shadcn_blocks_purge_jit_cache();
 } );

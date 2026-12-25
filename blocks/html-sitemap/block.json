@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/html-sitemap",
+  "title": "HTML Sitemap",
+  "category": "shadcn-blocks",
+  "icon": "networking",
+  "description": "Zero-JS server-rendered hierarchical HTML sitemap for pages, posts, and categories.",
+  "attributes": {
+    "showPages": { "type": "boolean", "default": true },
+    "showPosts": { "type": "boolean", "default": true },
+    "showCategories": { "type": "boolean", "default": true },
+    "maxPosts": { "type": "number", "default": 50 }
+  },
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"]
+  },
+  "render": "file:./render.php",
+  "textdomain": "shadcn-blocks"
+}

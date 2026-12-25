@@ -67,6 +67,7 @@
       statusEl.textContent = form.getAttribute('data-sending-label') || 'Sending...';
     }
 
+    form.setAttribute('aria-busy', 'true');
     fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
@@ -80,6 +81,7 @@
     })
       .then(function (r) { return r.json(); })
       .then(function (res) {
+        form.removeAttribute('aria-busy');
         if (btn) btn.disabled = false;
         if (res && res.success) {
           form.dispatchEvent(new CustomEvent('bcx:form:submitted', { bubbles: true, detail: { formId: form.getAttribute('data-form-id') || '', fields: fields } }));
@@ -98,6 +100,7 @@
         }
       })
       .catch(function () {
+        form.removeAttribute('aria-busy');
         if (btn) btn.disabled = false;
         if (statusEl) statusEl.textContent = 'Network error. Please try again.';
       });

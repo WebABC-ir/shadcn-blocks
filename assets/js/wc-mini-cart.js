@@ -13,16 +13,22 @@
     return sym + val;
   }
 
-  function req(path, method, body) {
+  function req(path, method, body, signal) {
     return fetch(cfg.storeApi + path, {
       method: method || 'GET',
       credentials: 'same-origin',
+      signal: signal,
       headers: {
         'Content-Type': 'application/json',
         'Nonce': cfg.nonce || ''
       },
       body: body ? JSON.stringify(body) : undefined
-    }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      var fresh = r.headers && r.headers.get('Nonce');
+      if (fresh) cfg.nonce = fresh;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
   }
 
   document.querySelectorAll('[data-bcx-wc-minicart]').forEach(function (root) {
@@ -36,9 +42,36 @@
     var threshold = parseFloat(root.getAttribute('data-threshold') || '0');
 
     if (!trigger || !dialog) return;
+    var lastCart = null;
+    var activeCtrl = null;
+
+    function mutateCart(path, payload) {
+      if (activeCtrl) activeCtrl.abort();
+      activeCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var prev = lastCart ? JSON.parse(JSON.stringify(lastCart)) : null;
+      if (lastCart && Array.isArray(lastCart.items)) {
+        var next = JSON.parse(JSON.stringify(lastCart));
+        if (path === '/cart/remove-item') {
+          next.items = next.items.filter(function (it) { return String(it.key) !== String(payload.key); });
+        } else if (path === '/cart/update-item') {
+          next.items.forEach(function (it) { if (String(it.key) === String(payload.key)) it.quantity = payload.quantity; });
+        }
+        next.items_count = next.items.reduce(function (s, it) { return s + (parseInt(it.quantity, 10) || 0); }, 0);
+        render(next);
+      }
+      if (listEl) listEl.setAttribute('aria-busy', 'true');
+      return req(path, 'POST', payload, activeCtrl ? activeCtrl.signal : undefined)
+        .then(render)
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          if (prev) render(prev);
+        })
+        .finally(function () { if (listEl) listEl.removeAttribute('aria-busy'); });
+    }
 
     function render(cart) {
       if (!cart) return;
+      lastCart = cart;
       var items = Array.isArray(cart.items) ? cart.items : [];
       var count = typeof cart.items_count === 'number' ? cart.items_count : 0;
       if (countEl) countEl.textContent = String(count);
@@ -90,13 +123,14 @@
         row.querySelector('.bcx-wc-mc__name').textContent = it.name || '';
         row.querySelector('[data-act="dec"]').addEventListener('click', function () {
           var next = it.quantity - 1;
-          (next <= 0 ? req('/cart/remove-item', 'POST', { key: it.key }) : req('/cart/update-item', 'POST', { key: it.key, quantity: next })).then(render);
+          if (next <= 0) mutateCart('/cart/remove-item', { key: it.key });
+          else mutateCart('/cart/update-item', { key: it.key, quantity: next });
         });
         row.querySelector('[data-act="inc"]').addEventListener('click', function () {
-          req('/cart/update-item', 'POST', { key: it.key, quantity: it.quantity + 1 }).then(render);
+          mutateCart('/cart/update-item', { key: it.key, quantity: it.quantity + 1 });
         });
         row.querySelector('[data-act="rm"]').addEventListener('click', function () {
-          req('/cart/remove-item', 'POST', { key: it.key }).then(render);
+          mutateCart('/cart/remove-item', { key: it.key });
         });
         listEl.appendChild(row);
       });

@@ -43,6 +43,7 @@
     } catch (e) {}
   }
 
+  function initConversions() {
   document.querySelectorAll('.bcx-conv[data-bcx-conv-id]').forEach(function (el) {
     var id = parseInt(el.getAttribute('data-bcx-conv-id') || '0', 10);
     if (!id || el.classList.contains('bcx-conv--in-content')) return;
@@ -108,13 +109,21 @@
     } else if (trigger === 'time') {
       setTimeout(openConv, Math.max(0, delay) * 1000);
     } else if (trigger === 'scroll') {
-      var onScroll = function () {
+      var ticking = false;
+      var checkScroll = function () {
+        ticking = false;
         var docH = document.documentElement.scrollHeight - window.innerHeight;
         if (docH <= 0) return;
         var pct = (window.scrollY / docH) * 100;
         if (pct >= scrollPct) {
           window.removeEventListener('scroll', onScroll);
           openConv();
+        }
+      };
+      var onScroll = function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(checkScroll);
         }
       };
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -136,4 +145,10 @@
       });
     }
   });
+  }
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(initConversions, { timeout: 1500 });
+  } else {
+    setTimeout(initConversions, 1);
+  }
 })();

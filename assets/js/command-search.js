@@ -58,13 +58,15 @@
       timer = setTimeout(function () {
         controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var opts = controller ? { signal: controller.signal } : {};
+        listEl.setAttribute('aria-busy', 'true');
         fetch(endpoint + '?search=' + encodeURIComponent(q) + '&per_page=8', opts)
           .then(function (r) { return r.json(); })
           .then(function (data) { renderResults(listEl, Array.isArray(data) ? data : []); })
           .catch(function (err) {
             if (err && err.name === 'AbortError') return;
             listEl.replaceChildren();
-          });
+          })
+          .finally(function () { listEl.removeAttribute('aria-busy'); });
       }, 220);
     });
 

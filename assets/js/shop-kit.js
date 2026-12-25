@@ -93,6 +93,7 @@
     var pid = parseInt(btn.getAttribute('data-bcx-wishlist') || '0', 10);
     if (!pid) return;
 
+    var prevIds = currentIds.slice();
     var idx = currentIds.indexOf(pid);
     var added = idx === -1;
     if (added) currentIds.push(pid);
@@ -108,7 +109,13 @@
           'X-WP-Nonce': cfg.nonce || '',
         },
         body: JSON.stringify({ product_id: pid }),
-      }).catch(function () {});
+      })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); })
+        .catch(function () {
+          currentIds = prevIds;
+          syncButtons(currentIds);
+          showSnackbar((cfg.i18n && cfg.i18n.cartError) || 'Could not update wishlist', true);
+        });
     } else {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(currentIds));
@@ -122,8 +129,11 @@
     if (!bump || !restBase || !window.fetch) return;
     var pid = parseInt(bump.getAttribute('data-bcx-bump-toggle') || '0', 10);
     if (!pid) return;
+    var prevChecked = !bump.checked;
     var action = bump.checked ? 'add' : 'remove';
     bump.disabled = true;
+    bump.setAttribute('aria-busy', 'true');
+    showSnackbar((cfg.i18n && (bump.checked ? cfg.i18n.bumpAdded : cfg.i18n.bumpRemoved)) || 'Order updated', false);
 
     fetch(restBase + '/order-bump', {
       method: 'POST',
@@ -133,16 +143,20 @@
       },
       body: JSON.stringify({ product_id: pid, action: action }),
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (data) {
         if (data && data.ok) {
-          showSnackbar((cfg.i18n && (data.in_cart ? cfg.i18n.bumpAdded : cfg.i18n.bumpRemoved)) || 'Order updated', false);
           if (window.jQuery) window.jQuery(document.body).trigger('update_checkout');
           document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
+        } else {
+          throw new Error('Failed');
         }
       })
-      .catch(function () {})
-      .finally(function () { bump.disabled = false; });
+      .catch(function () {
+        bump.checked = prevChecked;
+        showSnackbar((cfg.i18n && cfg.i18n.cartError) || 'Could not update order', true);
+      })
+      .finally(function () { bump.disabled = false; bump.removeAttribute('aria-busy'); });
   });
 
   // 5. Frequently Bought Together live total + batch add to cart
@@ -217,7 +231,16 @@
       return;
     }
 
+    var box = btn.closest('[data-bcx-review-id]');
+    var countEl = box ? box.querySelector('[data-bcx-vote-count="' + vote + '"]') : null;
+    var prevCount = countEl ? countEl.textContent : null;
+    if (countEl) countEl.textContent = String((parseInt(prevCount || '0', 10) || 0) + 1);
+    btn.setAttribute('aria-pressed', 'true');
     btn.disabled = true;
+    voted[cid] = vote;
+    try { localStorage.setItem(VOTE_KEY, JSON.stringify(voted)); } catch (err) {}
+    showSnackbar((cfg.i18n && cfg.i18n.voteSaved) || 'Thanks for your feedback', false);
+
     fetch(restBase + '/review-vote', {
       method: 'POST',
       headers: {
@@ -226,23 +249,23 @@
       },
       body: JSON.stringify({ comment_id: parseInt(cid, 10), vote: vote }),
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (data) {
-        if (data && data.ok) {
-          var box = btn.closest('[data-bcx-review-id]');
-          if (box) {
-            var upEl = box.querySelector('[data-bcx-vote-count="up"]');
-            var downEl = box.querySelector('[data-bcx-vote-count="down"]');
-            if (upEl) upEl.textContent = String(data.up);
-            if (downEl) downEl.textContent = String(data.down);
-          }
-          btn.setAttribute('aria-pressed', 'true');
-          voted[cid] = vote;
-          try { localStorage.setItem(VOTE_KEY, JSON.stringify(voted)); } catch (err) {}
-          showSnackbar((cfg.i18n && cfg.i18n.voteSaved) || 'Thanks for your feedback', false);
+        if (data && data.ok && box) {
+          var upEl = box.querySelector('[data-bcx-vote-count="up"]');
+          var downEl = box.querySelector('[data-bcx-vote-count="down"]');
+          if (upEl) upEl.textContent = String(data.up);
+          if (downEl) downEl.textContent = String(data.down);
+        } else if (!data || !data.ok) {
+          throw new Error('Failed');
         }
       })
-      .catch(function () {})
+      .catch(function () {
+        if (countEl && prevCount !== null) countEl.textContent = prevCount;
+        btn.setAttribute('aria-pressed', 'false');
+        delete voted[cid];
+        try { localStorage.setItem(VOTE_KEY, JSON.stringify(voted)); } catch (err) {}
+      })
       .finally(function () { btn.disabled = false; });
   });
 

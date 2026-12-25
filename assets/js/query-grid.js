@@ -129,10 +129,12 @@
     var loadBtn = wrap.querySelector('[data-bcx-load-more]');
     var orderby = sortEl ? sortEl.value : (wrap.getAttribute('data-current-sort') || 'date_desc');
 
+    grid.setAttribute('aria-busy', 'true');
     var reqPromise = prefetchCache.has(url)
       ? prefetchCache.get(url)
       : fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function (r) { return r.json(); });
     prefetchCache.delete(url);
+    reqPromise.finally(function () { grid.removeAttribute('aria-busy'); });
 
     reqPromise.then(function (data) {
       if (!data) return;

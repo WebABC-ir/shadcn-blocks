@@ -72,6 +72,42 @@ function shadcn_blocks_evaluate_conditions( array $attrs ): bool {
 			$cname = preg_replace( '/[^a-zA-Z0-9_\-]/', '', (string) ( $attrs['bcxConditionCookie'] ?? '' ) );
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return is_string( $cname ) && '' !== $cname && isset( $_COOKIE[ $cname ] );
+
+		case 'dynamic_field':
+			if ( ! function_exists( 'shadcn_blocks_resolve_dynamic_field' ) ) {
+				return true;
+			}
+			$src  = sanitize_key( (string) ( $attrs['bcxConditionSource'] ?? 'post_meta' ) );
+			$key  = sanitize_text_field( (string) ( $attrs['bcxConditionKey'] ?? '' ) );
+			$op   = sanitize_key( (string) ( $attrs['bcxConditionOperator'] ?? 'not_empty' ) );
+			$want = (string) ( $attrs['bcxConditionValue'] ?? '' );
+			if ( '' === $key ) {
+				return true;
+			}
+			$val = trim( shadcn_blocks_resolve_dynamic_field( $src, $key ) );
+			switch ( $op ) {
+				case 'is_empty':
+					return '' === $val;
+				case 'not_empty':
+					return '' !== $val;
+				case 'equals':
+					return $val === $want;
+				case 'not_equals':
+					return $val !== $want;
+				case 'contains':
+					return '' !== $want && false !== stripos( $val, $want );
+				case 'not_contains':
+					return '' === $want || false === stripos( $val, $want );
+				case 'gt':
+					return is_numeric( $val ) && is_numeric( $want ) && (float) $val > (float) $want;
+				case 'gte':
+					return is_numeric( $val ) && is_numeric( $want ) && (float) $val >= (float) $want;
+				case 'lt':
+					return is_numeric( $val ) && is_numeric( $want ) && (float) $val < (float) $want;
+				case 'lte':
+					return is_numeric( $val ) && is_numeric( $want ) && (float) $val <= (float) $want;
+			}
+			return true;
 	}
 
 	return true;

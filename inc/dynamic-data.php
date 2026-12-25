@@ -1,6 +1,6 @@
 <?php
 /**
- * Dynamic Content Binding Engine (WP Core, Post Meta, ACF, Meta Box, Pods, Taxonomy, WooCommerce).
+ * Dynamic Content Binding Engine (WP Core, Archive, Options, Post Meta, ACF, Meta Box, Pods, Taxonomy, WooCommerce).
  *
  * @package ShadcnBlocks
  */
@@ -8,9 +8,15 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Resolve dynamic field value for heading, badges, and text blocks.
+ * Resolve dynamic field value for heading, badges, text blocks, and conditional display.
+ *
+ * @param string               $source  Data source (wp, post_meta, acf, acf_option, metabox, mb_option, pods, pod_option, taxonomy, woocommerce).
+ * @param string               $key     Field key or built-in token.
+ * @param int|null             $post_id Optional post ID (defaults to current loop post).
+ * @param array<string, mixed> $args    Optional formatting args: fallback, before, after, date_format.
+ * @return string
  */
-function shadcn_blocks_resolve_dynamic_field( string $source, string $key, ?int $post_id = null ): string {
+function shadcn_blocks_resolve_dynamic_field( string $source, string $key, ?int $post_id = null, array $args = array() ): string {
 	if ( function_exists( 'shadcn_blocks_is_module_enabled' ) && ! shadcn_blocks_is_module_enabled( 'dynamic-data' ) ) {
 		return '';
 	}
@@ -18,92 +24,194 @@ function shadcn_blocks_resolve_dynamic_field( string $source, string $key, ?int 
 		return '';
 	}
 
-	$pid = $post_id ?? get_the_ID();
+	$pid         = $post_id ?? get_the_ID();
+	$date_format = isset( $args['date_format'] ) ? sanitize_text_field( (string) $args['date_format'] ) : '';
+	$val         = '';
 
 	if ( 'wp' === $source ) {
 		switch ( sanitize_key( $key ) ) {
 			case 'post_title':
-				return $pid ? (string) get_the_title( $pid ) : '';
+				$val = $pid ? (string) get_the_title( $pid ) : '';
+				break;
 			case 'post_excerpt':
-				return $pid ? (string) get_the_excerpt( $pid ) : '';
+				$val = $pid ? (string) get_the_excerpt( $pid ) : '';
+				break;
 			case 'post_date':
-				return $pid ? (string) get_the_date( '', $pid ) : '';
+				$val = $pid ? (string) get_the_date( $date_format, $pid ) : '';
+				break;
+			case 'post_date_modified':
+				$val = $pid ? (string) get_the_modified_date( $date_format, $pid ) : '';
+				break;
+			case 'post_url':
+				$val = $pid ? (string) get_permalink( $pid ) : '';
+				break;
+			case 'post_type':
+				$val = $pid ? (string) get_post_type( $pid ) : '';
+				break;
+			case 'post_status':
+				$val = $pid ? (string) get_post_status( $pid ) : '';
+				break;
+			case 'post_id':
+				$val = $pid ? (string) $pid : '';
+				break;
+			case 'post_featured_image_url':
+				$val = $pid ? (string) get_the_post_thumbnail_url( $pid, 'large' ) : '';
+				break;
 			case 'author_name':
-				return $pid ? (string) get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $pid ) ) : '';
+				$val = $pid ? (string) get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $pid ) ) : '';
+				break;
+			case 'author_first_name':
+				$val = $pid ? (string) get_the_author_meta( 'first_name', (int) get_post_field( 'post_author', $pid ) ) : '';
+				break;
+			case 'author_last_name':
+				$val = $pid ? (string) get_the_author_meta( 'last_name', (int) get_post_field( 'post_author', $pid ) ) : '';
+				break;
+			case 'author_url':
+				$val = $pid ? (string) get_author_posts_url( (int) get_post_field( 'post_author', $pid ) ) : '';
+				break;
+			case 'archive_title':
+				$val = is_archive() ? wp_strip_all_tags( (string) get_the_archive_title() ) : '';
+				break;
+			case 'archive_description':
+				$val = is_archive() ? wp_strip_all_tags( (string) get_the_archive_description() ) : '';
+				break;
+			case 'archive_url':
+				$term = get_queried_object();
+				if ( $term instanceof WP_Term ) {
+					$link = get_term_link( $term );
+					$val  = is_string( $link ) ? $link : '';
+				}
+				break;
 			case 'site_title':
-				return (string) get_bloginfo( 'name' );
+				$val = (string) get_bloginfo( 'name' );
+				break;
+			case 'site_tagline':
+				$val = (string) get_bloginfo( 'description' );
+				break;
+			case 'site_url':
+				$val = (string) home_url( '/' );
+				break;
 			case 'current_user':
-				$u = wp_get_current_user();
-				return $u->exists() ? (string) $u->display_name : '';
+				$u   = wp_get_current_user();
+				$val = $u->exists() ? (string) $u->display_name : '';
+				break;
+			case 'current_user_email':
+				$u   = wp_get_current_user();
+				$val = $u->exists() ? (string) $u->user_email : '';
+				break;
+		}
+	} elseif ( 'acf_option' === $source ) {
+		if ( function_exists( 'get_field' ) ) {
+			$raw = get_field( $key, 'option' );
+			$val = is_scalar( $raw ) ? (string) $raw : '';
+		}
+	} elseif ( 'mb_option' === $source ) {
+		if ( function_exists( 'rwmb_meta' ) ) {
+			$parts = explode( ':', $key, 2 );
+			$opt   = 2 === count( $parts ) ? sanitize_key( $parts[0] ) : 'theme_options';
+			$fkey  = 2 === count( $parts ) ? $parts[1] : $key;
+			$raw   = rwmb_meta( $fkey, array( 'object_type' => 'setting' ), $opt );
+			$val   = is_scalar( $raw ) ? (string) $raw : '';
+		}
+	} elseif ( 'pod_option' === $source ) {
+		if ( function_exists( 'pods' ) ) {
+			$parts = explode( ':', $key, 2 );
+			if ( 2 === count( $parts ) ) {
+				$pod = pods( sanitize_key( $parts[0] ) );
+				if ( $pod && $pod->exists() ) {
+					$raw = $pod->field( $parts[1] );
+					$val = is_scalar( $raw ) ? (string) $raw : '';
+				}
+			}
+		}
+	} elseif ( $pid ) {
+		switch ( $source ) {
+			case 'acf':
+				if ( function_exists( 'get_field' ) ) {
+					$raw = get_field( $key, $pid );
+					if ( is_array( $raw ) && isset( $raw['url'] ) && is_string( $raw['url'] ) ) {
+						$val = $raw['url'];
+					} elseif ( is_scalar( $raw ) ) {
+						$val = (string) $raw;
+					}
+				}
+				break;
+			case 'metabox':
+				if ( function_exists( 'rwmb_meta' ) ) {
+					$raw = rwmb_meta( $key, array(), $pid );
+					$val = is_scalar( $raw ) ? (string) $raw : '';
+				}
+				break;
+			case 'pods':
+				if ( function_exists( 'pods' ) ) {
+					$pod = pods( get_post_type( $pid ), $pid );
+					if ( $pod && $pod->exists() ) {
+						$raw = $pod->field( $key );
+						$val = is_scalar( $raw ) ? (string) $raw : '';
+					}
+				}
+				break;
+			case 'taxonomy':
+				$terms = get_the_terms( $pid, sanitize_key( $key ) );
+				if ( is_array( $terms ) && ! is_wp_error( $terms ) ) {
+					$val = implode( ', ', wp_list_pluck( $terms, 'name' ) );
+				}
+				break;
+			case 'woocommerce':
+				if ( function_exists( 'wc_get_product' ) ) {
+					$product = wc_get_product( $pid );
+					if ( $product instanceof WC_Product ) {
+						switch ( sanitize_key( $key ) ) {
+							case 'wc_price':
+								$val = wp_strip_all_tags( (string) $product->get_price_html() );
+								break;
+							case 'wc_regular_price':
+								$val = function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( (float) $product->get_regular_price() ) ) : (string) $product->get_regular_price();
+								break;
+							case 'wc_sale_price':
+								$val = $product->is_on_sale() && function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( (float) $product->get_sale_price() ) ) : '';
+								break;
+							case 'wc_discount_pct':
+								$reg  = (float) $product->get_regular_price();
+								$sale = (float) $product->get_sale_price();
+								$val  = ( $reg > 0 && $sale > 0 && $sale < $reg ) ? '-' . (int) round( ( ( $reg - $sale ) / $reg ) * 100 ) . '%' : '';
+								break;
+							case 'wc_sku':
+								$val = (string) $product->get_sku();
+								break;
+							case 'wc_stock':
+								$val = (string) $product->get_stock_status();
+								break;
+							case 'wc_stock_qty':
+								$qty = $product->get_stock_quantity();
+								$val = null !== $qty ? (string) $qty : '';
+								break;
+							case 'wc_rating':
+								$val = (string) $product->get_average_rating();
+								break;
+							case 'wc_review_count':
+								$val = (string) $product->get_review_count();
+								break;
+							case 'wc_categories':
+								$val = function_exists( 'wc_get_product_category_list' ) ? wp_strip_all_tags( wc_get_product_category_list( $pid ) ) : '';
+								break;
+						}
+					}
+				}
+				break;
+			default:
+				$meta = get_post_meta( $pid, sanitize_key( $key ), true );
+				$val  = is_scalar( $meta ) ? (string) $meta : '';
+				break;
 		}
 	}
 
-	if ( ! $pid ) {
-		return '';
+	if ( '' === trim( $val ) ) {
+		return isset( $args['fallback'] ) ? (string) $args['fallback'] : '';
 	}
 
-	switch ( $source ) {
-		case 'acf':
-			if ( function_exists( 'get_field' ) ) {
-				$val = get_field( $key, $pid );
-				return is_scalar( $val ) ? (string) $val : '';
-			}
-			break;
-		case 'metabox':
-			if ( function_exists( 'rwmb_meta' ) ) {
-				$val = rwmb_meta( $key, array(), $pid );
-				return is_scalar( $val ) ? (string) $val : '';
-			}
-			break;
-		case 'pods':
-			if ( function_exists( 'pods' ) ) {
-				$pod = pods( get_post_type( $pid ), $pid );
-				if ( $pod && $pod->exists() ) {
-					$val = $pod->field( $key );
-					return is_scalar( $val ) ? (string) $val : '';
-				}
-			}
-			break;
-		case 'taxonomy':
-			$terms = get_the_terms( $pid, sanitize_key( $key ) );
-			if ( is_array( $terms ) && ! is_wp_error( $terms ) ) {
-				return implode( ', ', wp_list_pluck( $terms, 'name' ) );
-			}
-			return '';
-		case 'woocommerce':
-			if ( function_exists( 'wc_get_product' ) ) {
-				$product = wc_get_product( $pid );
-				if ( $product instanceof WC_Product ) {
-					switch ( sanitize_key( $key ) ) {
-						case 'wc_price':
-							return wp_strip_all_tags( (string) $product->get_price_html() );
-						case 'wc_regular_price':
-							return function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( (float) $product->get_regular_price() ) ) : (string) $product->get_regular_price();
-						case 'wc_sale_price':
-							return $product->is_on_sale() && function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( (float) $product->get_sale_price() ) ) : '';
-						case 'wc_discount_pct':
-							$reg  = (float) $product->get_regular_price();
-							$sale = (float) $product->get_sale_price();
-							return ( $reg > 0 && $sale > 0 && $sale < $reg ) ? '-' . (int) round( ( ( $reg - $sale ) / $reg ) * 100 ) . '%' : '';
-						case 'wc_sku':
-							return (string) $product->get_sku();
-						case 'wc_stock':
-							return (string) $product->get_stock_status();
-						case 'wc_stock_qty':
-							$qty = $product->get_stock_quantity();
-							return null !== $qty ? (string) $qty : '';
-						case 'wc_rating':
-							return (string) $product->get_average_rating();
-						case 'wc_review_count':
-							return (string) $product->get_review_count();
-						case 'wc_categories':
-							return function_exists( 'wc_get_product_category_list' ) ? wp_strip_all_tags( wc_get_product_category_list( $pid ) ) : '';
-					}
-				}
-			}
-			return '';
-	}
+	$before = isset( $args['before'] ) ? (string) $args['before'] : '';
+	$after  = isset( $args['after'] ) ? (string) $args['after'] : '';
 
-	$meta = get_post_meta( $pid, sanitize_key( $key ), true );
-	return is_scalar( $meta ) ? (string) $meta : '';
+	return $before . $val . $after;
 }

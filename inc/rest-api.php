@@ -489,6 +489,7 @@ function shadcn_blocks_register_rest_routes(): void {
 							'atc_text'         => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
 							'variation_price'  => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
 							'swatches_enabled' => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
+							'snackbar_enabled' => (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true ),
 							'checkout_fields'  => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
 						),
 						200
@@ -556,6 +557,10 @@ function shadcn_blocks_register_rest_routes(): void {
 						update_option( 'shadcn_shop_kit_swatches_enabled', ! empty( $body['swatches_enabled'] ) );
 					}
 
+					if ( array_key_exists( 'snackbar_enabled', $body ) ) {
+						update_option( 'shadcn_shop_kit_snackbar_enabled', ! empty( $body['snackbar_enabled'] ) );
+					}
+
 					if ( isset( $body['checkout_fields'] ) && is_array( $body['checkout_fields'] ) ) {
 						$cf = $body['checkout_fields'];
 						update_option(
@@ -578,6 +583,7 @@ function shadcn_blocks_register_rest_routes(): void {
 							'atc_text'         => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
 							'variation_price'  => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
 							'swatches_enabled' => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
+							'snackbar_enabled' => (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true ),
 							'checkout_fields'  => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
 						),
 						200

@@ -55,6 +55,7 @@ function shadcn_blocks_enqueue_shop_kit_assets(): void {
 			'restBase' => esc_url_raw( untrailingslashit( rest_url( 'shadcn-blocks/v1' ) ) ),
 			'nonce'    => wp_create_nonce( 'wp_rest' ),
 			'loggedIn' => is_user_logged_in(),
+			'snackbar' => (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true ),
 			'wishlist' => is_user_logged_in() ? array_map( 'absint', (array) get_user_meta( get_current_user_id(), '_shadcn_wishlist', true ) ) : array(),
 			'currency' => function_exists( 'get_woocommerce_currency_symbol' ) ? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) : '$',
 			'i18n'     => array(

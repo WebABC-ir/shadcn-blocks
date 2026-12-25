@@ -89,6 +89,10 @@ function shadcn_blocks_render_admin_page(): void {
 	$sk_notice        = (array) get_option( 'shadcn_shop_kit_cart_notice', array() );
 	$sk_bump          = (array) get_option( 'shadcn_shop_kit_order_bump', array() );
 	$sk_atc           = (array) get_option( 'shadcn_shop_kit_atc_text', array() );
+	$sk_var_price     = (string) get_option( 'shadcn_shop_kit_variation_price', 'range' );
+	$sk_swatches      = (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true );
+	$sk_snackbar      = (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true );
+	$sk_checkout      = (array) get_option( 'shadcn_shop_kit_checkout_fields', array() );
 	$sk_products      = $wc_active ? get_posts(
 		array(
 			'post_type'      => 'product',
@@ -495,6 +499,54 @@ function shadcn_blocks_render_admin_page(): void {
 					</label>
 				</div>
 
+				<hr style="margin-block:1.25rem;border:0;border-block-start:1px solid var(--border);" />
+
+				<h3 style="margin:0 0 0.75rem;font-size:1rem;"><?php esc_html_e( 'Variations, Swatches & Snackbar Notices', 'shadcn-blocks' ); ?></h3>
+				<div class="bcx-admin__grid-3" style="gap:0.75rem;margin-block-end:1.25rem;align-items:center;">
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Variable Product Price Format', 'shadcn-blocks' ); ?></span>
+						<select id="bcx-sk-var-price" class="bcx-select">
+							<option value="range" <?php selected( $sk_var_price, 'range' ); ?>><?php esc_html_e( 'Default Range ($10 – $50)', 'shadcn-blocks' ); ?></option>
+							<option value="low" <?php selected( $sk_var_price, 'low' ); ?>><?php esc_html_e( 'Lowest Only (From $10)', 'shadcn-blocks' ); ?></option>
+							<option value="high" <?php selected( $sk_var_price, 'high' ); ?>><?php esc_html_e( 'Highest Only (Up to $50)', 'shadcn-blocks' ); ?></option>
+						</select>
+					</label>
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-swatches-enabled" <?php checked( $sk_swatches ); ?> />
+						<span><?php esc_html_e( 'Zero-jQuery Variation Swatches', 'shadcn-blocks' ); ?></span>
+					</label>
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-snackbar-enabled" <?php checked( $sk_snackbar ); ?> />
+						<span><?php esc_html_e( 'Floating OKLCH Snackbar Notices', 'shadcn-blocks' ); ?></span>
+					</label>
+				</div>
+
+				<hr style="margin-block:1.25rem;border:0;border-block-start:1px solid var(--border);" />
+
+				<h3 style="margin:0 0 0.75rem;font-size:1rem;"><?php esc_html_e( 'Checkout Field Manager Lite', 'shadcn-blocks' ); ?></h3>
+				<div class="bcx-admin__grid-3" style="gap:0.75rem;margin-block-end:1.25rem;">
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-cf-company" <?php checked( ! empty( $sk_checkout['hide_company'] ) ); ?> />
+						<span><?php esc_html_e( 'Hide Company field', 'shadcn-blocks' ); ?></span>
+					</label>
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-cf-address2" <?php checked( ! empty( $sk_checkout['hide_address_2'] ) ); ?> />
+						<span><?php esc_html_e( 'Hide Address Line 2', 'shadcn-blocks' ); ?></span>
+					</label>
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-cf-phone" <?php checked( ! empty( $sk_checkout['hide_phone'] ) ); ?> />
+						<span><?php esc_html_e( 'Hide Billing Phone', 'shadcn-blocks' ); ?></span>
+					</label>
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-cf-opt-phone" <?php checked( ! empty( $sk_checkout['optional_phone'] ) ); ?> />
+						<span><?php esc_html_e( 'Make Phone Optional', 'shadcn-blocks' ); ?></span>
+					</label>
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-cf-notes" <?php checked( ! empty( $sk_checkout['hide_order_notes'] ) ); ?> />
+						<span><?php esc_html_e( 'Hide Order Notes', 'shadcn-blocks' ); ?></span>
+					</label>
+				</div>
+
 				<button type="button" class="bcx-btn" id="bcx-save-shopkit-btn"><?php esc_html_e( 'Save Shop Kit Settings', 'shadcn-blocks' ); ?></button>
 			</div>
 		</section>
@@ -752,6 +804,16 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 						single: document.getElementById('bcx-sk-atc-single').value,
 						grouped: document.getElementById('bcx-sk-atc-grouped').value,
 						external: document.getElementById('bcx-sk-atc-external').value
+					},
+					variation_price: document.getElementById('bcx-sk-var-price').value,
+					swatches_enabled: document.getElementById('bcx-sk-swatches-enabled').checked,
+					snackbar_enabled: document.getElementById('bcx-sk-snackbar-enabled').checked,
+					checkout_fields: {
+						hide_company: document.getElementById('bcx-sk-cf-company').checked,
+						hide_address_2: document.getElementById('bcx-sk-cf-address2').checked,
+						hide_phone: document.getElementById('bcx-sk-cf-phone').checked,
+						optional_phone: document.getElementById('bcx-sk-cf-opt-phone').checked,
+						hide_order_notes: document.getElementById('bcx-sk-cf-notes').checked
 					}
 				}).then(function() { notify('Shop Kit settings saved.'); });
 			});

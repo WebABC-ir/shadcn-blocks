@@ -36,14 +36,16 @@
     setTimeout(function () { if (box.parentNode) box.remove(); }, 5500);
   }
 
-  document.querySelectorAll('.woocommerce-notices-wrapper .woocommerce-message, .woocommerce-notices-wrapper .woocommerce-error, .woocommerce-notices-wrapper .woocommerce-info').forEach(function (notice) {
-    var isErr = notice.classList.contains('woocommerce-error');
-    var html = notice.innerHTML.trim();
-    if (html) {
-      showSnackbar(html, isErr);
-      notice.style.display = 'none';
-    }
-  });
+  if (cfg.snackbar !== false) {
+    document.querySelectorAll('.woocommerce-notices-wrapper .woocommerce-message, .woocommerce-notices-wrapper .woocommerce-error, .woocommerce-notices-wrapper .woocommerce-info').forEach(function (notice) {
+      var isErr = notice.classList.contains('woocommerce-error');
+      var html = notice.innerHTML.trim();
+      if (html) {
+        showSnackbar(html, isErr);
+        notice.style.display = 'none';
+      }
+    });
+  }
 
   // 2. Size Chart native <dialog> triggers
   document.addEventListener('click', function (e) {

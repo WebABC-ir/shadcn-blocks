@@ -2,6 +2,12 @@
   if (window.__bcxRegisterFormInit) return;
   window.__bcxRegisterFormInit = true;
 
+  var activeControllers = new Set();
+  window.addEventListener('pagehide', function () {
+    activeControllers.forEach(function (c) { c.abort(); });
+    activeControllers.clear();
+  });
+
   document.addEventListener('submit', function (e) {
     var form = e.target.closest('.bcx-register-form');
     if (!form) return;
@@ -14,13 +20,18 @@
     if (!endpoint) return;
 
     if (btn) btn.disabled = true;
+    form.setAttribute('aria-busy', 'true');
     if (status) {
       status.hidden = false;
       status.textContent = 'Creating account...';
     }
 
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    if (ctrl) activeControllers.add(ctrl);
+
     fetch(endpoint, {
       method: 'POST',
+      signal: ctrl ? ctrl.signal : undefined,
       headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': form.getAttribute('data-nonce') || '' },
       body: JSON.stringify({
         reg_nonce: form.getAttribute('data-reg-nonce') || '',
@@ -35,7 +46,6 @@
     })
       .then(function (r) { return r.json(); })
       .then(function (res) {
-        if (btn) btn.disabled = false;
         if (res && res.success) {
           var redir = form.getAttribute('data-redirect') || '';
           if (redir) {
@@ -48,9 +58,14 @@
           status.textContent = (res && res.message) || 'Registration failed.';
         }
       })
-      .catch(function () {
-        if (btn) btn.disabled = false;
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') return;
         if (status) status.textContent = 'Network error. Please try again.';
+      })
+      .finally(function () {
+        if (ctrl) activeControllers.delete(ctrl);
+        form.removeAttribute('aria-busy');
+        if (btn) btn.disabled = false;
       });
   });
 })();

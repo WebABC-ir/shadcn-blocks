@@ -2,6 +2,12 @@
   var cfg = window.shadcnBlocksWc || {};
   if (!cfg.storeApi) return;
 
+  var activeControllers = new Set();
+  window.addEventListener('pagehide', function () {
+    activeControllers.forEach(function (c) { c.abort(); });
+    activeControllers.clear();
+  });
+
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-bcx-wc-atc]');
     if (!btn || btn.disabled) return;
@@ -15,9 +21,13 @@
     btn.setAttribute('aria-busy', 'true');
     btn.textContent = (cfg.i18n && cfg.i18n.adding) || 'Adding...';
 
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    if (ctrl) activeControllers.add(ctrl);
+
     fetch(cfg.storeApi + '/cart/add-item', {
       method: 'POST',
       credentials: 'same-origin',
+      signal: ctrl ? ctrl.signal : undefined,
       headers: {
         'Content-Type': 'application/json',
         'Nonce': cfg.nonce || ''
@@ -37,10 +47,17 @@
           btn.textContent = origText;
         }, 1400);
       })
-      .catch(function () {
+      .catch(function (err) {
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
+        if (err && err.name === 'AbortError') {
+          btn.textContent = origText;
+          return;
+        }
         btn.textContent = (cfg.i18n && cfg.i18n.error) || origText;
+      })
+      .finally(function () {
+        if (ctrl) activeControllers.delete(ctrl);
       });
   });
 })();

@@ -43,6 +43,13 @@
 
     var timer = null;
     var controller = null;
+    window.addEventListener('pagehide', function () {
+      clearTimeout(timer);
+      if (controller) {
+        controller.abort();
+        controller = null;
+      }
+    });
 
     input.addEventListener('input', function () {
       clearTimeout(timer);

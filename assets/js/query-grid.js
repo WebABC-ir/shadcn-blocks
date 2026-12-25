@@ -112,6 +112,8 @@
   }
 
   var controllers = new WeakMap();
+  var activeControllers = new Set();
+  window.addEventListener('pagehide', function () { activeControllers.forEach(function (c) { c.abort(); }); activeControllers.clear(); });
 
   function fetchGrid(wrap, termId, page, append, skipUrlSync) {
     var grid = wrap.querySelector('.bcx-query-grid');
@@ -121,7 +123,7 @@
     var prev = controllers.get(wrap);
     if (prev) prev.abort();
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    if (ctrl) controllers.set(wrap, ctrl);
+    if (ctrl) { controllers.set(wrap, ctrl); activeControllers.add(ctrl); }
 
     var noResults = wrap.getAttribute('data-no-results') || 'No matching posts found.';
     var sortEl = wrap.querySelector('[data-bcx-q-sort]');

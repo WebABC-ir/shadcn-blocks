@@ -44,6 +44,7 @@
     if (!trigger || !dialog) return;
     var lastCart = null;
     var activeCtrl = null;
+    window.addEventListener('pagehide', function () { if (activeCtrl) { activeCtrl.abort(); activeCtrl = null; } });
 
     function mutateCart(path, payload) {
       if (activeCtrl) activeCtrl.abort();

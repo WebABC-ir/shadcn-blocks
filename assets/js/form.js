@@ -1,6 +1,8 @@
 (function () {
   if (window.__bcxFormInit) return;
   window.__bcxFormInit = true;
+  var activeControllers = new Set();
+  window.addEventListener('pagehide', function () { activeControllers.forEach(function (c) { c.abort(); }); activeControllers.clear(); });
 
   function evaluateConditions(form) {
     var conditionals = form.querySelectorAll('[data-show-if-field]');
@@ -68,8 +70,11 @@
     }
 
     form.setAttribute('aria-busy', 'true');
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    if (ctrl) activeControllers.add(ctrl);
     fetch(endpoint, {
       method: 'POST',
+      signal: ctrl ? ctrl.signal : undefined,
       headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
       body: JSON.stringify({
         form_id: form.getAttribute('data-form-id') || '',
@@ -99,10 +104,14 @@
           statusEl.textContent = (res && res.message) || 'Submission failed. Please try again.';
         }
       })
-      .catch(function () {
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        if (statusEl) statusEl.textContent = 'Network error. Please try again.';
+      })
+      .finally(function () {
+        if (ctrl) activeControllers.delete(ctrl);
         form.removeAttribute('aria-busy');
         if (btn) btn.disabled = false;
-        if (statusEl) statusEl.textContent = 'Network error. Please try again.';
       });
   });
 })();

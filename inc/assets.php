@@ -804,11 +804,12 @@ function shadcn_blocks_enqueue_block_editor_assets(): void {
 		);
 	}
 
-	$query_editor = SHADCN_BLOCKS_DIR . '/assets/js/query-grid-editor.js';
+	$query_editor_rel = file_exists( SHADCN_BLOCKS_DIR . '/build/js/query-grid-editor.js' ) ? '/build/js/query-grid-editor.js' : '/assets/js/query-grid-editor.js';
+	$query_editor     = SHADCN_BLOCKS_DIR . $query_editor_rel;
 	if ( file_exists( $query_editor ) ) {
 		wp_enqueue_script(
 			'shadcn-blocks-query-grid-editor',
-			SHADCN_BLOCKS_URI . '/assets/js/query-grid-editor.js',
+			SHADCN_BLOCKS_URI . $query_editor_rel,
 			array( 'shadcn-blocks-editor-bundle', 'wp-blocks', 'wp-block-editor', 'wp-element', 'wp-dom-ready' ),
 			(string) filemtime( $query_editor ),
 			true

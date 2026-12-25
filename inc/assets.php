@@ -122,6 +122,10 @@ function shadcn_blocks_get_base_css_rel(): string {
 	if ( null !== $resolved ) {
 		return $resolved;
 	}
+	if ( shadcn_blocks_is_theme_active() && file_exists( SHADCN_BLOCKS_DIR . '/build/css/base-companion.css' ) ) {
+		$resolved = '/build/css/base-companion.css';
+		return $resolved;
+	}
 	$resolved = file_exists( SHADCN_BLOCKS_DIR . '/build/css/base.css' ) ? '/build/css/base.css' : '/assets/css/base.css';
 	return $resolved;
 }
@@ -235,11 +239,165 @@ function shadcn_blocks_enqueue_block_assets( string ...$scripts ): void {
  */
 function shadcn_blocks_styles_inline_size_limit( int $limit ): int {
 	if ( wp_style_is( 'shadcn-blocks-css', 'enqueued' ) || wp_style_is( 'shadcn-blocks-wc-bridge', 'enqueued' ) ) {
-		return max( $limit, 32768 );
+		return max( $limit, shadcn_blocks_is_theme_active() ? 81920 : 32768 );
 	}
 	return $limit;
 }
 add_filter( 'styles_inline_size_limit', 'shadcn_blocks_styles_inline_size_limit' );
+
+/**
+ * In Companion Mode, merge deduplicated plugin base CSS directly into the theme's
+ * shadcn-app style handle so WordPress emits a single combined inline <style> block
+ * instead of separate theme + plugin style elements or extra <link> requests.
+ */
+function shadcn_blocks_merge_companion_css(): void {
+	if ( is_admin() || ! shadcn_blocks_is_theme_active() ) {
+		return;
+	}
+	if ( ! wp_style_is( 'shadcn-app', 'enqueued' ) || ! wp_style_is( 'shadcn-blocks-css', 'enqueued' ) ) {
+		return;
+	}
+	$base_path = SHADCN_BLOCKS_DIR . shadcn_blocks_get_base_css_rel();
+	if ( ! file_exists( $base_path ) ) {
+		return;
+	}
+	static $merged = false;
+	if ( $merged ) {
+		return;
+	}
+	$css = file_get_contents( $base_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	if ( is_string( $css ) && '' !== $css ) {
+		wp_add_inline_style( 'shadcn-app', $css );
+		wp_dequeue_style( 'shadcn-blocks-css' );
+		$merged = true;
+	}
+}
+add_action( 'wp_print_styles', 'shadcn_blocks_merge_companion_css', 1 );
+
+/**
+ * Map a local stylesheet/script URL to an absolute filesystem path within the active
+ * Shadcn plugin or theme directory (returns empty string for external or non-matching URLs).
+ *
+ * @param string $src Asset URL.
+ * @return string
+ */
+function shadcn_blocks_resolve_local_asset_path( string $src ): string {
+	if ( '' === $src ) {
+		return '';
+	}
+	$clean = strtok( $src, '?' );
+	if ( ! is_string( $clean ) ) {
+		return '';
+	}
+	if ( 0 === strpos( $clean, SHADCN_BLOCKS_URI ) ) {
+		$path = SHADCN_BLOCKS_DIR . substr( $clean, strlen( SHADCN_BLOCKS_URI ) );
+		return is_file( $path ) ? $path : '';
+	}
+	if ( defined( 'SHADCN_URI' ) && defined( 'SHADCN_DIR' ) && 0 === strpos( $clean, SHADCN_URI ) ) {
+		$path = SHADCN_DIR . substr( $clean, strlen( SHADCN_URI ) );
+		return is_file( $path ) ? $path : '';
+	}
+	return '';
+}
+
+/**
+ * In Companion Mode, merge 2+ queued local deferred Shadcn theme/plugin footer scripts
+ * into a single cached bundle under wp-content/uploads/shadcn-cache/ to minimize HTTP requests.
+ * Preserves any wp_localize_script / before-inline data right before the bundle and skips
+ * scripts with `after` inline payloads so execution order never changes.
+ */
+function shadcn_blocks_merge_companion_scripts(): void {
+	if ( is_admin() || ! shadcn_blocks_is_theme_active() || ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ) {
+		return;
+	}
+	global $wp_scripts;
+	if ( ! ( $wp_scripts instanceof WP_Scripts ) || empty( $wp_scripts->queue ) ) {
+		return;
+	}
+
+	$candidates = array();
+	$hash_parts = array();
+
+	foreach ( $wp_scripts->queue as $handle ) {
+		if ( 0 !== strpos( $handle, 'shadcn-' ) ) {
+			continue;
+		}
+		$obj = $wp_scripts->registered[ $handle ] ?? null;
+		if ( ! $obj || ! is_string( $obj->src ) || '' === $obj->src ) {
+			continue;
+		}
+		if ( ! empty( $obj->extra['after'] ) ) {
+			continue;
+		}
+		if ( ! empty( $obj->deps ) ) {
+			continue;
+		}
+		$path = shadcn_blocks_resolve_local_asset_path( $obj->src );
+		if ( '' === $path ) {
+			continue;
+		}
+		$candidates[ $handle ] = array(
+			'path'   => $path,
+			'before' => ! empty( $obj->extra['before'] ) ? (array) $obj->extra['before'] : array(),
+			'data'   => ! empty( $obj->extra['data'] ) ? (string) $obj->extra['data'] : '',
+		);
+		$hash_parts[] = $handle . ':' . (string) filemtime( $path ) . ':' . (string) $obj->ver;
+	}
+
+	if ( count( $candidates ) < 2 ) {
+		return;
+	}
+
+	$uploads = wp_upload_dir();
+	if ( ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) || empty( $uploads['baseurl'] ) ) {
+		return;
+	}
+
+	$cache_dir = trailingslashit( $uploads['basedir'] ) . 'shadcn-cache';
+	$cache_url = trailingslashit( $uploads['baseurl'] ) . 'shadcn-cache';
+	$hash      = substr( md5( implode( '|', $hash_parts ) ), 0, 16 );
+	$file      = $cache_dir . '/companion-' . $hash . '.js';
+	$url       = $cache_url . '/companion-' . $hash . '.js';
+
+	if ( ! file_exists( $file ) ) {
+		if ( ! wp_mkdir_p( $cache_dir ) ) {
+			return;
+		}
+		$chunks = array();
+		foreach ( $candidates as $handle => $info ) {
+			$js = file_get_contents( $info['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			if ( is_string( $js ) && '' !== trim( $js ) ) {
+				$chunks[] = '/* ' . $handle . ' */' . "\n" . trim( $js ) . ';';
+			}
+		}
+		if ( empty( $chunks ) ) {
+			return;
+		}
+		if ( false === file_put_contents( $file, implode( "\n", $chunks ), LOCK_EX ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			return;
+		}
+	}
+
+	$before_lines = array();
+	foreach ( $candidates as $handle => $info ) {
+		if ( '' !== $info['data'] ) {
+			$before_lines[] = $info['data'];
+		}
+		foreach ( $info['before'] as $line ) {
+			if ( is_string( $line ) && '' !== $line ) {
+				$before_lines[] = $line;
+			}
+		}
+		wp_dequeue_script( $handle );
+		$wp_scripts->done[] = $handle;
+	}
+
+	if ( ! empty( $before_lines ) ) {
+		echo '<script>' . implode( "\n", $before_lines ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core localized JS output.
+	}
+	echo '<script src="' . esc_url( $url ) . '" defer data-shadcn-companion-bundle="1"></script>' . "\n";
+}
+add_action( 'wp_print_footer_scripts', 'shadcn_blocks_merge_companion_scripts', 1 );
 
 /**
  * Check whether the plugin has queued or emitted an explicit LCP image preload on this request.

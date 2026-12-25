@@ -86,7 +86,7 @@ function shadcn_blocks_highlight_submenu( ?string $submenu_file ): ?string {
 	}
 	return $submenu_file;
 }
-add_filter( 'submenu_file', 'shadcn_blocks_highlight_submenu' );
+add_filter( 'submenu_file', 'shadcn_blocks_highlight_submenu', 20 );
 
 /**
  * Enqueue admin dashboard CSS only on our plugin admin page.
@@ -742,6 +742,23 @@ wp shadcn-blocks style &lt;vega|nova|maia|lyra|mira|luma&gt;
 wp shadcn-blocks cache flush
 wp shadcn-blocks export --file=shadcn-blocks.json
 wp shadcn-blocks import shadcn-blocks.json</pre>
+				<?php
+				if ( function_exists( 'shadcn_blocks_render_mcp_installer' ) ) {
+					$mcp_merged = function_exists( 'shadcn_blocks_mcp_is_merged' ) && shadcn_blocks_mcp_is_merged();
+					$mcp_tools  = function_exists( 'shadcn_blocks_mcp_tools' ) ? shadcn_blocks_mcp_tools() : array();
+					shadcn_blocks_render_mcp_installer(
+						array(
+							'endpoint'      => $rest_base . '/mcp',
+							'server_name'   => $mcp_merged ? 'shadcn-wp' : 'shadcn-blocks',
+							'merged'        => $mcp_merged,
+							'tool_count'    => count( $mcp_tools ),
+							'pass_rest_url' => $rest_base . '/mcp/app-password',
+							'nonce'         => $nonce,
+							'profile_url'   => admin_url( 'profile.php#application-passwords-section' ),
+						)
+					);
+				}
+				?>
 			</div>
 		</section>
 
@@ -779,6 +796,25 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 			}).then(function(r) { return r.json(); });
 		}
 
+		function syncSubmenuHighlight(tabKey) {
+			var menu = document.getElementById('toplevel_page_shadcn-blocks');
+			if (!menu) return;
+			var targetHref = tabKey === 'blocks' ? 'admin.php?page=shadcn-blocks' : 'admin.php?page=shadcn-blocks&tab=' + tabKey;
+			menu.querySelectorAll('.wp-submenu li').forEach(function(li) {
+				var a = li.querySelector('a');
+				if (!a) return;
+				var href = a.getAttribute('href') || '';
+				var isMatch = (tabKey === 'blocks')
+					? (href === 'admin.php?page=shadcn-blocks' || href === 'shadcn-blocks')
+					: (href.indexOf('tab=' + tabKey) !== -1 || href === targetHref);
+				li.classList.toggle('current', isMatch);
+				a.classList.toggle('current', isMatch);
+				if (isMatch) a.setAttribute('aria-current', 'page');
+				else a.removeAttribute('aria-current');
+			});
+		}
+		syncSubmenuHighlight(<?php echo wp_json_encode( $active_tab ); ?>);
+
 		root.querySelectorAll('.bcx-admin__tab').forEach(function(tab) {
 			tab.addEventListener('click', function() {
 				root.querySelectorAll('.bcx-admin__tab').forEach(function(t) { t.setAttribute('aria-selected', 'false'); });
@@ -786,6 +822,7 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 				tab.setAttribute('aria-selected', 'true');
 				var panel = root.querySelector('[data-panel="' + tab.dataset.tab + '"]');
 				if (panel) panel.classList.add('is-active');
+				syncSubmenuHighlight(tab.dataset.tab);
 				if (window.history && window.history.replaceState) {
 					var url = new URL(window.location.href);
 					if (tab.dataset.tab === 'blocks') { url.searchParams.delete('tab'); }

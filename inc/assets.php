@@ -687,6 +687,13 @@ function shadcn_blocks_register_speculation_rules( $speculation_rules ): void {
 	if ( is_user_logged_in() || ! is_object( $speculation_rules ) || ! method_exists( $speculation_rules, 'add_rule' ) ) {
 		return;
 	}
+	// Avoid duplicating moderate prefetch rules when the Shadcn theme already emits document-wide rules.
+	if ( shadcn_blocks_is_theme_active() && function_exists( 'shadcn_get_theme_settings' ) ) {
+		$theme_settings = shadcn_get_theme_settings();
+		if ( ! empty( $theme_settings['speculation_rules'] ) ) {
+			return;
+		}
+	}
 	$selectors = array();
 	if ( shadcn_blocks_is_block_enabled( 'wc-product-grid' ) && class_exists( 'WooCommerce' ) ) {
 		$selectors[] = '.bcx-wc-card a';

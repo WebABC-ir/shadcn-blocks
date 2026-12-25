@@ -74,6 +74,7 @@ $shadcn_blocks_core_modules = array(
 	'/inc/blocks.php',
 	'/inc/block-extensions.php',
 	'/inc/page-assets.php',
+	'/inc/lottie.php',
 );
 
 foreach ( $shadcn_blocks_core_modules as $shadcn_blocks_module ) {

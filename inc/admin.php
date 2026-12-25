@@ -85,6 +85,19 @@ function shadcn_blocks_render_admin_page(): void {
 
 	$abilities_active = function_exists( 'wp_get_abilities' );
 	$export_url       = wp_nonce_url( admin_url( 'admin-post.php?action=shadcn_blocks_export_entries' ), 'shadcn_blocks_export_entries' );
+	$wc_active        = class_exists( 'WooCommerce' );
+	$sk_notice        = (array) get_option( 'shadcn_shop_kit_cart_notice', array() );
+	$sk_bump          = (array) get_option( 'shadcn_shop_kit_order_bump', array() );
+	$sk_products      = $wc_active ? get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		)
+	) : array();
 	?>
 	<div class="wrap bcx-admin" id="bcx-admin-root" data-shadcn-style="<?php echo esc_attr( $active_style ); ?>" data-theme-palette="<?php echo esc_attr( (string) $settings['palette'] ); ?>">
 		<div class="bcx-admin__header">
@@ -117,6 +130,7 @@ function shadcn_blocks_render_admin_page(): void {
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="styles"><?php esc_html_e( 'Styles & Tokens', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="extensions"><?php esc_html_e( 'Extensions & Governance', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="forms"><?php esc_html_e( 'Forms & Entries', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="shopkit"><?php esc_html_e( 'Shop Kit', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="performance"><?php esc_html_e( 'Performance & Lighthouse', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="mcp"><?php esc_html_e( 'MCP, Abilities & WP-CLI', 'shadcn-blocks' ); ?></button>
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="false" data-tab="io"><?php esc_html_e( 'Import / Export', 'shadcn-blocks' ); ?></button>
@@ -371,6 +385,93 @@ function shadcn_blocks_render_admin_page(): void {
 			</div>
 		</section>
 
+		<!-- TAB 4B: SHOP KIT -->
+		<section class="bcx-admin__panel" data-panel="shopkit">
+			<div class="bcx-admin__card">
+				<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-block-end:1rem;">
+					<h2 style="margin:0;font-size:1.125rem;"><?php esc_html_e( 'WooCommerce Shop Kit Settings', 'shadcn-blocks' ); ?></h2>
+					<div style="display:flex;gap:0.5rem;">
+						<span class="bcx-badge <?php echo $wc_active ? 'bcx-badge--primary' : ''; ?>"><?php echo $wc_active ? esc_html__( 'WooCommerce Active', 'shadcn-blocks' ) : esc_html__( 'WooCommerce Inactive', 'shadcn-blocks' ); ?></span>
+						<span class="bcx-badge"><?php echo ! empty( $modules['shop-kit'] ) ? esc_html__( 'Module Enabled', 'shadcn-blocks' ) : esc_html__( 'Module Disabled', 'shadcn-blocks' ); ?></span>
+					</div>
+				</div>
+				<?php if ( ! $wc_active ) : ?>
+					<p style="margin:0 0 1rem;font-size:0.8125rem;color:var(--muted-foreground);"><?php esc_html_e( 'Options saved here take effect automatically once WooCommerce is active and the shop-kit module is enabled.', 'shadcn-blocks' ); ?></p>
+				<?php endif; ?>
+
+				<h3 style="margin:0 0 0.75rem;font-size:1rem;"><?php esc_html_e( 'Dynamic Cart & Checkout Notice', 'shadcn-blocks' ); ?></h3>
+				<div style="display:grid;gap:0.85rem;margin-block-end:1.25rem;">
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-notice-enabled" <?php checked( ! empty( $sk_notice['enabled'] ) ); ?> />
+						<span><?php esc_html_e( 'Enable dynamic cart/checkout notice banner', 'shadcn-blocks' ); ?></span>
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Message (use {remaining} for dynamic amount left to reach Max Subtotal)', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-sk-notice-message" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_notice['message'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Add {remaining} more for free shipping!', 'shadcn-blocks' ); ?>" />
+					</label>
+					<div class="bcx-admin__grid-2" style="gap:0.75rem;">
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Min Subtotal (0 = no minimum)', 'shadcn-blocks' ); ?></span>
+							<input type="number" step="0.01" min="0" id="bcx-sk-notice-min" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_notice['min_subtotal'] ?? 0 ) ); ?>" />
+						</label>
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Max Subtotal (threshold for {remaining})', 'shadcn-blocks' ); ?></span>
+							<input type="number" step="0.01" min="0" id="bcx-sk-notice-max" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_notice['max_subtotal'] ?? 0 ) ); ?>" />
+						</label>
+					</div>
+					<div class="bcx-admin__grid-2" style="gap:0.75rem;">
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'CTA Label (optional)', 'shadcn-blocks' ); ?></span>
+							<input type="text" id="bcx-sk-notice-cta-label" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_notice['cta_label'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Continue shopping', 'shadcn-blocks' ); ?>" />
+						</label>
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'CTA URL (optional)', 'shadcn-blocks' ); ?></span>
+							<input type="url" id="bcx-sk-notice-cta-url" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_notice['cta_url'] ?? '' ) ); ?>" placeholder="/shop/" />
+						</label>
+					</div>
+				</div>
+
+				<hr style="margin-block:1.25rem;border:0;border-block-start:1px solid var(--border);" />
+
+				<h3 style="margin:0 0 0.75rem;font-size:1rem;"><?php esc_html_e( '1-Click Checkout Order Bump', 'shadcn-blocks' ); ?></h3>
+				<div style="display:grid;gap:0.85rem;margin-block-end:1.25rem;">
+					<label style="display:flex;align-items:center;gap:0.5rem;">
+						<input type="checkbox" id="bcx-sk-bump-enabled" <?php checked( ! empty( $sk_bump['enabled'] ) ); ?> />
+						<span><?php esc_html_e( 'Enable 1-click order bump above the Place Order button', 'shadcn-blocks' ); ?></span>
+					</label>
+					<div class="bcx-admin__grid-2" style="gap:0.75rem;">
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Bump Product', 'shadcn-blocks' ); ?></span>
+							<?php if ( ! empty( $sk_products ) ) : ?>
+								<select id="bcx-sk-bump-product" class="bcx-select">
+									<option value="0"><?php esc_html_e( '— Select product —', 'shadcn-blocks' ); ?></option>
+									<?php foreach ( $sk_products as $p ) : ?>
+										<option value="<?php echo esc_attr( (string) $p->ID ); ?>" <?php selected( absint( $sk_bump['product_id'] ?? 0 ), $p->ID ); ?>><?php echo esc_html( $p->post_title . ' (#' . $p->ID . ')' ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							<?php else : ?>
+								<input type="number" min="0" id="bcx-sk-bump-product" class="bcx-input" value="<?php echo esc_attr( (string) absint( $sk_bump['product_id'] ?? 0 ) ); ?>" placeholder="<?php esc_attr_e( 'Product ID', 'shadcn-blocks' ); ?>" />
+							<?php endif; ?>
+						</label>
+						<label>
+							<span class="bcx-label"><?php esc_html_e( 'Badge Label', 'shadcn-blocks' ); ?></span>
+							<input type="text" id="bcx-sk-bump-badge" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_bump['badge'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'One-Time Offer', 'shadcn-blocks' ); ?>" />
+						</label>
+					</div>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Headline (blank = Add {Product Name} to your order)', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-sk-bump-headline" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_bump['headline'] ?? '' ) ); ?>" />
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Short Description (blank = product short description)', 'shadcn-blocks' ); ?></span>
+						<textarea id="bcx-sk-bump-desc" class="bcx-textarea" rows="2"><?php echo esc_textarea( (string) ( $sk_bump['description'] ?? '' ) ); ?></textarea>
+					</label>
+				</div>
+
+				<button type="button" class="bcx-btn" id="bcx-save-shopkit-btn"><?php esc_html_e( 'Save Shop Kit Settings', 'shadcn-blocks' ); ?></button>
+			</div>
+		</section>
+
 		<!-- TAB 5: PERFORMANCE -->
 		<section class="bcx-admin__panel" data-panel="performance">
 			<div class="bcx-admin__card">
@@ -598,6 +699,29 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 				}
 			}).then(function() { notify('Form settings saved.'); });
 		});
+
+		var skSaveBtn = document.getElementById('bcx-save-shopkit-btn');
+		if (skSaveBtn) {
+			skSaveBtn.addEventListener('click', function() {
+				api('/shop-kit', 'POST', {
+					cart_notice: {
+						enabled: document.getElementById('bcx-sk-notice-enabled').checked,
+						message: document.getElementById('bcx-sk-notice-message').value,
+						min_subtotal: parseFloat(document.getElementById('bcx-sk-notice-min').value || '0') || 0,
+						max_subtotal: parseFloat(document.getElementById('bcx-sk-notice-max').value || '0') || 0,
+						cta_label: document.getElementById('bcx-sk-notice-cta-label').value,
+						cta_url: document.getElementById('bcx-sk-notice-cta-url').value
+					},
+					order_bump: {
+						enabled: document.getElementById('bcx-sk-bump-enabled').checked,
+						product_id: parseInt(document.getElementById('bcx-sk-bump-product').value || '0', 10) || 0,
+						badge: document.getElementById('bcx-sk-bump-badge').value,
+						headline: document.getElementById('bcx-sk-bump-headline').value,
+						description: document.getElementById('bcx-sk-bump-desc').value
+					}
+				}).then(function() { notify('Shop Kit settings saved.'); });
+			});
+		}
 
 		document.getElementById('bcx-purge-cache-btn').addEventListener('click', function() {
 			api('/cache/purge', 'POST', {}).then(function() { notify('JIT CSS cache purged.'); });

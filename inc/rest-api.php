@@ -407,5 +407,70 @@ function shadcn_blocks_register_rest_routes(): void {
 			)
 		);
 	}
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/shop-kit',
+		array(
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				'callback'            => static function (): WP_REST_Response {
+					return new WP_REST_Response(
+						array(
+							'cart_notice' => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
+							'order_bump'  => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
+						),
+						200
+					);
+				},
+			),
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+					$body = $request->get_json_params();
+					$body = is_array( $body ) ? $body : array();
+
+					if ( isset( $body['cart_notice'] ) && is_array( $body['cart_notice'] ) ) {
+						$cn = $body['cart_notice'];
+						update_option(
+							'shadcn_shop_kit_cart_notice',
+							array(
+								'enabled'      => ! empty( $cn['enabled'] ),
+								'message'      => wp_kses_post( (string) ( $cn['message'] ?? '' ) ),
+								'min_subtotal' => max( 0.0, (float) ( $cn['min_subtotal'] ?? 0 ) ),
+								'max_subtotal' => max( 0.0, (float) ( $cn['max_subtotal'] ?? 0 ) ),
+								'cta_label'    => sanitize_text_field( (string) ( $cn['cta_label'] ?? '' ) ),
+								'cta_url'      => esc_url_raw( (string) ( $cn['cta_url'] ?? '' ) ),
+							)
+						);
+					}
+
+					if ( isset( $body['order_bump'] ) && is_array( $body['order_bump'] ) ) {
+						$ob = $body['order_bump'];
+						update_option(
+							'shadcn_shop_kit_order_bump',
+							array(
+								'enabled'     => ! empty( $ob['enabled'] ),
+								'product_id'  => absint( $ob['product_id'] ?? 0 ),
+								'badge'       => sanitize_text_field( (string) ( $ob['badge'] ?? '' ) ),
+								'headline'    => sanitize_text_field( (string) ( $ob['headline'] ?? '' ) ),
+								'description' => sanitize_textarea_field( (string) ( $ob['description'] ?? '' ) ),
+							)
+						);
+					}
+
+					return new WP_REST_Response(
+						array(
+							'updated'     => true,
+							'cart_notice' => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
+							'order_bump'  => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
+						),
+						200
+					);
+				},
+			),
+		)
+	);
 }
 add_action( 'rest_api_init', 'shadcn_blocks_register_rest_routes' );

@@ -14,10 +14,10 @@ Use this skill whenever configuring, auditing, building layouts with, or automat
 
 - **Endpoint**: `POST <SITE_URL>/wp-json/shadcn-blocks/v1/mcp`
 - **Auth**: HTTP Basic Authentication using a WordPress Application Password for a user with `manage_options` capability (`Authorization: Basic <BASE64(username:app_password)>`).
-- **Discovery**: Call `initialize`, `tools/list`, `resources/list`, and `prompts/list` first to confirm live capabilities.
-- **Note on Merged Mode**: If **Shadcn WP Theme** is also active with its MCP server enabled, both endpoints automatically merge into `shadcn-wp-mcp` (36 tools total, canonical endpoint `/wp-json/shadcn/v1/mcp`) and serve the consolidated `SKILLS.md` at `GET /wp-json/shadcn-blocks/v1/skills.md` (and MCP resource `shadcn://skills.md`).
+- **Discovery**: Call `initialize` (supports protocol versions `2025-06-18`, `2025-03-26`, and `2024-11-05`), `tools/list`, `resources/list`, and `prompts/list` first to confirm live capabilities. JSON-RPC 2.0 batching (up to 25 calls per POST) and pure notifications (`204 No Content`) are supported.
+- **Note on Merged Mode**: If **Shadcn WP Theme** is also active with its MCP server enabled, both endpoints automatically merge into `shadcn-wp-mcp` (50 tools total, canonical endpoint `/wp-json/shadcn/v1/mcp`) and serve the consolidated `SKILLS.md` at `GET /wp-json/shadcn-blocks/v1/skills.md` (and MCP resource `shadcn://skills.md`).
 
-## MCP Tools Reference (18 Plugin Tools)
+## MCP Tools Reference (25 Plugin Tools)
 
 ### 1. Status & Diagnostics
 - `shadcn_blocks_get_status` *(read-only)* — Returns plugin version, operating mode (Companion vs. Standalone), active structural style & palette, enabled/total block counts, enabled/total module counts, JIT cache stats, WooCommerce status, and merged MCP state.
@@ -40,17 +40,26 @@ Use this skill whenever configuring, auditing, building layouts with, or automat
 ### 6. Conversion Engine (Popups, Slide-ins, Banners & In-Content)
 - `shadcn_blocks_list_conversions` *(read-only)* — Lists all `shadcn_conversion` campaigns with type, trigger, target, post status, impressions, conversions, and conversion rate (CVR).
 - `shadcn_blocks_manage_conversion` *(write)* — Creates a new conversion campaign or updates an existing one by `post_id` (title, status, Gutenberg `content`, `type`, `trigger`, `delay`, `scroll`, `target`, `device`, `auth`, `cooldown`).
+- `shadcn_blocks_get_conversion_analytics` *(read-only)* — Aggregates total impressions, total conversions, overall CVR, breakdown by campaign type, and top-performing campaigns.
 
-### 7. Forms, Entries & Governance
+### 7. Forms, Entries, External Links & Governance
 - `shadcn_blocks_list_entries` *(read-only)* — Lists stored `shadcn_form_entry` submissions with full submitted `fields`, filterable by `form_id` and `limit` (default 25, max 100).
 - `shadcn_blocks_get_form_settings` *(read-only)* — Reads default form recipient email, anti-spam/captcha provider (`none|turnstile|hcaptcha|recaptcha`), role-lock governance, and standalone maintenance mode settings.
 - `shadcn_blocks_update_form_settings` *(write)* — Updates form recipient email, captcha provider/site key, `role_lock_non_admins`, and standalone maintenance screen settings.
+- `shadcn_blocks_manage_external_links` *(read/write)* — Reads (`action: "get"`) or updates (`action: "set"`) external link rules (`new_tab`, `nofollow`, and domain `allowlist`).
 
-### 8. WooCommerce WooKit
+### 8. Content, Page Block Tree, Insertion & Media Library
+- `shadcn_blocks_list_content` *(read-only)* — Lists WordPress posts, pages, or public CPTs with status, permalink, modified date, and parsed Gutenberg block summary (`block_count`, `block_names`).
+- `shadcn_blocks_get_post_blocks` *(read-only)* — Parses and returns the structured Gutenberg block tree (`name`, `attrs`, `innerBlocks`, and optional `raw_markup`) for a specific `post_id`.
+- `shadcn_blocks_upsert_page_blocks` *(write)* — Creates a new post/page (defaults to `draft`) or updates an existing `post_id` by appending, prepending, or replacing Gutenberg `blocks_markup` and/or a registered Shadcn `pattern_slug`, then purges JIT CSS cache.
+- `shadcn_blocks_manage_media` *(read/write)* — Lists/searches WordPress Media Library attachments (`action: "list"` with dimensions, MIME type, URL, alt text) or updates `alt_text`, `title`, `caption`, and `description` (`action: "update"`).
+
+### 9. WooCommerce WooKit & Product Catalog
 - `shadcn_blocks_get_shop_kit` *(read-only)* — Reads all WooKit settings: dynamic cart notice, 1-click checkout order bump, custom add-to-cart button labels, variable price format (`range|low|high`), swatches, snackbar notices, catalog mode, show variations, and checkout field hiding.
 - `shadcn_blocks_update_shop_kit` *(write)* — Updates any subset of WooKit settings cleanly without overwriting unspecified keys.
+- `shadcn_blocks_query_products` *(read-only)* — Queries WooCommerce products by `search`, `category`, `stock_status`, `featured`, `min_price`, and `max_price` (returns ID, name, SKU, pricing, stock, categories, and permalink when WooCommerce is active).
 
-### 9. JIT CSS Cache & Config Portability
+### 10. JIT CSS Cache & Config Portability
 - `shadcn_blocks_purge_jit_cache` *(write)* — Flushes all cached per-block JIT CSS transients and returns updated cache stats.
 - `shadcn_blocks_export_config` *(read-only)* — Exports full plugin JSON bundle (`settings`, `blocks`, `modules`, `shop_kit`).
 - `shadcn_blocks_import_config` *(write)* — Imports a plugin JSON bundle safely and purges JIT cache.

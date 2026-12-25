@@ -382,19 +382,22 @@ function shadcn_blocks_ability_manage_conversion( array $input ): array|WP_Error
 			$postarr['post_status'] = $status;
 		}
 		if ( isset( $input['content'] ) && is_string( $input['content'] ) ) {
-			$postarr['post_content'] = wp_kses_post( $input['content'] );
+			$postarr['post_content'] = current_user_can( 'unfiltered_html' ) ? $input['content'] : wp_kses_post( $input['content'] );
 		}
-		$res = wp_update_post( $postarr, true );
+		$res = wp_update_post( wp_slash( $postarr ), true );
 	} else {
 		if ( '' === $title ) {
 			return new WP_Error( 'shadcn_blocks_invalid_params', __( 'Parameter "title" is required when creating a conversion.', 'shadcn-blocks' ) );
 		}
+		$raw_content = isset( $input['content'] ) && is_string( $input['content'] ) ? $input['content'] : '';
 		$res = wp_insert_post(
-			array(
-				'post_type'    => 'shadcn_conversion',
-				'post_title'   => $title,
-				'post_status'  => $status,
-				'post_content' => isset( $input['content'] ) && is_string( $input['content'] ) ? wp_kses_post( $input['content'] ) : '',
+			wp_slash(
+				array(
+					'post_type'    => 'shadcn_conversion',
+					'post_title'   => $title,
+					'post_status'  => $status,
+					'post_content' => current_user_can( 'unfiltered_html' ) ? $raw_content : wp_kses_post( $raw_content ),
+				)
 			),
 			true
 		);
@@ -675,7 +678,481 @@ function shadcn_blocks_ability_import_config( array $input ): array|WP_Error {
 }
 
 /**
- * Register all 18 WordPress Abilities on wp_abilities_api_init.
+ * Execute list-content ability (posts, pages, or public CPTs with block summary).
+ *
+ * @param array<string, mixed> $input Optional query filters.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_ability_list_content( array $input = array() ): array {
+	$post_type     = sanitize_key( (string) ( $input['post_type'] ?? 'page' ) );
+	$pto           = '' !== $post_type ? get_post_type_object( $post_type ) : null;
+	$allowed_extra = array( 'wp_block', 'shadcn_conversion' );
+	if ( ! $pto || ( empty( $pto->public ) && ! in_array( $post_type, $allowed_extra, true ) ) ) {
+		$post_type = 'page';
+	}
+	$status   = sanitize_key( (string) ( $input['status'] ?? '' ) );
+	$statuses = '' !== $status ? array( $status ) : array( 'publish', 'draft', 'pending', 'future', 'private' );
+	$per_page = max( 1, min( 50, absint( $input['per_page'] ?? 20 ) ) );
+	$page     = max( 1, absint( $input['page'] ?? 1 ) );
+	$search   = sanitize_text_field( (string) ( $input['search'] ?? '' ) );
+
+	$q_args = array(
+		'post_type'      => $post_type,
+		'post_status'    => $statuses,
+		'posts_per_page' => $per_page,
+		'paged'          => $page,
+		'orderby'        => 'modified',
+		'order'          => 'DESC',
+	);
+	if ( '' !== $search ) {
+		$q_args['s'] = $search;
+	}
+
+	$query = new WP_Query( $q_args );
+	$items = array();
+	foreach ( $query->posts as $p ) {
+		$parsed      = function_exists( 'parse_blocks' ) ? parse_blocks( (string) $p->post_content ) : array();
+		$block_names = array();
+		foreach ( $parsed as $blk ) {
+			if ( ! empty( $blk['blockName'] ) ) {
+				$block_names[] = (string) $blk['blockName'];
+			}
+		}
+		$items[] = array(
+			'id'          => (int) $p->ID,
+			'title'       => (string) $p->post_title,
+			'slug'        => (string) $p->post_name,
+			'post_type'   => (string) $p->post_type,
+			'status'      => (string) $p->post_status,
+			'modified'    => (string) $p->post_modified,
+			'permalink'   => (string) get_permalink( $p->ID ),
+			'block_count' => count( $block_names ),
+			'block_names' => array_values( array_unique( $block_names ) ),
+		);
+	}
+
+	return array(
+		'post_type'   => $post_type,
+		'page'        => $page,
+		'per_page'    => $per_page,
+		'total_found' => (int) $query->found_posts,
+		'total_pages' => (int) $query->max_num_pages,
+		'items'       => $items,
+	);
+}
+
+/**
+ * Execute upsert-page-blocks ability (create or update a post/page with Gutenberg blocks or a Shadcn pattern).
+ *
+ * @param array<string, mixed> $input Upsert parameters.
+ * @return array<string, mixed>|WP_Error
+ */
+function shadcn_blocks_ability_upsert_page_blocks( array $input ): array|WP_Error {
+	$post_id   = absint( $input['post_id'] ?? 0 );
+	$post_type = sanitize_key( (string) ( $input['post_type'] ?? 'page' ) );
+	$pto       = '' !== $post_type ? get_post_type_object( $post_type ) : null;
+	if ( ! $pto || empty( $pto->public ) || 'attachment' === $post_type ) {
+		$post_type = 'page';
+		$pto       = get_post_type_object( 'page' );
+	}
+	$title        = sanitize_text_field( (string) ( $input['title'] ?? '' ) );
+	$slug         = sanitize_title( (string) ( $input['slug'] ?? '' ) );
+	$mode         = sanitize_key( (string) ( $input['mode'] ?? 'append' ) );
+	if ( ! in_array( $mode, array( 'append', 'prepend', 'replace' ), true ) ) {
+		$mode = 'append';
+	}
+	$pattern_slug = sanitize_key( (string) ( $input['pattern_slug'] ?? '' ) );
+	$markup       = isset( $input['blocks_markup'] ) && is_string( $input['blocks_markup'] ) ? trim( $input['blocks_markup'] ) : '';
+
+	if ( '' !== $pattern_slug ) {
+		$pat = shadcn_blocks_ability_list_patterns(
+			array(
+				'slug'            => $pattern_slug,
+				'include_content' => true,
+			)
+		);
+		$pat_content = (string) ( $pat['patterns'][ $pattern_slug ]['content'] ?? '' );
+		if ( '' === $pat_content ) {
+			return new WP_Error( 'shadcn_blocks_invalid_pattern', __( 'Requested pattern_slug was not found.', 'shadcn-blocks' ) );
+		}
+		$markup = '' !== $markup ? ( $pat_content . "\n\n" . $markup ) : $pat_content;
+	}
+
+	if ( $post_id > 0 ) {
+		$existing     = get_post( $post_id );
+		$existing_pto = $existing ? get_post_type_object( (string) $existing->post_type ) : null;
+		if ( ! $existing || ! $existing_pto || empty( $existing_pto->public ) || 'attachment' === $existing->post_type ) {
+			return new WP_Error( 'shadcn_blocks_invalid_post', __( 'Target post_id not found or not editable.', 'shadcn-blocks' ) );
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return new WP_Error( 'shadcn_blocks_forbidden', __( 'Insufficient permissions to edit target post.', 'shadcn-blocks' ) );
+		}
+		$current_content = (string) $existing->post_content;
+		$new_content     = $current_content;
+		if ( '' !== $markup ) {
+			if ( 'replace' === $mode || '' === trim( $current_content ) ) {
+				$new_content = $markup;
+			} elseif ( 'prepend' === $mode ) {
+				$new_content = $markup . "\n\n" . $current_content;
+			} else {
+				$new_content = $current_content . "\n\n" . $markup;
+			}
+		}
+		$postarr = array(
+			'ID'           => $post_id,
+			'post_content' => $new_content,
+		);
+		if ( '' !== $title ) {
+			$postarr['post_title'] = $title;
+		}
+		if ( '' !== $slug ) {
+			$postarr['post_name'] = $slug;
+		}
+		if ( isset( $input['status'] ) ) {
+			$st = sanitize_key( (string) $input['status'] );
+			if ( in_array( $st, array( 'draft', 'publish', 'pending', 'private' ), true ) ) {
+				if ( 'publish' === $st && ( empty( $existing_pto->cap->publish_posts ) || ! current_user_can( $existing_pto->cap->publish_posts ) ) ) {
+					return new WP_Error( 'shadcn_blocks_forbidden', __( 'Insufficient permissions to publish this post type.', 'shadcn-blocks' ) );
+				}
+				$postarr['post_status'] = $st;
+			}
+		}
+		$res = wp_update_post( wp_slash( $postarr ), true );
+	} else {
+		if ( ! $pto || empty( $pto->cap->edit_posts ) || ! current_user_can( $pto->cap->edit_posts ) ) {
+			return new WP_Error( 'shadcn_blocks_forbidden', __( 'Insufficient permissions to create this post type.', 'shadcn-blocks' ) );
+		}
+		if ( '' === $title ) {
+			return new WP_Error( 'shadcn_blocks_invalid_params', __( 'Parameter "title" is required when creating a new post/page.', 'shadcn-blocks' ) );
+		}
+		$st = sanitize_key( (string) ( $input['status'] ?? 'draft' ) );
+		if ( ! in_array( $st, array( 'draft', 'publish', 'pending', 'private' ), true ) ) {
+			$st = 'draft';
+		}
+		if ( 'publish' === $st && ( empty( $pto->cap->publish_posts ) || ! current_user_can( $pto->cap->publish_posts ) ) ) {
+			return new WP_Error( 'shadcn_blocks_forbidden', __( 'Insufficient permissions to publish this post type.', 'shadcn-blocks' ) );
+		}
+		$postarr = array(
+			'post_type'    => $post_type,
+			'post_title'   => $title,
+			'post_status'  => $st,
+			'post_content' => $markup,
+		);
+		if ( '' !== $slug ) {
+			$postarr['post_name'] = $slug;
+		}
+		$res = wp_insert_post( wp_slash( $postarr ), true );
+	}
+
+	if ( is_wp_error( $res ) ) {
+		return $res;
+	}
+	$saved_id = (int) $res;
+	shadcn_blocks_purge_jit_cache();
+
+	$saved_post = get_post( $saved_id );
+	$parsed     = ( $saved_post && function_exists( 'parse_blocks' ) ) ? parse_blocks( (string) $saved_post->post_content ) : array();
+	$bcount     = 0;
+	foreach ( $parsed as $blk ) {
+		if ( ! empty( $blk['blockName'] ) ) {
+			++$bcount;
+		}
+	}
+
+	return array(
+		'saved'       => true,
+		'post_id'     => $saved_id,
+		'post_type'   => $saved_post ? (string) $saved_post->post_type : $post_type,
+		'status'      => $saved_post ? (string) $saved_post->post_status : 'draft',
+		'permalink'   => (string) get_permalink( $saved_id ),
+		'edit_url'    => (string) admin_url( 'post.php?post=' . $saved_id . '&action=edit' ),
+		'block_count' => $bcount,
+	);
+}
+
+/**
+ * Execute manage-media ability (list/search Media Library or update attachment metadata).
+ *
+ * @param array<string, mixed> $input Media query or update payload.
+ * @return array<string, mixed>|WP_Error
+ */
+function shadcn_blocks_ability_manage_media( array $input = array() ): array|WP_Error {
+	$action = sanitize_key( (string) ( $input['action'] ?? 'list' ) );
+
+	if ( 'update' === $action ) {
+		$att_id = absint( $input['attachment_id'] ?? 0 );
+		$att    = $att_id > 0 ? get_post( $att_id ) : null;
+		if ( ! $att || 'attachment' !== $att->post_type ) {
+			return new WP_Error( 'shadcn_blocks_invalid_media', __( 'Attachment ID not found.', 'shadcn-blocks' ) );
+		}
+		if ( ! current_user_can( 'edit_post', $att_id ) ) {
+			return new WP_Error( 'shadcn_blocks_forbidden', __( 'Insufficient permissions to edit target attachment.', 'shadcn-blocks' ) );
+		}
+		$postarr = array( 'ID' => $att_id );
+		$changed = false;
+		if ( isset( $input['title'] ) ) {
+			$postarr['post_title'] = sanitize_text_field( (string) $input['title'] );
+			$changed               = true;
+		}
+		if ( isset( $input['caption'] ) ) {
+			$postarr['post_excerpt'] = sanitize_textarea_field( (string) $input['caption'] );
+			$changed                 = true;
+		}
+		if ( isset( $input['description'] ) ) {
+			$postarr['post_content'] = sanitize_textarea_field( (string) $input['description'] );
+			$changed                 = true;
+		}
+		if ( $changed ) {
+			$res = wp_update_post( $postarr, true );
+			if ( is_wp_error( $res ) ) {
+				return $res;
+			}
+		}
+		if ( isset( $input['alt_text'] ) ) {
+			update_post_meta( $att_id, '_wp_attachment_image_alt', sanitize_text_field( (string) $input['alt_text'] ) );
+		}
+		$updated = get_post( $att_id );
+		return array(
+			'updated'       => true,
+			'attachment_id' => $att_id,
+			'title'         => $updated ? (string) $updated->post_title : '',
+			'alt_text'      => (string) get_post_meta( $att_id, '_wp_attachment_image_alt', true ),
+			'caption'       => $updated ? (string) $updated->post_excerpt : '',
+			'url'           => (string) wp_get_attachment_url( $att_id ),
+		);
+	}
+
+	$per_page  = max( 1, min( 50, absint( $input['per_page'] ?? 20 ) ) );
+	$page      = max( 1, absint( $input['page'] ?? 1 ) );
+	$search    = sanitize_text_field( (string) ( $input['search'] ?? '' ) );
+	$mime_type = sanitize_text_field( (string) ( $input['mime_type'] ?? '' ) );
+
+	$q_args = array(
+		'post_type'      => 'attachment',
+		'post_status'    => 'inherit',
+		'posts_per_page' => $per_page,
+		'paged'          => $page,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+	);
+	if ( '' !== $search ) {
+		$q_args['s'] = $search;
+	}
+	if ( '' !== $mime_type ) {
+		$q_args['post_mime_type'] = $mime_type;
+	}
+
+	$query = new WP_Query( $q_args );
+	$items = array();
+	foreach ( $query->posts as $att ) {
+		$meta    = wp_get_attachment_metadata( $att->ID );
+		$items[] = array(
+			'id'        => (int) $att->ID,
+			'title'     => (string) $att->post_title,
+			'alt_text'  => (string) get_post_meta( $att->ID, '_wp_attachment_image_alt', true ),
+			'caption'   => (string) $att->post_excerpt,
+			'mime_type' => (string) $att->post_mime_type,
+			'url'       => (string) wp_get_attachment_url( $att->ID ),
+			'width'     => is_array( $meta ) ? (int) ( $meta['width'] ?? 0 ) : 0,
+			'height'    => is_array( $meta ) ? (int) ( $meta['height'] ?? 0 ) : 0,
+			'filesize'  => is_array( $meta ) ? (int) ( $meta['filesize'] ?? 0 ) : 0,
+		);
+	}
+
+	return array(
+		'page'        => $page,
+		'per_page'    => $per_page,
+		'total_found' => (int) $query->found_posts,
+		'total_pages' => (int) $query->max_num_pages,
+		'items'       => $items,
+	);
+}
+
+/**
+ * Execute query-products ability (query WooCommerce catalog when WooCommerce is active).
+ *
+ * @param array<string, mixed> $input Product query filters.
+ * @return array<string, mixed>|WP_Error
+ */
+function shadcn_blocks_ability_query_products( array $input = array() ): array|WP_Error {
+	if ( ! class_exists( 'WooCommerce' ) || ! function_exists( 'wc_get_products' ) ) {
+		return new WP_Error( 'shadcn_blocks_woocommerce_inactive', __( 'WooCommerce is not active on this site.', 'shadcn-blocks' ) );
+	}
+
+	$per_page = max( 1, min( 50, absint( $input['per_page'] ?? 20 ) ) );
+	$page     = max( 1, absint( $input['page'] ?? 1 ) );
+	$args     = array(
+		'status'   => array( 'publish', 'draft' ),
+		'limit'    => $per_page,
+		'page'     => $page,
+		'paginate' => true,
+		'orderby'  => 'date',
+		'order'    => 'DESC',
+	);
+
+	if ( ! empty( $input['search'] ) ) {
+		$args['s'] = sanitize_text_field( (string) $input['search'] );
+	}
+	if ( ! empty( $input['category'] ) ) {
+		$args['category'] = array( sanitize_title( (string) $input['category'] ) );
+	}
+	if ( ! empty( $input['stock_status'] ) ) {
+		$ss = sanitize_key( (string) $input['stock_status'] );
+		if ( in_array( $ss, array( 'instock', 'outofstock', 'onbackorder' ), true ) ) {
+			$args['stock_status'] = $ss;
+		}
+	}
+	if ( array_key_exists( 'featured', $input ) ) {
+		$args['featured'] = (bool) $input['featured'];
+	}
+
+	$results   = wc_get_products( $args );
+	$min_price = isset( $input['min_price'] ) && '' !== (string) $input['min_price'] ? (float) $input['min_price'] : null;
+	$max_price = isset( $input['max_price'] ) && '' !== (string) $input['max_price'] ? (float) $input['max_price'] : null;
+	$items     = array();
+
+	foreach ( $results->products as $product ) {
+		$price = '' !== $product->get_price() ? (float) $product->get_price() : null;
+		if ( null !== $min_price && ( null === $price || $price < $min_price ) ) {
+			continue;
+		}
+		if ( null !== $max_price && ( null === $price || $price > $max_price ) ) {
+			continue;
+		}
+		$terms = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'slugs' ) );
+		$items[] = array(
+			'id'             => (int) $product->get_id(),
+			'name'           => (string) $product->get_name(),
+			'slug'           => (string) $product->get_slug(),
+			'sku'            => (string) $product->get_sku(),
+			'type'           => (string) $product->get_type(),
+			'status'         => (string) $product->get_status(),
+			'price'          => (string) $product->get_price(),
+			'regular_price'  => (string) $product->get_regular_price(),
+			'sale_price'     => (string) $product->get_sale_price(),
+			'stock_status'   => (string) $product->get_stock_status(),
+			'stock_quantity' => $product->get_stock_quantity(),
+			'categories'     => is_array( $terms ) ? $terms : array(),
+			'permalink'      => (string) $product->get_permalink(),
+		);
+	}
+
+	return array(
+		'page'        => $page,
+		'per_page'    => $per_page,
+		'total_found' => (int) $results->total,
+		'total_pages' => (int) $results->max_num_pages,
+		'products'    => $items,
+	);
+}
+
+/**
+ * Execute get-post-blocks ability (inspect exact Gutenberg blocks & attributes of a post/page).
+ *
+ * @param array<string, mixed> $input Post ID and optional flags.
+ * @return array<string, mixed>|WP_Error
+ */
+function shadcn_blocks_ability_get_post_blocks( array $input ): array|WP_Error {
+	$post_id = absint( $input['post_id'] ?? 0 );
+	$post    = $post_id > 0 ? get_post( $post_id ) : null;
+	if ( ! $post ) {
+		return new WP_Error( 'shadcn_blocks_invalid_post', __( 'Target post_id not found.', 'shadcn-blocks' ) );
+	}
+	$parsed = function_exists( 'parse_blocks' ) ? parse_blocks( (string) $post->post_content ) : array();
+	$blocks = array();
+	foreach ( $parsed as $blk ) {
+		if ( empty( $blk['blockName'] ) ) {
+			continue;
+		}
+		$blocks[] = array(
+			'blockName'   => (string) $blk['blockName'],
+			'attrs'       => is_array( $blk['attrs'] ?? null ) ? $blk['attrs'] : array(),
+			'innerCount'  => is_array( $blk['innerBlocks'] ?? null ) ? count( $blk['innerBlocks'] ) : 0,
+		);
+	}
+	$out = array(
+		'post_id'     => $post_id,
+		'title'       => (string) $post->post_title,
+		'slug'        => (string) $post->post_name,
+		'post_type'   => (string) $post->post_type,
+		'status'      => (string) $post->post_status,
+		'permalink'   => (string) get_permalink( $post_id ),
+		'block_count' => count( $blocks ),
+		'blocks'      => $blocks,
+	);
+	if ( ! empty( $input['include_raw'] ) ) {
+		$out['raw_content'] = (string) $post->post_content;
+	}
+	return $out;
+}
+
+/**
+ * Execute manage-external-links ability (read/update external link hardening rules).
+ *
+ * @param array<string, mixed> $input Action and optional fields.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_ability_manage_external_links( array $input = array() ): array {
+	$action   = sanitize_key( (string) ( $input['action'] ?? 'get' ) );
+	$defaults = array(
+		'new_tab'   => true,
+		'nofollow'  => false,
+		'allowlist' => array(),
+	);
+	$current = wp_parse_args( (array) get_option( 'shadcn_blocks_external_links', array() ), $defaults );
+
+	if ( 'update' === $action ) {
+		$updated = array(
+			'new_tab'   => array_key_exists( 'new_tab', $input ) ? (bool) $input['new_tab'] : (bool) $current['new_tab'],
+			'nofollow'  => array_key_exists( 'nofollow', $input ) ? (bool) $input['nofollow'] : (bool) $current['nofollow'],
+			'allowlist' => isset( $input['allowlist'] ) && is_array( $input['allowlist'] )
+				? array_values( array_filter( array_map( static fn( $d ) => strtolower( sanitize_text_field( trim( (string) $d ) ) ), $input['allowlist'] ) ) )
+				: (array) $current['allowlist'],
+		);
+		update_option( 'shadcn_blocks_external_links', $updated );
+		return array(
+			'updated'        => true,
+			'external_links' => $updated,
+		);
+	}
+
+	return array( 'external_links' => $current );
+}
+
+/**
+ * Execute get-conversion-analytics ability (aggregate metrics across all Conversion Engine campaigns).
+ *
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_ability_get_conversion_analytics(): array {
+	$list        = shadcn_blocks_ability_list_conversions();
+	$campaigns   = $list['conversions'] ?? array();
+	$active      = 0;
+	$impressions = 0;
+	$conversions = 0;
+	foreach ( $campaigns as $c ) {
+		if ( 'publish' === ( $c['status'] ?? '' ) ) {
+			++$active;
+		}
+		$impressions += (int) ( $c['impressions'] ?? 0 );
+		$conversions += (int) ( $c['conversions'] ?? 0 );
+	}
+	usort(
+		$campaigns,
+		static fn( array $a, array $b ): int => ( $b['cvr_percent'] <=> $a['cvr_percent'] ) ?: ( $b['conversions'] <=> $a['conversions'] )
+	);
+	return array(
+		'total_campaigns'   => count( $campaigns ),
+		'active_campaigns'  => $active,
+		'total_impressions' => $impressions,
+		'total_conversions' => $conversions,
+		'overall_cvr'       => $impressions > 0 ? round( ( $conversions / $impressions ) * 100, 2 ) : 0.0,
+		'top_campaigns'     => array_slice( $campaigns, 0, 5 ),
+	);
+}
+
+/**
+ * Register all 25 WordPress Abilities on wp_abilities_api_init.
  */
 function shadcn_blocks_register_abilities(): void {
 	if ( ! function_exists( 'wp_register_ability' ) || ! shadcn_blocks_is_module_enabled( 'mcp-abilities' ) ) {
@@ -683,24 +1160,31 @@ function shadcn_blocks_register_abilities(): void {
 	}
 
 	$abilities = array(
-		'get-status'           => array( 'Get Shadcn Blocks Status', 'Returns plugin version, operating mode, active style, block/module counts, and JIT stats.', 'shadcn_blocks_ability_get_status', 'edit_posts', true ),
-		'list-blocks'          => array( 'List Shadcn Blocks', 'Returns all 88 Shadcn WP blocks and their enabled states with optional category/search filter.', 'shadcn_blocks_ability_list_blocks', 'edit_posts', true ),
-		'toggle-block'         => array( 'Toggle Shadcn Block(s)', 'Enables or disables one, multiple, or all Shadcn WP blocks.', 'shadcn_blocks_ability_toggle_block', 'manage_options', false ),
-		'list-modules'         => array( 'List Shadcn Extension Modules', 'Returns all 15 plugin extension modules and their enabled states.', 'shadcn_blocks_ability_list_modules', 'edit_posts', true ),
-		'toggle-module'        => array( 'Toggle Shadcn Extension Module(s)', 'Enables or disables one or more plugin extension modules.', 'shadcn_blocks_ability_toggle_module', 'manage_options', false ),
-		'get-tokens'           => array( 'Get Shadcn Styles & Tokens', 'Reads active Shadcn structural style (vega/nova/maia/lyra/mira/luma/sera/rhea) and token settings.', 'shadcn_blocks_ability_get_tokens', 'edit_posts', true ),
-		'update-tokens'        => array( 'Update Shadcn Styles & Tokens', 'Updates structural style preset, palette, color mode, radius, custom CSS, or raw CSS variables.', 'shadcn_blocks_ability_update_tokens', 'manage_options', false ),
-		'list-patterns'        => array( 'List Shadcn Block Patterns', 'Lists built-in Shadcn WP section patterns with optional Gutenberg markup.', 'shadcn_blocks_ability_list_patterns', 'edit_posts', true ),
-		'list-conversions'     => array( 'List Shadcn Conversions', 'Lists Conversion Engine popups, slide-ins, banners, and analytics.', 'shadcn_blocks_ability_list_conversions', 'edit_posts', true ),
-		'manage-conversion'    => array( 'Manage Shadcn Conversion', 'Creates or updates a Conversion Engine popup, slide-in, banner, or in-content campaign.', 'shadcn_blocks_ability_manage_conversion', 'manage_options', false ),
-		'list-entries'         => array( 'List Shadcn Form Entries', 'Lists recent form submissions stored in WordPress with submitted fields.', 'shadcn_blocks_ability_list_entries', 'manage_options', true ),
-		'get-form-settings'    => array( 'Get Form & Governance Settings', 'Reads form recipient email, anti-spam provider, role lock, and standalone maintenance settings.', 'shadcn_blocks_ability_get_form_settings', 'manage_options', true ),
-		'update-form-settings' => array( 'Update Form & Governance Settings', 'Updates form recipient email, captcha provider, role lock, or standalone maintenance settings.', 'shadcn_blocks_ability_update_form_settings', 'manage_options', false ),
-		'get-shop-kit'         => array( 'Get WooCommerce WooKit Settings', 'Reads all WooCommerce WooKit settings (cart notice, order bump, swatches, checkout fields).', 'shadcn_blocks_ability_get_shop_kit', 'manage_options', true ),
-		'update-shop-kit'      => array( 'Update WooCommerce WooKit Settings', 'Updates any subset of WooCommerce WooKit settings.', 'shadcn_blocks_ability_update_shop_kit', 'manage_options', false ),
-		'purge-jit-cache'      => array( 'Purge Shadcn Blocks JIT Cache', 'Flushes all cached per-block JIT CSS transients.', 'shadcn_blocks_ability_purge_cache', 'manage_options', false ),
-		'export-config'        => array( 'Export Shadcn Blocks Config', 'Exports full plugin settings, blocks, modules, and WooKit configuration bundle.', 'shadcn_blocks_ability_export_config', 'manage_options', true ),
-		'import-config'        => array( 'Import Shadcn Blocks Config', 'Imports a plugin JSON configuration bundle and purges JIT cache.', 'shadcn_blocks_ability_import_config', 'manage_options', false ),
+		'get-status'               => array( 'Get Shadcn Blocks Status', 'Returns plugin version, operating mode, active style, block/module counts, and JIT stats.', 'shadcn_blocks_ability_get_status', 'edit_posts', true ),
+		'list-blocks'              => array( 'List Shadcn Blocks', 'Returns all 88 Shadcn WP blocks and their enabled states with optional category/search filter.', 'shadcn_blocks_ability_list_blocks', 'edit_posts', true ),
+		'toggle-block'             => array( 'Toggle Shadcn Block(s)', 'Enables or disables one, multiple, or all Shadcn WP blocks.', 'shadcn_blocks_ability_toggle_block', 'manage_options', false ),
+		'list-modules'             => array( 'List Shadcn Extension Modules', 'Returns all 15 plugin extension modules and their enabled states.', 'shadcn_blocks_ability_list_modules', 'edit_posts', true ),
+		'toggle-module'            => array( 'Toggle Shadcn Extension Module(s)', 'Enables or disables one or more plugin extension modules.', 'shadcn_blocks_ability_toggle_module', 'manage_options', false ),
+		'get-tokens'               => array( 'Get Shadcn Styles & Tokens', 'Reads active Shadcn structural style (vega/nova/maia/lyra/mira/luma/sera/rhea) and token settings.', 'shadcn_blocks_ability_get_tokens', 'edit_posts', true ),
+		'update-tokens'            => array( 'Update Shadcn Styles & Tokens', 'Updates structural style preset, palette, color mode, radius, custom CSS, or raw CSS variables.', 'shadcn_blocks_ability_update_tokens', 'manage_options', false ),
+		'list-patterns'            => array( 'List Shadcn Block Patterns', 'Lists built-in Shadcn WP section patterns with optional Gutenberg markup.', 'shadcn_blocks_ability_list_patterns', 'edit_posts', true ),
+		'list-conversions'         => array( 'List Shadcn Conversions', 'Lists Conversion Engine popups, slide-ins, banners, and analytics.', 'shadcn_blocks_ability_list_conversions', 'edit_posts', true ),
+		'manage-conversion'        => array( 'Manage Shadcn Conversion', 'Creates or updates a Conversion Engine popup, slide-in, banner, or in-content campaign.', 'shadcn_blocks_ability_manage_conversion', 'manage_options', false ),
+		'get-conversion-analytics' => array( 'Get Conversion Analytics', 'Returns aggregate impressions, conversions, CVR, and top-performing campaigns.', 'shadcn_blocks_ability_get_conversion_analytics', 'edit_posts', true ),
+		'list-entries'             => array( 'List Shadcn Form Entries', 'Lists recent form submissions stored in WordPress with submitted fields.', 'shadcn_blocks_ability_list_entries', 'manage_options', true ),
+		'get-form-settings'        => array( 'Get Form & Governance Settings', 'Reads form recipient email, anti-spam provider, role lock, and standalone maintenance settings.', 'shadcn_blocks_ability_get_form_settings', 'manage_options', true ),
+		'update-form-settings'     => array( 'Update Form & Governance Settings', 'Updates form recipient email, captcha provider, role lock, or standalone maintenance settings.', 'shadcn_blocks_ability_update_form_settings', 'manage_options', false ),
+		'get-shop-kit'             => array( 'Get WooCommerce WooKit Settings', 'Reads all WooCommerce WooKit settings (cart notice, order bump, swatches, checkout fields).', 'shadcn_blocks_ability_get_shop_kit', 'manage_options', true ),
+		'update-shop-kit'          => array( 'Update WooCommerce WooKit Settings', 'Updates any subset of WooCommerce WooKit settings.', 'shadcn_blocks_ability_update_shop_kit', 'manage_options', false ),
+		'purge-jit-cache'          => array( 'Purge Shadcn Blocks JIT Cache', 'Flushes all cached per-block JIT CSS transients.', 'shadcn_blocks_ability_purge_cache', 'manage_options', false ),
+		'export-config'            => array( 'Export Shadcn Blocks Config', 'Exports full plugin settings, blocks, modules, and WooKit configuration bundle.', 'shadcn_blocks_ability_export_config', 'manage_options', true ),
+		'import-config'            => array( 'Import Shadcn Blocks Config', 'Imports a plugin JSON configuration bundle and purges JIT cache.', 'shadcn_blocks_ability_import_config', 'manage_options', false ),
+		'list-content'             => array( 'List WordPress Content & Blocks', 'Lists posts, pages, or CPTs with parsed Gutenberg block summaries.', 'shadcn_blocks_ability_list_content', 'edit_posts', true ),
+		'get-post-blocks'          => array( 'Inspect Post/Page Blocks', 'Inspects a specific post/page block tree, attributes, and optional raw markup.', 'shadcn_blocks_ability_get_post_blocks', 'edit_posts', true ),
+		'upsert-page-blocks'       => array( 'Create/Update Page Blocks', 'Creates or updates a post/page with Gutenberg block markup or a registered Shadcn pattern.', 'shadcn_blocks_ability_upsert_page_blocks', 'edit_pages', false ),
+		'manage-media'             => array( 'List/Update Media Library', 'Lists Media Library attachments or updates alt text, title, caption, and description.', 'shadcn_blocks_ability_manage_media', 'upload_files', false ),
+		'query-products'           => array( 'Query WooCommerce Products', 'Queries WooCommerce products by search, category, stock status, featured flag, or price range.', 'shadcn_blocks_ability_query_products', 'edit_posts', true ),
+		'manage-external-links'    => array( 'Manage External Links Governance', 'Reads or updates external link target/rel/allowlist rules.', 'shadcn_blocks_ability_manage_external_links', 'manage_options', false ),
 	);
 
 	foreach ( $abilities as $slug => list( $label, $desc, $cb, $cap, $readonly ) ) {
@@ -724,7 +1208,7 @@ function shadcn_blocks_register_abilities(): void {
 add_action( 'wp_abilities_api_init', 'shadcn_blocks_register_abilities' );
 
 /**
- * Plugin-only MCP tool definitions (18 tools).
+ * Plugin-only MCP tool definitions (25 tools).
  *
  * @return array<int, array<string, mixed>>
  */
@@ -947,6 +1431,117 @@ function shadcn_blocks_mcp_own_tools(): array {
 				),
 			),
 		),
+		array(
+			'name'        => 'shadcn_blocks_list_content',
+			'title'       => 'List Posts, Pages & Block Usage',
+			'description' => 'List WordPress posts, pages, or CPTs with status, permalink, modified date, and parsed Gutenberg block summary.',
+			'annotations' => shadcn_blocks_mcp_annotations( true, false, true, false ),
+			'inputSchema' => array(
+				'type'       => 'object',
+				'properties' => array(
+					'post_type' => array( 'type' => 'string', 'description' => 'Post type slug (default: page).' ),
+					'status'    => array( 'type' => 'string', 'description' => 'Optional status filter (publish, draft, pending, private).' ),
+					'search'    => array( 'type' => 'string', 'description' => 'Optional keyword search.' ),
+					'per_page'  => array( 'type' => 'integer', 'description' => 'Items per page (1-50, default 20).' ),
+					'page'      => array( 'type' => 'integer', 'description' => 'Page number (default 1).' ),
+				),
+			),
+		),
+		array(
+			'name'        => 'shadcn_blocks_upsert_page_blocks',
+			'title'       => 'Create/Update Page Blocks',
+			'description' => 'Create a new post/page (defaults to draft) or update an existing one by appending, prepending, or replacing Gutenberg block markup or a registered Shadcn pattern.',
+			'annotations' => shadcn_blocks_mcp_annotations( false, false, false, false ),
+			'inputSchema' => array(
+				'type'       => 'object',
+				'properties' => array(
+					'post_id'       => array( 'type' => 'integer', 'description' => 'Existing post/page ID to update (omit to create).' ),
+					'post_type'     => array( 'type' => 'string', 'description' => 'Post type when creating (default: page).' ),
+					'title'         => array( 'type' => 'string', 'description' => 'Post/page title (required when creating).' ),
+					'slug'          => array( 'type' => 'string', 'description' => 'Optional URL slug.' ),
+					'status'        => array( 'type' => 'string', 'enum' => array( 'draft', 'publish', 'pending', 'private' ), 'description' => 'Post status (defaults to draft on create).' ),
+					'mode'          => array( 'type' => 'string', 'enum' => array( 'append', 'prepend', 'replace' ), 'description' => 'Content insertion mode when updating (default: append).' ),
+					'blocks_markup' => array( 'type' => 'string', 'description' => 'Raw Gutenberg block markup to insert.' ),
+					'pattern_slug'  => array( 'type' => 'string', 'description' => 'Optional Shadcn pattern slug from shadcn_blocks_list_patterns.' ),
+				),
+			),
+		),
+		array(
+			'name'        => 'shadcn_blocks_manage_media',
+			'title'       => 'List/Update Media Library',
+			'description' => 'List/search WordPress Media Library attachments (action: list) or update alt_text, title, caption, and description on an attachment (action: update).',
+			'annotations' => shadcn_blocks_mcp_annotations( false, false, true, false ),
+			'inputSchema' => array(
+				'type'       => 'object',
+				'properties' => array(
+					'action'        => array( 'type' => 'string', 'enum' => array( 'list', 'update' ), 'description' => 'Operation to perform (default: list).' ),
+					'search'        => array( 'type' => 'string', 'description' => 'Keyword search (list mode).' ),
+					'mime_type'     => array( 'type' => 'string', 'description' => 'MIME type filter such as image, image/webp, application/pdf (list mode).' ),
+					'per_page'      => array( 'type' => 'integer', 'description' => 'Items per page (1-50, default 20).' ),
+					'page'          => array( 'type' => 'integer', 'description' => 'Page number (default 1).' ),
+					'attachment_id' => array( 'type' => 'integer', 'description' => 'Attachment ID (required for update mode).' ),
+					'alt_text'      => array( 'type' => 'string', 'description' => 'New image alt text (update mode).' ),
+					'title'         => array( 'type' => 'string', 'description' => 'New attachment title (update mode).' ),
+					'caption'       => array( 'type' => 'string', 'description' => 'New attachment caption (update mode).' ),
+					'description'   => array( 'type' => 'string', 'description' => 'New attachment description (update mode).' ),
+				),
+			),
+		),
+		array(
+			'name'        => 'shadcn_blocks_query_products',
+			'title'       => 'Query WooCommerce Products',
+			'description' => 'Query WooCommerce products by search, category slug, stock status, featured flag, or price range (requires active WooCommerce).',
+			'annotations' => shadcn_blocks_mcp_annotations( true, false, true, false ),
+			'inputSchema' => array(
+				'type'       => 'object',
+				'properties' => array(
+					'search'       => array( 'type' => 'string' ),
+					'category'     => array( 'type' => 'string', 'description' => 'Product category slug.' ),
+					'stock_status' => array( 'type' => 'string', 'enum' => array( 'instock', 'outofstock', 'onbackorder' ) ),
+					'featured'     => array( 'type' => 'boolean' ),
+					'min_price'    => array( 'type' => 'number' ),
+					'max_price'    => array( 'type' => 'number' ),
+					'per_page'     => array( 'type' => 'integer', 'description' => 'Items per page (1-50, default 20).' ),
+					'page'         => array( 'type' => 'integer', 'description' => 'Page number (default 1).' ),
+				),
+			),
+		),
+		array(
+			'name'        => 'shadcn_blocks_get_post_blocks',
+			'title'       => 'Inspect Post/Page Blocks',
+			'description' => 'Read a specific post/page parsed Gutenberg block tree (block names, attributes, inner block counts) and optional raw_content markup.',
+			'annotations' => shadcn_blocks_mcp_annotations( true, false, true, false ),
+			'inputSchema' => array(
+				'type'       => 'object',
+				'required'   => array( 'post_id' ),
+				'properties' => array(
+					'post_id'     => array( 'type' => 'integer', 'description' => 'WordPress post or page ID.' ),
+					'include_raw' => array( 'type' => 'boolean', 'description' => 'Include full raw Gutenberg post_content.' ),
+				),
+			),
+		),
+		array(
+			'name'        => 'shadcn_blocks_manage_external_links',
+			'title'       => 'Manage External Link Rules',
+			'description' => 'Read (action: get) or update (action: update) external link governance settings (new_tab, nofollow, allowlist domains).',
+			'annotations' => shadcn_blocks_mcp_annotations( false, false, true, false ),
+			'inputSchema' => array(
+				'type'       => 'object',
+				'properties' => array(
+					'action'    => array( 'type' => 'string', 'enum' => array( 'get', 'update' ), 'description' => 'Operation to perform (default: get).' ),
+					'new_tab'   => array( 'type' => 'boolean', 'description' => 'Open external links in a new tab with rel=noopener noreferrer.' ),
+					'nofollow'  => array( 'type' => 'boolean', 'description' => 'Add rel=nofollow to non-allowlisted external links.' ),
+					'allowlist' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'List of trusted domains excluded from nofollow.' ),
+				),
+			),
+		),
+		array(
+			'name'        => 'shadcn_blocks_get_conversion_analytics',
+			'title'       => 'Get Conversion Analytics Summary',
+			'description' => 'Return aggregate Conversion Engine analytics: total/active campaigns, impressions, conversions, overall CVR, and top 5 campaigns.',
+			'annotations' => shadcn_blocks_mcp_annotations( true, false, true, false ),
+			'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ),
+		),
 	);
 }
 
@@ -1089,13 +1684,13 @@ function shadcn_blocks_mcp_resources_list(): array {
 		array(
 			'uri'         => 'shadcn://skills.md',
 			'name'        => 'Shadcn WP Blocks SKILLS.md',
-			'description' => 'Standalone AI agent skill instructions for Shadcn WP Blocks (18 tools).',
+			'description' => 'Standalone AI agent skill instructions for Shadcn WP Blocks (' . count( shadcn_blocks_mcp_own_tools() ) . ' tools).',
 			'mimeType'    => 'text/markdown',
 		),
 		array(
 			'uri'         => 'shadcn://blocks/skills.md',
 			'name'        => 'Shadcn WP Blocks SKILLS.md',
-			'description' => 'Standalone AI agent skill instructions for Shadcn WP Blocks (18 tools).',
+			'description' => 'Standalone AI agent skill instructions for Shadcn WP Blocks (' . count( shadcn_blocks_mcp_own_tools() ) . ' tools).',
 			'mimeType'    => 'text/markdown',
 		),
 		array(
@@ -1170,32 +1765,46 @@ function shadcn_blocks_execute_mcp_tool( string $name, array $args ): array|WP_E
 		'shadcn_blocks_purge_jit_cache'      => shadcn_blocks_ability_purge_cache(),
 		'shadcn_blocks_export_config'        => shadcn_blocks_ability_export_config(),
 		'shadcn_blocks_import_config'        => shadcn_blocks_ability_import_config( $args ),
-		default                              => new WP_Error( 'unknown_tool', 'Unknown tool name.' ),
+		'shadcn_blocks_list_content'             => shadcn_blocks_ability_list_content( $args ),
+		'shadcn_blocks_get_post_blocks'          => shadcn_blocks_ability_get_post_blocks( $args ),
+		'shadcn_blocks_upsert_page_blocks'       => shadcn_blocks_ability_upsert_page_blocks( $args ),
+		'shadcn_blocks_manage_media'             => shadcn_blocks_ability_manage_media( $args ),
+		'shadcn_blocks_query_products'           => shadcn_blocks_ability_query_products( $args ),
+		'shadcn_blocks_manage_external_links'    => shadcn_blocks_ability_manage_external_links( $args ),
+		'shadcn_blocks_get_conversion_analytics' => shadcn_blocks_ability_get_conversion_analytics(),
+		default                                  => new WP_Error( 'unknown_tool', 'Unknown tool name.' ),
 	};
 }
 
 /**
- * Handle JSON-RPC 2.0 MCP POST /wp-json/shadcn-blocks/v1/mcp requests.
+ * Dispatch a single JSON-RPC 2.0 MCP message for the plugin endpoint (or null for pure notifications).
+ *
+ * @param mixed $payload Decoded JSON-RPC message.
+ * @return array<string, mixed>|null
  */
-function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_Response {
-	$payload = $request->get_json_params();
+function shadcn_blocks_mcp_dispatch_single( mixed $payload ): ?array {
 	if ( ! is_array( $payload ) || '2.0' !== (string) ( $payload['jsonrpc'] ?? '' ) || ! is_string( $payload['method'] ?? null ) ) {
-		return new WP_REST_Response( array( 'jsonrpc' => '2.0', 'id' => null, 'error' => array( 'code' => -32600, 'message' => 'Invalid JSON-RPC 2.0 request.' ) ), 200 );
+		return array( 'jsonrpc' => '2.0', 'id' => null, 'error' => array( 'code' => -32600, 'message' => 'Invalid JSON-RPC 2.0 request.' ) );
 	}
 
+	$has_id = array_key_exists( 'id', $payload );
 	$id     = $payload['id'] ?? null;
 	$method = (string) $payload['method'];
 	$params = is_array( $payload['params'] ?? null ) ? $payload['params'] : array();
 	$merged = shadcn_blocks_mcp_is_merged();
 
-	$ok  = static fn( array $res ) => new WP_REST_Response( array( 'jsonrpc' => '2.0', 'id' => $id, 'result' => $res ), 200 );
-	$err = static fn( int $code, string $msg ) => new WP_REST_Response( array( 'jsonrpc' => '2.0', 'id' => $id, 'error' => array( 'code' => $code, 'message' => $msg ) ), 200 );
+	$ok  = static fn( array $res ): array => array( 'jsonrpc' => '2.0', 'id' => $id, 'result' => $res );
+	$err = static fn( int $code, string $msg ): array => array( 'jsonrpc' => '2.0', 'id' => $id, 'error' => array( 'code' => $code, 'message' => $msg ) );
+
+	$supported_versions = array( '2025-06-18', '2025-03-26', '2024-11-05' );
+	$req_ver            = $params['protocolVersion'] ?? null;
+	$proto_ver          = ( is_string( $req_ver ) && in_array( $req_ver, $supported_versions, true ) ) ? $req_ver : '2025-03-26';
 
 	switch ( $method ) {
 		case 'initialize':
 			return $ok(
 				array(
-					'protocolVersion' => '2024-11-05',
+					'protocolVersion' => $proto_ver,
 					'capabilities'    => array(
 						'tools'     => array( 'listChanged' => false ),
 						'resources' => array( 'subscribe' => false, 'listChanged' => false ),
@@ -1209,6 +1818,8 @@ function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_R
 				)
 			);
 		case 'notifications/initialized':
+		case 'notifications/cancelled':
+			return $has_id ? $ok( array() ) : null;
 		case 'ping':
 			return $ok( array() );
 		case 'tools/list':
@@ -1216,13 +1827,16 @@ function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_R
 		case 'tools/call':
 			$name = sanitize_text_field( (string) ( $params['name'] ?? '' ) );
 			$args = is_array( $params['arguments'] ?? null ) ? $params['arguments'] : array();
-			if ( 0 === strpos( $name, 'shadcn_blocks_' ) ) {
-				$res = shadcn_blocks_execute_mcp_tool( $name, $args );
-			} elseif ( $merged ) {
-				$res = shadcn_mcp_execute_tool( $name, $args );
-			} else {
-				$res = new WP_Error( 'unknown_tool', 'Unknown tool name.' );
+			if ( '' === $name ) {
+				return $err( -32602, 'Missing tool name.' );
 			}
+			$known = array_column( shadcn_blocks_mcp_tools(), 'name' );
+			if ( ! in_array( $name, $known, true ) ) {
+				return $err( -32602, 'Unknown tool requested.' );
+			}
+			$res = ( 0 === strpos( $name, 'shadcn_blocks_' ) )
+				? shadcn_blocks_execute_mcp_tool( $name, $args )
+				: shadcn_mcp_execute_tool( $name, $args );
 
 			if ( is_wp_error( $res ) ) {
 				return $ok( array( 'content' => array( array( 'type' => 'text', 'text' => $res->get_error_message() ) ), 'isError' => true ) );
@@ -1251,6 +1865,35 @@ function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_R
 		default:
 			return $err( -32601, 'Method not found.' );
 	}
+}
+
+/**
+ * Handle JSON-RPC 2.0 MCP POST /wp-json/shadcn-blocks/v1/mcp requests (single or batch).
+ */
+function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_Response {
+	$payload = $request->get_json_params();
+	if ( is_array( $payload ) && array_is_list( $payload ) ) {
+		if ( empty( $payload ) ) {
+			return new WP_REST_Response( array( 'jsonrpc' => '2.0', 'id' => null, 'error' => array( 'code' => -32600, 'message' => 'Invalid JSON-RPC 2.0 batch request.' ) ), 200 );
+		}
+		$responses = array();
+		foreach ( array_slice( $payload, 0, 25 ) as $item ) {
+			$resp = shadcn_blocks_mcp_dispatch_single( $item );
+			if ( null !== $resp ) {
+				$responses[] = $resp;
+			}
+		}
+		if ( empty( $responses ) ) {
+			return new WP_REST_Response( null, 204 );
+		}
+		return new WP_REST_Response( $responses, 200 );
+	}
+
+	$single = shadcn_blocks_mcp_dispatch_single( $payload );
+	if ( null === $single ) {
+		return new WP_REST_Response( null, 204 );
+	}
+	return new WP_REST_Response( $single, 200 );
 }
 
 /**

@@ -17,16 +17,20 @@
     var minEl = wrap.querySelector('[data-bcx-q-min-price]');
     var maxEl = wrap.querySelector('[data-bcx-q-max-price]');
     var stockEl = wrap.querySelector('[data-bcx-q-in-stock]');
+    var tax2El = wrap.querySelector('[data-bcx-q-tax2]');
     var q = searchEl ? searchEl.value.trim() : '';
     var orderby = sortEl ? sortEl.value : (wrap.getAttribute('data-current-sort') || 'date_desc');
     var minP = minEl ? minEl.value.trim() : '';
     var maxP = maxEl ? maxEl.value.trim() : '';
     var inStock = stockEl && stockEl.checked ? '1' : '';
+    var tax2 = wrap.getAttribute('data-tax2') || '';
+    var term2 = tax2El ? tax2El.value : (wrap.getAttribute('data-current-term2') || '0');
 
     return endpoint +
       '?post_type=' + encodeURIComponent(pt) +
       '&taxonomy=' + encodeURIComponent(tax) +
       '&term=' + encodeURIComponent(String(termId || 0)) +
+      (tax2 ? '&tax2=' + encodeURIComponent(tax2) + '&term2=' + encodeURIComponent(String(term2 || 0)) : '') +
       '&per_page=' + encodeURIComponent(ppp) +
       '&paged=' + encodeURIComponent(String(page)) +
       '&search=' + encodeURIComponent(q) +
@@ -35,7 +39,8 @@
       '&meta=' + encodeURIComponent(showMeta) +
       (minP !== '' ? '&min_price=' + encodeURIComponent(minP) : '') +
       (maxP !== '' ? '&max_price=' + encodeURIComponent(maxP) : '') +
-      (inStock ? '&in_stock=1' : '');
+      (inStock ? '&in_stock=1' : '') +
+      (wrap.getAttribute('data-card-key') ? '&card_key=' + encodeURIComponent(wrap.getAttribute('data-card-key')) : '');
   }
 
   function renderChips(wrap) {
@@ -223,11 +228,14 @@
       var rMin = rWrap.querySelector('[data-bcx-q-min-price]');
       var rMax = rWrap.querySelector('[data-bcx-q-max-price]');
       var rStk = rWrap.querySelector('[data-bcx-q-in-stock]');
+      var rTax2 = rWrap.querySelector('[data-bcx-q-tax2]');
       if (sInp) sInp.value = '';
       if (sSel) sSel.value = 'date_desc';
       if (rMin) rMin.value = '';
       if (rMax) rMax.value = '';
       if (rStk) rStk.checked = false;
+      if (rTax2) rTax2.value = '0';
+      rWrap.setAttribute('data-current-term2', '0');
       rWrap.querySelectorAll('[data-bcx-filter-term]').forEach(function (b, idx) {
         b.className = idx === 0 ? 'bcx-btn bcx-btn--sm' : 'bcx-btn bcx-btn--outline bcx-btn--sm';
         b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
@@ -260,7 +268,7 @@
   });
 
   document.addEventListener('change', function (e) {
-    var sel = e.target.closest('[data-bcx-q-sort], [data-bcx-q-in-stock]');
+    var sel = e.target.closest('[data-bcx-q-sort], [data-bcx-q-in-stock], [data-bcx-q-tax2]');
     if (!sel) return;
     var wrap = sel.closest('.bcx-query-wrap');
     if (wrap) {

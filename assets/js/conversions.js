@@ -9,7 +9,8 @@
 
   function sendEvent(id, event) {
     if (!cfg.endpoint || !id) return;
-    var payload = JSON.stringify({ id: id, event: event });
+    var token = (cfg.tokens && (cfg.tokens[String(id)] || cfg.tokens[id])) || '';
+    var payload = JSON.stringify({ id: id, event: event, token: token });
     if (navigator.sendBeacon) {
       navigator.sendBeacon(cfg.endpoint, new Blob([payload], { type: 'application/json' }));
     } else if (window.fetch) {
@@ -18,7 +19,7 @@
       fetch(cfg.endpoint, {
         signal: ctrl ? ctrl.signal : undefined,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce || '' },
         body: payload,
         keepalive: true,
       }).catch(function () {});

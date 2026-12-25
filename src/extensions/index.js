@@ -35,6 +35,10 @@ addFilter(
         bcxConditionQueryParam: { type: 'string', default: '' },
         bcxConditionPostType: { type: 'string', default: '' },
         bcxConditionCookie: { type: 'string', default: '' },
+        bcxConditionSource: { type: 'string', default: 'post_meta' },
+        bcxConditionKey: { type: 'string', default: '' },
+        bcxConditionOperator: { type: 'string', default: 'not_empty' },
+        bcxConditionValue: { type: 'string', default: '' },
         bcxPosition: { type: 'string', default: 'default' },
         bcxTop: { type: 'string', default: '' },
         bcxInlineStart: { type: 'string', default: '' },
@@ -221,7 +225,8 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
                         { label: __('Date Window (Start / End)', 'shadcn-blocks'), value: 'date_range' },
                         { label: __('URL Query Param Present', 'shadcn-blocks'), value: 'query_param' },
                         { label: __('Singular Post Type', 'shadcn-blocks'), value: 'post_type' },
-                        { label: __('Cookie Exists', 'shadcn-blocks'), value: 'cookie_exists' }
+                        { label: __('Cookie Exists', 'shadcn-blocks'), value: 'cookie_exists' },
+                        { label: __('Dynamic Field', 'shadcn-blocks'), value: 'dynamic_field' }
                       ]}
                       onChange={(val) => setAttributes({ bcxConditionType: val })}
                     />
@@ -242,6 +247,14 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
                     )}
                     {attributes.bcxConditionType === 'cookie_exists' && (
                       <TextControl label={__('Cookie Name', 'shadcn-blocks')} value={attributes.bcxConditionCookie || ''} onChange={(val) => setAttributes({ bcxConditionCookie: val })} />
+                    )}
+                    {attributes.bcxConditionType === 'dynamic_field' && (
+                      <>
+                        <SelectControl label={__('Field Source', 'shadcn-blocks')} value={attributes.bcxConditionSource || 'post_meta'} options={[{ label: 'Post Meta', value: 'post_meta' }, { label: 'ACF', value: 'acf' }, { label: 'Meta Box', value: 'metabox' }]} onChange={(val) => setAttributes({ bcxConditionSource: val })} />
+                        <TextControl label={__('Field Key', 'shadcn-blocks')} value={attributes.bcxConditionKey || ''} onChange={(val) => setAttributes({ bcxConditionKey: val })} />
+                        <SelectControl label={__('Operator', 'shadcn-blocks')} value={attributes.bcxConditionOperator || 'not_empty'} options={[{ label: 'Not empty', value: 'not_empty' }, { label: 'Empty', value: 'is_empty' }, { label: 'Equals', value: 'equals' }, { label: 'Not equals', value: 'not_equals' }, { label: 'Contains', value: 'contains' }]} onChange={(val) => setAttributes({ bcxConditionOperator: val })} />
+                        <TextControl label={__('Compare Value', 'shadcn-blocks')} value={attributes.bcxConditionValue || ''} onChange={(val) => setAttributes({ bcxConditionValue: val })} />
+                      </>
                     )}
                   </>
                 )}
@@ -266,9 +279,9 @@ const withEditorPreviewWrapper = createHigherOrderComponent((BlockListBlock) => 
     }
     const extraClasses = [
       attributes && attributes.bcxSurface && attributes.bcxSurface !== 'none' ? `bcx-surface-${attributes.bcxSurface}` : '',
-      attributes && attributes.bcxHideDesktop ? 'bcx-hidden-desktop' : '',
-      attributes && attributes.bcxHideTablet ? 'bcx-hidden-tablet' : '',
-      attributes && attributes.bcxHideMobile ? 'bcx-hidden-mobile' : ''
+      attributes && attributes.bcxHideDesktop ? 'bcx-hide-desktop' : '',
+      attributes && attributes.bcxHideTablet ? 'bcx-hide-tablet' : '',
+      attributes && attributes.bcxHideMobile ? 'bcx-hide-mobile' : ''
     ].filter(Boolean);
     if (extraClasses.length) {
       wrapperProps.className = [wrapperProps.className || '', ...extraClasses].filter(Boolean).join(' ');

@@ -1,12 +1,14 @@
 @import "./tokens.css";
 
 .bcx-admin {
-  max-width: none;
+  max-width: 1380px;
   width: auto;
   margin-block: 1.25rem;
   margin-inline-end: 1.25rem;
-  font-family: var(--font-sans);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
   color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
 .bcx-admin *,
@@ -16,45 +18,62 @@
   border-color: var(--border);
 }
 
+.bcx-admin :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ring, oklch(0.705 0.015 286.067));
+  outline-offset: 2px;
+}
+
 .bcx-admin__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.5rem;
+  padding: 1.35rem 1.5rem;
   background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--bcx-radius);
-  box-shadow: var(--bcx-shadow-sm);
-  margin-block-end: 1.25rem;
+  border-radius: var(--bcx-radius, 0.5rem);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  margin-block-end: 1rem;
 }
 
 .bcx-admin__title {
   margin: 0;
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.6rem;
+  line-height: 1.25;
 }
 
 .bcx-admin__sub {
   margin: 0.35rem 0 0;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--muted-foreground);
+  max-width: 68ch;
+  line-height: 1.45;
 }
 
 .bcx-admin__tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
-  padding: 0.35rem;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
   background-color: var(--muted);
   border: 1px solid var(--border);
-  border-radius: var(--bcx-radius);
+  border-radius: var(--bcx-radius, 0.5rem);
   margin-block-end: 1.25rem;
+}
+
+.bcx-admin__tab-sep {
+  width: 1px;
+  height: 1.125rem;
+  background-color: var(--border);
+  margin-inline: 0.2rem;
+  flex-shrink: 0;
 }
 
 .bcx-admin__tab {
@@ -64,21 +83,28 @@
   color: var(--muted-foreground);
   font-size: 0.8125rem;
   font-weight: 500;
-  padding: 0.5rem 0.875rem;
-  border-radius: calc(var(--bcx-radius) - 2px);
+  padding: 0.45rem 0.78rem;
+  border-radius: calc(var(--bcx-radius, 0.5rem) - 2px);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.bcx-admin__tab:hover {
+  color: var(--foreground);
+  background-color: rgba(0, 0, 0, 0.03);
 }
 
 .bcx-admin__tab[aria-selected="true"] {
   background-color: var(--background);
   color: var(--foreground);
-  box-shadow: var(--bcx-shadow-sm);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .bcx-admin__panel {
   display: none;
 }
+
 .bcx-admin__panel.is-active {
   display: block;
 }
@@ -87,35 +113,59 @@
   background-color: var(--card);
   color: var(--card-foreground);
   border: 1px solid var(--border);
-  border-radius: var(--bcx-radius);
-  padding: var(--bcx-card-p, 1.5rem);
-  box-shadow: var(--bcx-shadow-sm);
+  border-radius: var(--bcx-radius, 0.5rem);
+  padding: var(--bcx-card-p, 1.4rem 1.5rem);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   margin-block-end: 1.25rem;
+}
+
+.bcx-cat-group {
+  margin-block-end: 1.5rem;
+}
+
+.bcx-cat-group:last-child {
+  margin-block-end: 0;
+}
+
+.bcx-cat-group__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
 .bcx-admin__grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 0.85rem;
 }
 
 .bcx-admin__grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 1.15rem;
 }
 
 .bcx-style-card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
+  gap: 0.45rem;
+  padding: 0.95rem 1rem;
   border: 1px solid var(--border);
-  border-radius: var(--bcx-radius);
+  border-radius: var(--bcx-radius, 0.5rem);
   background-color: var(--background);
   cursor: pointer;
   text-align: start;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.bcx-style-card:hover {
+  border-color: var(--ring, var(--primary));
 }
 
 .bcx-style-card[aria-pressed="true"] {
@@ -127,11 +177,16 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 1rem;
+  gap: 0.65rem;
+  padding: 0.95rem 1.05rem;
   border: 1px solid var(--border);
-  border-radius: var(--bcx-radius);
-  background-color: var(--card);
+  border-radius: var(--bcx-radius, 0.5rem);
+  background-color: var(--background);
+  transition: border-color 0.14s ease;
+}
+
+.bcx-block-card:hover {
+  border-color: var(--ring, oklch(0.705 0.015 286.067));
 }
 
 .bcx-badge {
@@ -139,8 +194,8 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.15rem 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 550;
   border-radius: var(--bcx-badge-radius, 9999px);
   background-color: var(--secondary);
   color: var(--secondary-foreground);
@@ -157,23 +212,36 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-block-size: var(--bcx-control-h, 2.5rem);
-  padding-inline: var(--bcx-control-px, 1rem);
+  gap: 0.45rem;
+  min-block-size: var(--bcx-control-h, 2.25rem);
+  padding: 0.38rem var(--bcx-control-px, 0.95rem);
   border-radius: var(--bcx-btn-radius, 0.5rem);
-  font-size: var(--bcx-control-fs, 0.875rem);
+  font-size: var(--bcx-control-fs, 0.8125rem);
   font-weight: 500;
+  line-height: 1.25;
   border: 1px solid transparent;
   background-color: var(--primary);
   color: var(--primary-foreground);
   cursor: pointer;
   text-decoration: none;
+  transition: opacity 0.14s ease, background-color 0.14s ease;
+}
+
+.bcx-btn:hover {
+  opacity: 0.9;
+  color: var(--primary-foreground);
 }
 
 .bcx-btn--outline {
   background-color: transparent;
   color: var(--foreground);
-  border-color: var(--input);
+  border-color: var(--border);
+}
+
+.bcx-btn--outline:hover {
+  opacity: 1;
+  background-color: var(--accent, var(--muted));
+  color: var(--foreground);
 }
 
 .bcx-btn--secondary {
@@ -181,46 +249,66 @@
   color: var(--secondary-foreground);
 }
 
+.bcx-btn--sm {
+  min-block-size: 1.85rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+}
+
+.bcx-label {
+  display: block;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  margin-block-end: 0.35rem;
+  color: var(--foreground);
+}
+
 .bcx-input,
 .bcx-select,
 .bcx-textarea {
   width: 100%;
-  border: 1px solid var(--input);
-  border-radius: var(--bcx-radius, 0.5rem);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--bcx-radius, 0.5rem) - 2px);
   background-color: var(--background);
   color: var(--foreground);
   padding: 0.45rem 0.75rem;
-  font-size: var(--bcx-control-fs, 0.875rem);
+  font-size: var(--bcx-control-fs, 0.8125rem);
 }
 
 .bcx-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 2.5rem;
-  height: 1.375rem;
+  flex-shrink: 0;
+  width: 2.35rem;
+  height: 1.3rem;
   border-radius: 9999px;
   border: 0;
-  background-color: var(--input);
+  background-color: var(--input, oklch(0.87 0.006 286.286));
   cursor: pointer;
   padding: 0.125rem;
   transition: background-color 0.15s ease;
 }
+
 .bcx-switch[aria-checked="true"] {
   background-color: var(--primary);
 }
+
 .bcx-switch__thumb {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.05rem;
+  height: 1.05rem;
   border-radius: 9999px;
   background-color: var(--background);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
   transition: transform 0.15s ease;
 }
+
 .bcx-switch[aria-checked="true"] .bcx-switch__thumb {
-  transform: translateX(1.125rem);
+  transform: translateX(1.05rem);
 }
+
 [dir="rtl"] .bcx-switch[aria-checked="true"] .bcx-switch__thumb {
-  transform: translateX(-1.125rem);
+  transform: translateX(-1.05rem);
 }
 
 .bcx-admin__table {
@@ -228,22 +316,26 @@
   border-collapse: collapse;
   font-size: 0.8125rem;
 }
+
 .bcx-admin__table th,
 .bcx-admin__table td {
   padding: 0.65rem 0.85rem;
   border-block-end: 1px solid var(--border);
   text-align: start;
 }
+
 .bcx-admin__table th {
   color: var(--muted-foreground);
   background-color: var(--muted);
   font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
 }
 
 .bcx-preview-box {
-  padding: var(--bcx-card-p, 1.5rem);
+  padding: var(--bcx-card-p, 1.35rem);
   border: 1px solid var(--border);
   border-radius: var(--bcx-radius, 0.5rem);
   background-color: var(--background);
-  box-shadow: var(--bcx-shadow-md);
+  box-shadow: var(--bcx-shadow-md, 0 4px 12px rgba(0, 0, 0, 0.05));
 }

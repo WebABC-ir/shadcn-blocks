@@ -515,6 +515,29 @@ dialog.bcx-shop-dialog::backdrop {
   object-fit: cover;
 }
 
+.bcx-archive-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-block-start: 0.45rem;
+}
+
+.bcx-archive-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0.85rem;
+  min-block-size: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--muted);
+}
+
+.bcx-archive-swatch--color {
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bcx-wc-hover-img,
   .bcx-swatch {

@@ -39,6 +39,6 @@ function buildFile(srcRel, dstRel) {
   console.log(`Built ${dstRel} (${out.length} B)`);
 }
 
-for (const fn of ['base.css', 'tokens.css', 'admin.css', 'editor.css', 'woocommerce-blocks.css']) {
+for (const fn of ['base.css', 'tokens.css', 'admin.css', 'editor.css', 'woocommerce-blocks.css', 'shop-kit.css', 'conversions.css']) {
   buildFile(`assets/css/${fn}`, `build/css/${fn}`);
 }

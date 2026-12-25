@@ -5,11 +5,18 @@
   window.addEventListener('pagehide', function () { _skCtrls.forEach(function (c) { c.abort(); }); _skCtrls.clear(); });
   function skFetch(url, opts) {
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    opts = Object.assign({ credentials: 'same-origin' }, opts || {});
     if (ctrl) {
       _skCtrls.add(ctrl);
       opts = Object.assign({}, opts, { signal: ctrl.signal });
     }
     return fetch(url, opts).finally(function () { if (ctrl) _skCtrls.delete(ctrl); });
+  }
+
+  function notifyCartUpdated(data) {
+    if (window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
+    document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
+    document.body.dispatchEvent(new CustomEvent('added_to_cart', { detail: data }));
   }
 
   var cfg = window.shadcnShopKit || {};
@@ -96,6 +103,41 @@
 
   var currentIds = getWishlist();
   syncButtons(currentIds);
+
+  function renderGuestWishlist() {
+    var grid = document.querySelector('[data-bcx-wishlist-guest]');
+    if (!grid || cfg.loggedIn || !window.fetch) return;
+    var ids = getWishlist();
+    if (!ids.length) return;
+    var base = cfg.restBase || '';
+    skFetch(base + '/wishlist-products?ids=' + encodeURIComponent(ids.join(',')))
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (data) {
+        var items = data && Array.isArray(data.items) ? data.items : [];
+        if (!items.length) return;
+        var escAttr = function (value) {
+          return String(value || '').replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+          });
+        };
+        grid.innerHTML = items.map(function (item) {
+          var href = escAttr(item.permalink);
+          var cart = escAttr(item.cart_url);
+          return '<article class="bcx-wishlist-card"><a href="' + href + '" class="bcx-wishlist-card__img">' + (item.image || '') + '</a><h4 class="bcx-wishlist-card__title"><a href="' + href + '"></a></h4><div class="bcx-wishlist-card__price"></div><a class="bc-btn bc-btn--sm bc-btn--primary" href="' + cart + '"></a></article>';
+        }).join('');
+        Array.prototype.forEach.call(grid.querySelectorAll('.bcx-wishlist-card'), function (card, i) {
+          var item = items[i];
+          var title = card.querySelector('.bcx-wishlist-card__title a');
+          var price = card.querySelector('.bcx-wishlist-card__price');
+          var cart = card.querySelector('.bc-btn');
+          if (title) title.textContent = item.name || '';
+          if (price) price.innerHTML = item.price || '';
+          if (cart) cart.textContent = item.cart_text || '';
+        });
+      })
+      .catch(function () {});
+  }
+  renderGuestWishlist();
 
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-bcx-wishlist]');
@@ -210,8 +252,7 @@
       .then(function (data) {
         if (data && data.ok) {
           showSnackbar((cfg.i18n && cfg.i18n.fbtAdded) || 'Selected items added to cart', false);
-          if (window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
-          document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
+          notifyCartUpdated(data);
         }
       })
       .catch(function () {})
@@ -325,8 +366,7 @@
       .then(function (data) {
         if (data && data.ok) {
           showSnackbar((data.message || (cfg.i18n && cfg.i18n.cartAdded) || 'Added to cart'), false);
-          if (window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
-          document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
+          notifyCartUpdated(data);
         } else {
           showSnackbar((data && data.message) || (cfg.i18n && cfg.i18n.cartError) || 'Could not add product to cart', true);
         }
@@ -375,41 +415,48 @@
     if (strip) strip.remove();
   });
 
-  // 9. Variation Gallery thumbnail strip swap
+  // 9. Variation Gallery thumbnail strip swap (native events + optional jQuery bridge)
+  function renderVariationGallery(variation) {
+    var existing = document.querySelector('.bcx-var-gallery-strip');
+    if (existing) existing.remove();
+    if (!variation || !Array.isArray(variation.bcx_variation_gallery) || !variation.bcx_variation_gallery.length) return;
+    var gallery = document.querySelector('.woocommerce-product-gallery, .bc-wc-gallery');
+    if (!gallery) return;
+
+    var strip = document.createElement('div');
+    strip.className = 'bcx-var-gallery-strip';
+    strip.setAttribute('role', 'list');
+    variation.bcx_variation_gallery.forEach(function (img) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bcx-var-gallery-thumb';
+      b.setAttribute('aria-label', img.alt || 'View variation image');
+      var im = document.createElement('img');
+      im.src = img.thumb || img.src;
+      im.alt = img.alt || '';
+      im.loading = 'lazy';
+      b.appendChild(im);
+      b.addEventListener('click', function () {
+        var mainImg = gallery.querySelector('.woocommerce-product-gallery__image img, img.wp-post-image, [data-wc-gallery-main-img]');
+        if (mainImg) {
+          mainImg.src = img.src;
+          mainImg.removeAttribute('srcset');
+        }
+        strip.querySelectorAll('.bcx-var-gallery-thumb').forEach(function (t) {
+          t.classList.toggle('is-active', t === b);
+        });
+      });
+      strip.appendChild(b);
+    });
+    gallery.appendChild(strip);
+  }
+
+  document.addEventListener('found_variation', function (e) {
+    renderVariationGallery(e.detail || (e.originalEvent && e.originalEvent.detail) || null);
+  });
   if (window.jQuery) {
     window.jQuery(document).on('found_variation', 'form.variations_form', function (_ev, variation) {
-      var existing = document.querySelector('.bcx-var-gallery-strip');
-      if (existing) existing.remove();
-      if (!variation || !Array.isArray(variation.bcx_variation_gallery) || !variation.bcx_variation_gallery.length) return;
-      var gallery = document.querySelector('.woocommerce-product-gallery');
-      if (!gallery) return;
-
-      var strip = document.createElement('div');
-      strip.className = 'bcx-var-gallery-strip';
-      strip.setAttribute('role', 'list');
-      variation.bcx_variation_gallery.forEach(function (img) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'bcx-var-gallery-thumb';
-        b.setAttribute('aria-label', img.alt || 'View variation image');
-        var im = document.createElement('img');
-        im.src = img.thumb || img.src;
-        im.alt = img.alt || '';
-        im.loading = 'lazy';
-        b.appendChild(im);
-        b.addEventListener('click', function () {
-          var mainImg = gallery.querySelector('.woocommerce-product-gallery__image img, img.wp-post-image');
-          if (mainImg) {
-            mainImg.src = img.src;
-            mainImg.removeAttribute('srcset');
-          }
-          strip.querySelectorAll('.bcx-var-gallery-thumb').forEach(function (t) {
-            t.classList.toggle('is-active', t === b);
-          });
-        });
-        strip.appendChild(b);
-      });
-      gallery.appendChild(strip);
+      renderVariationGallery(variation);
     });
   }
 })();

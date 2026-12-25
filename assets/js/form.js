@@ -78,6 +78,7 @@
       headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
       body: JSON.stringify({
         form_id: form.getAttribute('data-form-id') || '',
+        post_id: parseInt(form.getAttribute('data-post-id') || '0', 10) || 0,
         nonce: form.getAttribute('data-form-nonce') || '',
         honeypot: fd.get('bcx_hp') || '',
         captcha_token: captchaToken,

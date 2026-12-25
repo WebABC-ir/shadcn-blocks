@@ -345,7 +345,7 @@ function shadcn_blocks_render_responsive_img( array $args ): string {
 	$img_attrs = array(
 		'alt'      => $alt,
 		'loading'  => $priority ? 'eager' : 'lazy',
-		'decoding' => $priority ? 'sync' : 'async',
+		'decoding' => 'async',
 	);
 	if ( '' !== $class ) {
 		$img_attrs['class'] = $class;
@@ -357,7 +357,8 @@ function shadcn_blocks_render_responsive_img( array $args ): string {
 		$img_attrs['fetchpriority'] = $fetchpriority;
 	}
 	if ( ! empty( $args['sizes'] ) ) {
-		$img_attrs['sizes'] = (string) $args['sizes'];
+		$raw_sizes          = (string) $args['sizes'];
+		$img_attrs['sizes'] = ( ! $priority && 0 !== strpos( $raw_sizes, 'auto' ) ) ? 'auto, ' . $raw_sizes : $raw_sizes;
 	}
 
 	if ( $id > 0 ) {
@@ -374,6 +375,11 @@ function shadcn_blocks_render_responsive_img( array $args ): string {
 						'sizes'  => $sizes,
 					)
 				);
+			}
+		} elseif ( empty( $img_attrs['sizes'] ) ) {
+			$auto_sizes = wp_get_attachment_image_sizes( $id, $size );
+			if ( is_string( $auto_sizes ) && '' !== $auto_sizes && 0 !== strpos( $auto_sizes, 'auto' ) ) {
+				$img_attrs['sizes'] = 'auto, ' . $auto_sizes;
 			}
 		}
 		$html = wp_get_attachment_image( $id, $size, false, $img_attrs );
@@ -425,7 +431,7 @@ function shadcn_blocks_render_responsive_img( array $args ): string {
  * @param mixed $speculation_rules WP_Speculation_Rules instance.
  */
 function shadcn_blocks_register_speculation_rules( $speculation_rules ): void {
-	if ( ! is_object( $speculation_rules ) || ! method_exists( $speculation_rules, 'add_rule' ) ) {
+	if ( is_user_logged_in() || ! is_object( $speculation_rules ) || ! method_exists( $speculation_rules, 'add_rule' ) ) {
 		return;
 	}
 	$selectors = array();
@@ -444,7 +450,11 @@ function shadcn_blocks_register_speculation_rules( $speculation_rules ): void {
 		array(
 			'source'    => 'document',
 			'where'     => array(
-				'selector_matches' => implode( ', ', $selectors ),
+				'and' => array(
+					array( 'selector_matches' => implode( ', ', $selectors ) ),
+					array( 'not' => array( 'href_matches' => array( '/wp-admin/*', '/wp-login.php*', '/cart/*', '/checkout/*', '/my-account/*', '*?*add-to-cart*' ) ) ),
+					array( 'not' => array( 'selector_matches' => '[rel~="nofollow"], [download]' ) ),
+				),
 			),
 			'eagerness' => 'moderate',
 		)

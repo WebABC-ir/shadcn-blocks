@@ -116,6 +116,15 @@ $schema_items = array();
 		<?php endforeach; ?>
 	</ol>
 </nav>
-<?php if ( $output_schema && count( $schema_items ) > 1 ) : ?>
+<?php
+$has_seo_plugin = ( function_exists( 'shadcn_has_seo_plugin' ) && shadcn_has_seo_plugin() )
+	|| defined( 'RANK_MATH_VERSION' )
+	|| defined( 'WPSEO_VERSION' )
+	|| defined( 'SEOPRESS_VERSION' )
+	|| defined( 'THE_SEO_FRAMEWORK_VERSION' )
+	|| defined( 'AIOSEO_VERSION' );
+$allow_schema = ! $has_seo_plugin || ! empty( $attributes['forceSchema'] );
+?>
+<?php if ( $output_schema && $allow_schema && count( $schema_items ) > 1 ) : ?>
 	<?php echo shadcn_blocks_render_json_ld( array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $schema_items ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 <?php endif; ?>

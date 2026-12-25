@@ -61,3 +61,38 @@ if ( 'ical' === $mode && '' !== $ical && wp_http_validate_url( $ical ) ) {
 		</article>
 	<?php endforeach; ?>
 </div>
+<?php
+if ( ! empty( $attributes['enableSchema'] ) && ! empty( $events ) && function_exists( 'shadcn_blocks_render_json_ld' ) ) {
+	$ev_graph = array();
+	foreach ( $events as $ev ) {
+		$ev_title = trim( wp_strip_all_tags( (string) ( $ev['title'] ?? '' ) ) );
+		$ev_date  = trim( (string) ( $ev['date'] ?? '' ) );
+		if ( '' === $ev_title || '' === $ev_date ) {
+			continue;
+		}
+		$ev_time = trim( (string) ( $ev['time'] ?? '' ) );
+		$start   = '' !== $ev_time ? $ev_date . 'T' . $ev_time : $ev_date;
+		$node    = array(
+			'@type'     => 'Event',
+			'name'      => $ev_title,
+			'startDate' => $start,
+		);
+		if ( ! empty( $ev['location'] ) ) {
+			$node['location'] = array(
+				'@type' => 'Place',
+				'name'  => wp_strip_all_tags( (string) $ev['location'] ),
+			);
+		}
+		if ( ! empty( $ev['url'] ) ) {
+			$node['url'] = esc_url_raw( (string) $ev['url'] );
+		}
+		$ev_graph[] = $node;
+	}
+	if ( ! empty( $ev_graph ) ) {
+		$payload = count( $ev_graph ) === 1
+			? array_merge( array( '@context' => 'https://schema.org' ), $ev_graph[0] )
+			: array( '@context' => 'https://schema.org', '@graph' => $ev_graph );
+		echo shadcn_blocks_render_json_ld( $payload ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+}
+?>

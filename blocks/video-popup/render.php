@@ -24,3 +24,19 @@ $title     = (string) ( $attributes['title'] ?? __( 'Play Video', 'shadcn-blocks
 		<div data-bcx-video-slot></div>
 	</dialog>
 </div>
+<?php
+if ( ! empty( $attributes['enableSchema'] ) && '' !== $video_url && function_exists( 'shadcn_blocks_render_json_ld' ) ) {
+	$v_schema = array(
+		'@context'    => 'https://schema.org',
+		'@type'       => 'VideoObject',
+		'name'        => wp_strip_all_tags( $title ),
+		'description' => wp_strip_all_tags( (string) ( $attributes['description'] ?? $title ) ),
+		'embedUrl'    => esc_url_raw( $video_url ),
+		'uploadDate'  => ! empty( $attributes['uploadDate'] ) ? sanitize_text_field( (string) $attributes['uploadDate'] ) : get_the_date( DATE_W3C ),
+	);
+	if ( '' !== $poster ) {
+		$v_schema['thumbnailUrl'] = esc_url_raw( $poster );
+	}
+	echo shadcn_blocks_render_json_ld( $v_schema ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}
+?>

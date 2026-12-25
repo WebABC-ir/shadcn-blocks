@@ -773,3 +773,53 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 	</script>
 	<?php
 }
+
+/**
+ * Register Shadcn WP Blocks diagnostics in Tools -> Site Health -> Info.
+ *
+ * @param array<string, array<string, mixed>> $info Existing Site Health debug sections.
+ * @return array<string, array<string, mixed>>
+ */
+function shadcn_blocks_site_health_debug_info( array $info ): array {
+	$catalog = shadcn_blocks_get_block_catalog();
+	$enabled = array_filter( shadcn_blocks_get_enabled_blocks() );
+	$modules = array_keys( array_filter( shadcn_blocks_get_modules() ) );
+	$jit     = class_exists( 'Shadcn_Blocks_JIT_CSS' ) ? Shadcn_Blocks_JIT_CSS::get_stats() : array( 'transient_count' => 0 );
+
+	$info['shadcn-blocks'] = array(
+		'label'  => __( 'Shadcn WP Blocks', 'shadcn-blocks' ),
+		'fields' => array(
+			'version'      => array(
+				'label' => __( 'Plugin Version', 'shadcn-blocks' ),
+				'value' => SHADCN_BLOCKS_VERSION,
+			),
+			'mode'         => array(
+				'label' => __( 'Operating Mode', 'shadcn-blocks' ),
+				'value' => shadcn_blocks_is_theme_active() ? __( 'Companion (Shadcn WP Theme)', 'shadcn-blocks' ) : __( 'Standalone', 'shadcn-blocks' ),
+			),
+			'active_style' => array(
+				'label' => __( 'Active Style Preset', 'shadcn-blocks' ),
+				'value' => shadcn_blocks_get_active_style(),
+			),
+			'blocks'       => array(
+				'label' => __( 'Enabled Blocks', 'shadcn-blocks' ),
+				'value' => sprintf( '%d / %d', count( $enabled ), count( $catalog ) ),
+			),
+			'modules'      => array(
+				'label' => __( 'Active Modules', 'shadcn-blocks' ),
+				'value' => ! empty( $modules ) ? implode( ', ', $modules ) : __( 'None', 'shadcn-blocks' ),
+			),
+			'jit_cache'    => array(
+				'label' => __( 'JIT CSS Cache Entries', 'shadcn-blocks' ),
+				'value' => (string) (int) ( $jit['transient_count'] ?? 0 ),
+			),
+			'woocommerce'  => array(
+				'label' => __( 'WooCommerce Bridge', 'shadcn-blocks' ),
+				'value' => class_exists( 'WooCommerce' ) ? __( 'Active', 'shadcn-blocks' ) : __( 'Inactive (zero overhead)', 'shadcn-blocks' ),
+			),
+		),
+	);
+
+	return $info;
+}
+add_filter( 'debug_information', 'shadcn_blocks_site_health_debug_info' );

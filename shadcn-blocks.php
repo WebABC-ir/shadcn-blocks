@@ -104,6 +104,10 @@ if ( ! is_admin() ) {
 	shadcn_blocks_require_module( '/inc/maintenance.php' );
 }
 
+if ( ! is_admin() && get_option( 'shadcn_blocks_external_links_enabled', false ) ) {
+	shadcn_blocks_require_module( '/inc/external-links.php' );
+}
+
 if ( shadcn_blocks_is_module_enabled( 'infinite-scroll' ) ) {
 	shadcn_blocks_require_module( '/inc/infinite-scroll.php' );
 }

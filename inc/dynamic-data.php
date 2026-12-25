@@ -215,3 +215,60 @@ function shadcn_blocks_resolve_dynamic_field( string $source, string $key, ?int 
 
 	return $before . $val . $after;
 }
+
+/**
+ * Register native WordPress Block Bindings source: shadcn/seo-data (WP 6.5–7.2).
+ *
+ * Borrowed from SEOPress Pro (BlockBindings/SeoDataSource.php).
+ */
+function shadcn_blocks_register_seo_block_bindings(): void {
+	if ( ! function_exists( 'register_block_bindings_source' ) ) {
+		return;
+	}
+	register_block_bindings_source(
+		'shadcn/seo-data',
+		array(
+			'label'              => __( 'Shadcn SEO & Post Data', 'shadcn-blocks' ),
+			'uses_context'       => array( 'postId', 'postType' ),
+			'get_value_callback' => static function ( array $source_args, $block_instance ): ?string {
+				$field   = sanitize_key( (string) ( $source_args['field'] ?? '' ) );
+				$post_id = (int) ( $block_instance->context['postId'] ?? get_the_ID() );
+				if ( '' === $field || $post_id < 1 ) {
+					return null;
+				}
+				$post = get_post( $post_id );
+				if ( ! $post instanceof WP_Post ) {
+					return null;
+				}
+				switch ( $field ) {
+					case 'reading_time':
+						$text  = trim( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) );
+						$words = '' === $text ? 0 : count( preg_split( '/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY ) ?: array() );
+						$mins  = max( 1, (int) ceil( $words / 220 ) );
+						return sprintf( _n( '%d min read', '%d min read', $mins, 'shadcn-blocks' ), $mins );
+					case 'word_count':
+						$text = trim( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) );
+						return (string) ( '' === $text ? 0 : count( preg_split( '/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY ) ?: array() ) );
+					case 'primary_category':
+						if ( function_exists( 'shadcn_get_primary_category' ) ) {
+							$t = shadcn_get_primary_category( $post_id );
+							return $t ? $t->name : null;
+						}
+						$cats = get_the_category( $post_id );
+						return ( ! empty( $cats ) && $cats[0] instanceof WP_Term ) ? $cats[0]->name : null;
+					case 'primary_category_url':
+						$t = function_exists( 'shadcn_get_primary_category' ) ? shadcn_get_primary_category( $post_id ) : ( ( $c = get_the_category( $post_id ) ) && ! empty( $c ) ? $c[0] : null );
+						return $t instanceof WP_Term ? (string) get_category_link( $t->term_id ) : null;
+					case 'author_name':
+						return (string) get_the_author_meta( 'display_name', (int) $post->post_author );
+					case 'author_bio':
+						return wp_strip_all_tags( (string) get_the_author_meta( 'description', (int) $post->post_author ) );
+					case 'excerpt':
+						return wp_strip_all_tags( get_the_excerpt( $post ) );
+				}
+				return null;
+			},
+		)
+	);
+}
+add_action( 'init', 'shadcn_blocks_register_seo_block_bindings' );

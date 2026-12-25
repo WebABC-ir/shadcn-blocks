@@ -13,10 +13,20 @@
     return fetch(url, opts).finally(function () { if (ctrl) _skCtrls.delete(ctrl); });
   }
 
+  function invalidateWcStoreCart() {
+    if (window.wp && window.wp.data && typeof window.wp.data.dispatch === 'function') {
+      var store = window.wp.data.dispatch('wc/store/cart');
+      if (store && typeof store.invalidateResolutionForStore === 'function') {
+        store.invalidateResolutionForStore();
+      }
+    }
+  }
+
   function notifyCartUpdated(data) {
-    if (window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
+    invalidateWcStoreCart();
+    document.body.dispatchEvent(new CustomEvent('wc_fragment_refresh', { bubbles: true, detail: data }));
     document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
-    document.body.dispatchEvent(new CustomEvent('added_to_cart', { detail: data }));
+    document.body.dispatchEvent(new CustomEvent('added_to_cart', { bubbles: true, detail: data }));
   }
 
   var cfg = window.shadcnShopKit || {};
@@ -198,7 +208,8 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (data) {
         if (data && data.ok) {
-          if (window.jQuery) window.jQuery(document.body).trigger('update_checkout');
+          invalidateWcStoreCart();
+          document.body.dispatchEvent(new CustomEvent('update_checkout', { bubbles: true, detail: data }));
           document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
         } else {
           throw new Error('Failed');
@@ -380,7 +391,80 @@
       });
   });
 
-  // 8. Zero-jQuery Variation Swatches sync with native WooCommerce <select>
+  // 8. Zero-jQuery Variation Swatches + Native Variation Matcher
+  function matchNativeVariation(form) {
+    if (!form) return;
+    var raw = form.getAttribute('data-product_variations');
+    if (!raw || raw === 'false') return;
+    var variations;
+    try {
+      variations = JSON.parse(raw);
+    } catch (err) {
+      return;
+    }
+    if (!Array.isArray(variations) || !variations.length) return;
+
+    var selects = form.querySelectorAll('select[name^="attribute_"]');
+    var chosen = {};
+    var allChosen = true;
+    selects.forEach(function (s) {
+      chosen[s.name] = s.value || '';
+      if (!s.value) allChosen = false;
+    });
+
+    var matched = null;
+    if (allChosen) {
+      for (var i = 0; i < variations.length; i++) {
+        var v = variations[i];
+        if (!v || !v.attributes) continue;
+        var ok = true;
+        for (var k in v.attributes) {
+          if (Object.prototype.hasOwnProperty.call(v.attributes, k)) {
+            var expected = v.attributes[k];
+            if (expected !== '' && expected !== chosen[k]) {
+              ok = false;
+              break;
+            }
+          }
+        }
+        if (ok) {
+          matched = v;
+          break;
+        }
+      }
+    }
+
+    var varInput = form.querySelector('input[name="variation_id"]');
+    if (varInput) varInput.value = matched ? String(matched.variation_id || '') : '';
+
+    var submitBtn = form.querySelector('button.single_add_to_cart_button');
+    if (submitBtn) {
+      var canBuy = Boolean(matched && matched.is_purchasable !== false && matched.is_in_stock !== false);
+      submitBtn.classList.toggle('disabled', !canBuy);
+      submitBtn.classList.toggle('wc-variation-selection-needed', !matched);
+      submitBtn.disabled = !canBuy;
+    }
+
+    var priceBox = form.querySelector('.woocommerce-variation-price');
+    if (priceBox && matched && matched.price_html) {
+      priceBox.innerHTML = matched.price_html;
+    } else if (priceBox && !matched) {
+      priceBox.innerHTML = '';
+    }
+
+    if (matched && matched.image && matched.image.src) {
+      var gallery = document.querySelector('.woocommerce-product-gallery, .bc-wc-gallery');
+      var mainImg = gallery ? gallery.querySelector('.woocommerce-product-gallery__image img, img.wp-post-image, [data-wc-gallery-main-img]') : null;
+      if (mainImg) {
+        mainImg.src = matched.image.src;
+        if (matched.image.srcset) mainImg.setAttribute('srcset', matched.image.srcset);
+        else mainImg.removeAttribute('srcset');
+      }
+    }
+
+    document.dispatchEvent(new CustomEvent('found_variation', { detail: matched }));
+  }
+
   document.addEventListener('click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('[data-bcx-swatch-value]') : null;
     if (!btn) return;
@@ -400,7 +484,12 @@
     });
 
     sel.dispatchEvent(new Event('change', { bubbles: true }));
-    if (window.jQuery) window.jQuery(sel).trigger('change');
+  });
+
+  document.addEventListener('change', function (e) {
+    var sel = e.target && e.target.matches && e.target.matches('form.variations_form select[name^="attribute_"]') ? e.target : null;
+    if (!sel) return;
+    matchNativeVariation(sel.closest('form.variations_form'));
   });
 
   document.addEventListener('click', function (e) {
@@ -411,11 +500,15 @@
     form.querySelectorAll('[data-bcx-swatch-value]').forEach(function (b) {
       b.setAttribute('aria-checked', 'false');
     });
+    form.querySelectorAll('select[name^="attribute_"]').forEach(function (s) {
+      s.value = '';
+    });
+    matchNativeVariation(form);
     var strip = document.querySelector('.bcx-var-gallery-strip');
     if (strip) strip.remove();
   });
 
-  // 9. Variation Gallery thumbnail strip swap (native events + optional jQuery bridge)
+  // 9. Variation Gallery thumbnail strip swap (pure native CustomEvent)
   function renderVariationGallery(variation) {
     var existing = document.querySelector('.bcx-var-gallery-strip');
     if (existing) existing.remove();
@@ -452,11 +545,64 @@
   }
 
   document.addEventListener('found_variation', function (e) {
-    renderVariationGallery(e.detail || (e.originalEvent && e.originalEvent.detail) || null);
+    renderVariationGallery(e.detail || null);
   });
-  if (window.jQuery) {
-    window.jQuery(document).on('found_variation', 'form.variations_form', function (_ev, variation) {
-      renderVariationGallery(variation);
+
+  // 10. Interactive Archive Swatches (preview variation image, price, and preselected URL)
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-bcx-archive-swatch]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    var wrap = btn.closest('.bcx-archive-swatches');
+    var card = btn.closest('li.product, .wc-block-grid__product, .bc-wc-card, .product');
+    if (!wrap || !card) return;
+
+    var wasPressed = btn.getAttribute('aria-pressed') === 'true';
+    wrap.querySelectorAll('[data-bcx-archive-swatch]').forEach(function (b) {
+      b.setAttribute('aria-pressed', 'false');
     });
-  }
+    if (!wasPressed) {
+      btn.setAttribute('aria-pressed', 'true');
+    }
+
+    var img = card.querySelector('img.attachment-woocommerce_thumbnail, img.wp-post-image, .bc-wc-card__thumb img:not(.bc-wc-card__img-secondary)');
+    if (img) {
+      if (!img.hasAttribute('data-bcx-orig-src')) {
+        img.setAttribute('data-bcx-orig-src', img.getAttribute('src') || '');
+        img.setAttribute('data-bcx-orig-srcset', img.getAttribute('srcset') || '');
+      }
+      var nextImg = !wasPressed ? (btn.getAttribute('data-image') || '') : '';
+      var nextSrcset = !wasPressed ? (btn.getAttribute('data-srcset') || '') : '';
+      if (nextImg) {
+        img.setAttribute('src', nextImg);
+        if (nextSrcset) img.setAttribute('srcset', nextSrcset);
+        else img.removeAttribute('srcset');
+      } else {
+        img.setAttribute('src', img.getAttribute('data-bcx-orig-src') || '');
+        var origSrcset = img.getAttribute('data-bcx-orig-srcset') || '';
+        if (origSrcset) img.setAttribute('srcset', origSrcset);
+        else img.removeAttribute('srcset');
+      }
+    }
+
+    var priceEl = card.querySelector('.price');
+    if (priceEl) {
+      if (!priceEl.hasAttribute('data-bcx-orig-price')) {
+        priceEl.setAttribute('data-bcx-orig-price', priceEl.innerHTML);
+      }
+      var nextPrice = !wasPressed ? (btn.getAttribute('data-price-html') || '') : '';
+      priceEl.innerHTML = nextPrice || priceEl.getAttribute('data-bcx-orig-price') || '';
+    }
+
+    var link = card.querySelector('a.woocommerce-LoopProduct-link, a.woocommerce-loop-product__link, a.bc-wc-card__link');
+    if (link) {
+      if (!link.hasAttribute('data-bcx-orig-href')) {
+        link.setAttribute('data-bcx-orig-href', link.getAttribute('href') || '');
+      }
+      var nextUrl = !wasPressed ? (btn.getAttribute('data-url') || '') : '';
+      link.setAttribute('href', nextUrl || link.getAttribute('data-bcx-orig-href') || '');
+    }
+  });
 })();

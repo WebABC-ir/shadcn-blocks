@@ -312,7 +312,7 @@ add_action( 'woocommerce_before_shop_loop_item_title', 'shadcn_blocks_render_arc
  * @param WC_Product $product Product object.
  */
 function shadcn_blocks_render_archive_swatches( $product ): void {
-	if ( ! $product instanceof WC_Product || ! $product->is_type( 'variable' ) || ! get_option( 'shadcn_shop_kit_swatches_enabled', true ) ) {
+	if ( ! $product instanceof WC_Product_Variable || ! get_option( 'shadcn_shop_kit_swatches_enabled', true ) ) {
 		return;
 	}
 	$attrs = $product->get_variation_attributes();
@@ -323,19 +323,73 @@ function shadcn_blocks_render_archive_swatches( $product ): void {
 	if ( ! is_string( $first ) || empty( $attrs[ $first ] ) || ! is_array( $attrs[ $first ] ) ) {
 		return;
 	}
-	echo '<div class="bcx-archive-swatches" aria-label="' . esc_attr__( 'Available options', 'shadcn-blocks' ) . '">';
+
+	$attr_key   = 'attribute_' . sanitize_title( $first );
+	$is_tax     = taxonomy_exists( $first );
+	$is_color   = false !== stripos( $first, 'color' ) || false !== stripos( $first, 'colour' );
+	$permalink  = $product->get_permalink();
+	$variations = array_slice( (array) $product->get_available_variations(), 0, 36 );
+	$var_map    = array();
+
+	foreach ( $variations as $var ) {
+		if ( ! is_array( $var ) || empty( $var['attributes'] ) || ! is_array( $var['attributes'] ) ) {
+			continue;
+		}
+		$val = (string) ( $var['attributes'][ $attr_key ] ?? '' );
+		if ( '' !== $val && ! isset( $var_map[ $val ] ) ) {
+			$var_map[ $val ] = $var;
+		}
+	}
+
+	echo '<div class="bcx-archive-swatches" role="group" aria-label="' . esc_attr__( 'Available options', 'shadcn-blocks' ) . '">';
 	foreach ( array_slice( $attrs[ $first ], 0, 6 ) as $val ) {
-		$label = (string) $val;
+		$slug  = (string) $val;
+		$label = $slug;
 		$color = '';
-		if ( taxonomy_exists( $first ) ) {
-			$term = get_term_by( 'slug', (string) $val, $first );
+		if ( $is_tax ) {
+			$term = get_term_by( 'slug', $slug, $first );
 			if ( $term instanceof WP_Term ) {
 				$label = $term->name;
 				$color = sanitize_hex_color( (string) get_term_meta( $term->term_id, '_shadcn_swatch_color', true ) ) ?: '';
 			}
 		}
-		$style = '' !== $color ? ' style="background-color:' . esc_attr( $color ) . ';"' : '';
-		echo '<span class="bcx-archive-swatch' . ( '' !== $color ? ' bcx-archive-swatch--color' : '' ) . '"' . $style . ' title="' . esc_attr( $label ) . '"><span class="screen-reader-text">' . esc_html( $label ) . '</span></span>';
+		if ( '' === $color && $is_color && preg_match( '/^[a-z]{3,20}$/i', $slug ) ) {
+			$color = strtolower( $slug );
+		}
+
+		$matched    = $var_map[ $slug ] ?? null;
+		$img_src    = '';
+		$img_srcset = '';
+		$price_html = '';
+		if ( is_array( $matched ) ) {
+			if ( ! empty( $matched['image'] ) && is_array( $matched['image'] ) ) {
+				$img_src    = (string) ( $matched['image']['thumb_src'] ?? $matched['image']['src'] ?? '' );
+				$img_srcset = (string) ( $matched['image']['srcset'] ?? '' );
+			}
+			if ( ! empty( $matched['price_html'] ) ) {
+				$price_html = wp_kses_post( (string) $matched['price_html'] );
+			}
+		}
+		$opt_url = add_query_arg( $attr_key, $slug, $permalink );
+		$style   = '' !== $color ? ' style="background-color:' . esc_attr( $color ) . ';"' : '';
+		$cls     = 'bcx-archive-swatch' . ( '' !== $color ? ' bcx-archive-swatch--color' : ' bcx-archive-swatch--label' );
+
+		echo '<button type="button" class="' . esc_attr( $cls ) . '"' . $style
+			. ' data-bcx-archive-swatch'
+			. ' data-attr="' . esc_attr( $attr_key ) . '"'
+			. ' data-val="' . esc_attr( $slug ) . '"'
+			. ( '' !== $img_src ? ' data-image="' . esc_url( $img_src ) . '"' : '' )
+			. ( '' !== $img_srcset ? ' data-srcset="' . esc_attr( $img_srcset ) . '"' : '' )
+			. ( '' !== $price_html ? ' data-price-html="' . esc_attr( $price_html ) . '"' : '' )
+			. ' data-url="' . esc_url( $opt_url ) . '"'
+			. ' aria-pressed="false"'
+			. ' title="' . esc_attr( $label ) . '">';
+		if ( '' !== $color ) {
+			echo '<span class="screen-reader-text">' . esc_html( $label ) . '</span>';
+		} else {
+			echo '<span class="bcx-archive-swatch__label">' . esc_html( $label ) . '</span>';
+		}
+		echo '</button>';
 	}
 	echo '</div>';
 }

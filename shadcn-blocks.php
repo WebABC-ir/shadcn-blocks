@@ -65,6 +65,7 @@ register_deactivation_hook( __FILE__, 'shadcn_blocks_deactivate' );
 // 1. Core modules (always loaded).
 $shadcn_blocks_core_modules = array(
 	'/inc/modules.php',
+	'/inc/security.php',
 	'/inc/tokens.php',
 	'/inc/jit-css.php',
 	'/inc/svg-icons.php',
@@ -117,12 +118,16 @@ if ( shadcn_blocks_is_module_enabled( 'conversions' ) ) {
 }
 
 if ( shadcn_blocks_is_module_enabled( 'mcp-abilities' ) ) {
-	$shadcn_blocks_load_abilities = static function (): void {
+	if ( is_admin() ) {
 		shadcn_blocks_require_module( '/inc/abilities-mcp.php' );
-	};
-	add_action( 'rest_api_init', $shadcn_blocks_load_abilities, 1 );
-	add_action( 'wp_abilities_api_categories_init', $shadcn_blocks_load_abilities, 1 );
-	add_action( 'wp_abilities_api_init', $shadcn_blocks_load_abilities, 1 );
+	} else {
+		$shadcn_blocks_load_abilities = static function (): void {
+			shadcn_blocks_require_module( '/inc/abilities-mcp.php' );
+		};
+		add_action( 'rest_api_init', $shadcn_blocks_load_abilities, 1 );
+		add_action( 'wp_abilities_api_categories_init', $shadcn_blocks_load_abilities, 1 );
+		add_action( 'wp_abilities_api_init', $shadcn_blocks_load_abilities, 1 );
+	}
 }
 
 if ( is_admin() ) {

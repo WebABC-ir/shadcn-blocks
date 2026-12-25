@@ -80,6 +80,61 @@ function shadcn_blocks_register_blocks(): void {
 }
 add_action( 'init', 'shadcn_blocks_register_blocks' );
 
+/**
+ * Internal CPT slugs that must stay out of XML sitemaps.
+ *
+ * @return array<int, string>
+ */
+function shadcn_blocks_internal_sitemap_cpts(): array {
+	return array( 'shadcn_conversion', 'shadcn_size_chart', 'shadcn_product_tab', 'shadcn_form_entry' );
+}
+
+/**
+ * Exclude internal Shadcn Blocks CPTs from core XML sitemaps.
+ *
+ * @param array<string, WP_Post_Type> $post_types Sitemap post types.
+ * @return array<string, WP_Post_Type>
+ */
+function shadcn_blocks_exclude_internal_cpts_from_core_sitemaps( array $post_types ): array {
+	foreach ( shadcn_blocks_internal_sitemap_cpts() as $cpt ) {
+		unset( $post_types[ $cpt ] );
+	}
+	return $post_types;
+}
+add_filter( 'wp_sitemaps_post_types', 'shadcn_blocks_exclude_internal_cpts_from_core_sitemaps' );
+
+/**
+ * Exclude internal Shadcn Blocks CPTs from SEO plugin XML sitemaps.
+ *
+ * @param bool   $excluded  Whether excluded.
+ * @param string $post_type Post type slug.
+ * @return bool
+ */
+function shadcn_blocks_exclude_internal_cpts_from_plugin_sitemaps( bool $excluded, string $post_type ): bool {
+	if ( in_array( $post_type, shadcn_blocks_internal_sitemap_cpts(), true ) ) {
+		return true;
+	}
+	return $excluded;
+}
+add_filter( 'wpseo_sitemap_exclude_post_type', 'shadcn_blocks_exclude_internal_cpts_from_plugin_sitemaps', 10, 2 );
+add_filter( 'rank_math/sitemap/exclude_post_type', 'shadcn_blocks_exclude_internal_cpts_from_plugin_sitemaps', 10, 2 );
+
+/**
+ * Exclude internal CPTs from SEOPress sitemap queries.
+ *
+ * @param array<string, mixed> $args Query args.
+ * @param string               $post_type Post type slug.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_exclude_internal_cpts_from_seopress_query( array $args, string $post_type = '' ): array {
+	$type = '' !== $post_type ? $post_type : (string) ( $args['post_type'] ?? '' );
+	if ( in_array( $type, shadcn_blocks_internal_sitemap_cpts(), true ) ) {
+		$args['post__in'] = array( 0 );
+	}
+	return $args;
+}
+add_filter( 'seopress_sitemaps_single_query', 'shadcn_blocks_exclude_internal_cpts_from_seopress_query', 10, 2 );
+
 // Ensure WordPress loads each block's style.css only when that block actually renders on the page.
 add_filter( 'should_load_separate_core_block_assets', '__return_true' );
 

@@ -78,13 +78,7 @@ function shadcn_blocks_process_form_submission( array $payload ): array|WP_Error
 		}
 	}
 
-	$saved_cfgs = get_option( 'shadcn_blocks_form_configs', array() );
-	if ( is_array( $saved_cfgs ) && isset( $saved_cfgs[ $form_id ] ) && is_array( $saved_cfgs[ $form_id ] ) ) {
-		$cfg = $saved_cfgs[ $form_id ];
-	} else {
-		$legacy = get_transient( 'shadcn_blocks_form_cfg_' . $form_id );
-		$cfg    = is_array( $legacy ) ? $legacy : array();
-	}
+	$cfg = shadcn_blocks_resolve_form_config( $form_id, absint( $payload['post_id'] ?? 0 ) );
 	$settings = shadcn_blocks_get_settings();
 
 	// Verify configured CAPTCHA provider (Turnstile, hCaptcha, or reCAPTCHA).
@@ -236,3 +230,119 @@ function shadcn_blocks_export_entries_csv(): void {
 	exit;
 }
 add_action( 'admin_post_shadcn_blocks_export_entries', 'shadcn_blocks_export_entries_csv' );
+
+/**
+ * Build a stored form config array from block attributes.
+ *
+ * @param array<string, mixed> $attributes Block attributes.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_form_config_from_attributes( array $attributes ): array {
+	return array(
+		'recipient'    => sanitize_email( (string) ( $attributes['recipientEmail'] ?? '' ) ),
+		'webhook'      => esc_url_raw( (string) ( $attributes['webhookUrl'] ?? '' ) ),
+		'save'         => ! empty( $attributes['saveEntry'] ),
+		'success'      => (string) ( $attributes['successMessage'] ?? '' ),
+		'auto_respond' => ! empty( $attributes['autoRespond'] ),
+		'auto_subject' => sanitize_text_field( (string) ( $attributes['autoRespondSubject'] ?? '' ) ),
+		'auto_message' => sanitize_textarea_field( (string) ( $attributes['autoRespondMessage'] ?? '' ) ),
+	);
+}
+
+/**
+ * Collect form configs from parsed blocks.
+ *
+ * @param array<int, array<string, mixed>> $blocks Parsed blocks.
+ * @param array<string, array<string, mixed>> $out Collected configs keyed by form ID.
+ */
+function shadcn_blocks_collect_form_configs( array $blocks, array &$out ): void {
+	foreach ( $blocks as $block ) {
+		if ( ! is_array( $block ) ) {
+			continue;
+		}
+		if ( 'shadcn-blocks/form' === ( $block['blockName'] ?? '' ) ) {
+			$attrs   = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array();
+			$form_id = sanitize_key( (string) ( $attrs['formId'] ?? 'contact-form' ) );
+			if ( '' !== $form_id ) {
+				$out[ $form_id ] = shadcn_blocks_form_config_from_attributes( $attrs );
+			}
+		}
+		if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+			shadcn_blocks_collect_form_configs( $block['innerBlocks'], $out );
+		}
+	}
+}
+
+/**
+ * Persist form configs when a post is saved in admin/editor context.
+ *
+ * @param int $post_id Saved post ID.
+ */
+function shadcn_blocks_persist_form_configs_on_save( int $post_id ): void {
+	if ( $post_id <= 0 || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+	$content = (string) get_post_field( 'post_content', $post_id );
+	if ( '' === $content || false === strpos( $content, 'shadcn-blocks/form' ) ) {
+		return;
+	}
+	$found = array();
+	shadcn_blocks_collect_form_configs( parse_blocks( $content ), $found );
+	if ( empty( $found ) ) {
+		return;
+	}
+	$all = get_option( 'shadcn_blocks_form_configs', array() );
+	if ( ! is_array( $all ) ) {
+		$all = array();
+	}
+	foreach ( $found as $form_id => $cfg ) {
+		$all[ $post_id . ':' . $form_id ] = $cfg;
+		unset( $all[ $form_id ] );
+	}
+	update_option( 'shadcn_blocks_form_configs', $all, false );
+}
+add_action( 'save_post', 'shadcn_blocks_persist_form_configs_on_save' );
+
+/**
+ * Resolve a form config from the saved option, then from the source post.
+ *
+ * @param string $form_id Form ID.
+ * @param int    $post_id Optional source post ID.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_resolve_form_config( string $form_id, int $post_id = 0 ): array {
+	$saved = get_option( 'shadcn_blocks_form_configs', array() );
+	if ( is_array( $saved ) && $post_id > 0 ) {
+		$scoped = $post_id . ':' . $form_id;
+		if ( isset( $saved[ $scoped ] ) && is_array( $saved[ $scoped ] ) ) {
+			return $saved[ $scoped ];
+		}
+	}
+	if ( is_array( $saved ) && isset( $saved[ $form_id ] ) && is_array( $saved[ $form_id ] ) ) {
+		return $saved[ $form_id ];
+	}
+
+	$legacy = get_transient( 'shadcn_blocks_form_cfg_' . $form_id );
+	if ( is_array( $legacy ) ) {
+		return $legacy;
+	}
+
+	if ( $post_id > 0 ) {
+		$post = get_post( $post_id );
+		if ( $post instanceof WP_Post && is_post_publicly_viewable( $post ) ) {
+			$content = (string) $post->post_content;
+			if ( '' !== $content && false !== strpos( $content, 'shadcn-blocks/form' ) ) {
+				$found = array();
+				shadcn_blocks_collect_form_configs( parse_blocks( $content ), $found );
+				if ( isset( $found[ $form_id ] ) ) {
+					return $found[ $form_id ];
+				}
+			}
+		}
+	}
+
+	return array();
+}

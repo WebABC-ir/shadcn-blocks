@@ -307,6 +307,40 @@ function shadcn_blocks_render_archive_hover_image(): void {
 add_action( 'woocommerce_before_shop_loop_item_title', 'shadcn_blocks_render_archive_hover_image', 11 );
 
 /**
+ * Render compact archive swatches for variable products.
+ *
+ * @param WC_Product $product Product object.
+ */
+function shadcn_blocks_render_archive_swatches( $product ): void {
+	if ( ! $product instanceof WC_Product || ! $product->is_type( 'variable' ) || ! get_option( 'shadcn_shop_kit_swatches_enabled', true ) ) {
+		return;
+	}
+	$attrs = $product->get_variation_attributes();
+	if ( empty( $attrs ) ) {
+		return;
+	}
+	$first = array_key_first( $attrs );
+	if ( ! is_string( $first ) || empty( $attrs[ $first ] ) || ! is_array( $attrs[ $first ] ) ) {
+		return;
+	}
+	echo '<div class="bcx-archive-swatches" aria-label="' . esc_attr__( 'Available options', 'shadcn-blocks' ) . '">';
+	foreach ( array_slice( $attrs[ $first ], 0, 6 ) as $val ) {
+		$label = (string) $val;
+		$color = '';
+		if ( taxonomy_exists( $first ) ) {
+			$term = get_term_by( 'slug', (string) $val, $first );
+			if ( $term instanceof WP_Term ) {
+				$label = $term->name;
+				$color = sanitize_hex_color( (string) get_term_meta( $term->term_id, '_shadcn_swatch_color', true ) ) ?: '';
+			}
+		}
+		$style = '' !== $color ? ' style="background-color:' . esc_attr( $color ) . ';"' : '';
+		echo '<span class="bcx-archive-swatch' . ( '' !== $color ? ' bcx-archive-swatch--color' : '' ) . '"' . $style . ' title="' . esc_attr( $label ) . '"><span class="screen-reader-text">' . esc_html( $label ) . '</span></span>';
+	}
+	echo '</div>';
+}
+
+/**
  * 5. Wishlist Toggle Button + REST Sync + [shadcn_wishlist] Shortcode.
  */
 function shadcn_blocks_render_wishlist_button(): void {
@@ -314,8 +348,13 @@ function shadcn_blocks_render_wishlist_button(): void {
 	if ( ! $product instanceof WC_Product ) {
 		return;
 	}
-	$pid = (int) $product->get_id();
-	echo '<button type="button" class="bcx-wishlist-btn" data-bcx-wishlist="' . $pid . '" aria-pressed="false" aria-label="' . esc_attr__( 'Toggle wishlist', 'shadcn-blocks' ) . '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>';
+	$pid   = (int) $product->get_id();
+	$label = sprintf(
+		/* translators: %s: product title */
+		__( 'Toggle wishlist: %s', 'shadcn-blocks' ),
+		$product->get_name()
+	);
+	echo '<button type="button" class="bcx-wishlist-btn" data-bcx-wishlist="' . $pid . '" aria-pressed="false" aria-label="' . esc_attr( $label ) . '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>';
 }
 add_action( 'woocommerce_after_add_to_cart_button', 'shadcn_blocks_render_wishlist_button', 20 );
 
@@ -371,6 +410,10 @@ function shadcn_blocks_wishlist_shortcode(): string {
 		? array_values( array_unique( array_filter( array_map( 'absint', (array) get_user_meta( get_current_user_id(), '_shadcn_wishlist', true ) ) ) ) )
 		: array();
 
+	if ( ! is_user_logged_in() ) {
+		return '<div class="bcx-wishlist-grid" data-bcx-wishlist-grid data-bcx-wishlist-guest="1"><p class="bcx-wishlist-empty">' . esc_html__( 'Your wishlist is empty.', 'shadcn-blocks' ) . '</p></div>';
+	}
+
 	if ( empty( $ids ) ) {
 		return '<div class="bcx-wishlist-empty" data-bcx-wishlist-grid>' . esc_html__( 'Your wishlist is empty.', 'shadcn-blocks' ) . '</div>';
 	}
@@ -393,6 +436,45 @@ function shadcn_blocks_wishlist_shortcode(): string {
 	return (string) ob_get_clean();
 }
 add_shortcode( 'shadcn_wishlist', 'shadcn_blocks_wishlist_shortcode' );
+
+/**
+ * Public product cards for guest wishlists stored in localStorage.
+ */
+function shadcn_blocks_register_wishlist_products_rest(): void {
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/wishlist-products',
+		array(
+			'methods'             => WP_REST_Server::READABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( function_exists( 'shadcn_blocks_rate_limit' ) && ! shadcn_blocks_rate_limit( 'wishlist-products', 30, 60 ) ) {
+					return new WP_REST_Response( array( 'items' => array() ), 429 );
+				}
+				$raw = (string) $request->get_param( 'ids' );
+				$ids = array_slice( array_values( array_unique( array_filter( array_map( 'absint', explode( ',', $raw ) ) ) ) ), 0, 24 );
+				$items = array();
+				foreach ( $ids as $pid ) {
+					$prod = wc_get_product( $pid );
+					if ( ! $prod || 'publish' !== $prod->get_status() ) {
+						continue;
+					}
+					$items[] = array(
+						'id'        => $pid,
+						'name'      => $prod->get_name(),
+						'permalink' => $prod->get_permalink(),
+						'price'     => wp_kses_post( $prod->get_price_html() ),
+						'image'     => $prod->get_image( 'woocommerce_thumbnail' ),
+						'cart_url'  => $prod->add_to_cart_url(),
+						'cart_text' => $prod->add_to_cart_text(),
+					);
+				}
+				return rest_ensure_response( array( 'items' => $items ) );
+			},
+		)
+	);
+}
+add_action( 'rest_api_init', 'shadcn_blocks_register_wishlist_products_rest' );
 
 /**
  * 6. Extra Bottom SEO Description on Product Categories.
@@ -508,6 +590,9 @@ add_action( 'init', 'shadcn_blocks_register_product_brand_taxonomy', 15 );
  * @return array<string, mixed>
  */
 function shadcn_blocks_wc_product_brand_schema( array $markup, $product ): array {
+	if ( function_exists( 'shadcn_blocks_has_seo_plugin' ) && shadcn_blocks_has_seo_plugin() ) {
+		return $markup;
+	}
 	if ( ! empty( $markup['brand'] ) || ! $product instanceof WC_Product ) {
 		return $markup;
 	}
@@ -523,16 +608,25 @@ function shadcn_blocks_wc_product_brand_schema( array $markup, $product ): array
 add_filter( 'woocommerce_structured_data_product', 'shadcn_blocks_wc_product_brand_schema', 20, 2 );
 
 /**
- * Ensure WooCommerce cart/session is initialized in REST API requests.
+ * Load the WooCommerce cart session for custom REST routes.
+ *
+ * Store API does this itself. Other REST requests skip frontend cart bootstrap,
+ * and wp_loaded has already fired, so get_cart() must pull the session explicitly.
  */
 function shadcn_blocks_ensure_wc_cart(): bool {
 	if ( ! function_exists( 'WC' ) ) {
 		return false;
 	}
-	if ( null === WC()->cart && function_exists( 'wc_load_cart' ) ) {
+	if ( ( null === WC()->cart || null === WC()->session ) && function_exists( 'wc_load_cart' ) ) {
 		wc_load_cart();
 	}
-	return null !== WC()->cart;
+	if ( null === WC()->cart ) {
+		return false;
+	}
+	if ( ! did_action( 'woocommerce_load_cart_from_session' ) ) {
+		WC()->cart->get_cart();
+	}
+	return true;
 }
 
 /**
@@ -700,8 +794,11 @@ function shadcn_blocks_register_shop_kit_booster_rest(): void {
 		'/order-bump',
 		array(
 			'methods'             => WP_REST_Server::CREATABLE,
-			'permission_callback' => '__return_true',
+			'permission_callback' => 'shadcn_blocks_rest_nonce_permission',
 			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! shadcn_blocks_rate_limit( 'order-bump', 20, 60 ) ) {
+					return new WP_REST_Response( array( 'ok' => false ), 429 );
+				}
 				if ( ! shadcn_blocks_ensure_wc_cart() ) {
 					return new WP_REST_Response( array( 'ok' => false ), 503 );
 				}
@@ -737,8 +834,11 @@ function shadcn_blocks_register_shop_kit_booster_rest(): void {
 		'/fbt-add',
 		array(
 			'methods'             => WP_REST_Server::CREATABLE,
-			'permission_callback' => '__return_true',
+			'permission_callback' => 'shadcn_blocks_rest_nonce_permission',
 			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! shadcn_blocks_rate_limit( 'fbt-add', 20, 60 ) ) {
+					return new WP_REST_Response( array( 'ok' => false ), 429 );
+				}
 				if ( ! shadcn_blocks_ensure_wc_cart() ) {
 					return new WP_REST_Response( array( 'ok' => false ), 503 );
 				}
@@ -769,8 +869,11 @@ function shadcn_blocks_register_shop_kit_booster_rest(): void {
 		'/review-vote',
 		array(
 			'methods'             => WP_REST_Server::CREATABLE,
-			'permission_callback' => '__return_true',
+			'permission_callback' => 'shadcn_blocks_rest_nonce_permission',
 			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! shadcn_blocks_rate_limit( 'review-vote', 20, 60 ) ) {
+					return new WP_REST_Response( array( 'ok' => false ), 429 );
+				}
 				$cid  = absint( $request->get_param( 'comment_id' ) );
 				$vote = sanitize_key( (string) $request->get_param( 'vote' ) );
 				if ( $cid < 1 || ! in_array( $vote, array( 'up', 'down' ), true ) ) {
@@ -780,6 +883,21 @@ function shadcn_blocks_register_shop_kit_booster_rest(): void {
 				if ( ! $comment || 'review' !== $comment->comment_type || '1' !== (string) $comment->comment_approved ) {
 					return new WP_REST_Response( array( 'ok' => false ), 404 );
 				}
+				$voter = is_user_logged_in()
+					? 'u' . get_current_user_id()
+					: 'ip' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) );
+				$seen  = 'bcx_vote_' . $cid . '_' . $voter;
+				if ( get_transient( $seen ) ) {
+					return rest_ensure_response(
+						array(
+							'ok'      => false,
+							'already' => true,
+							'up'      => absint( get_comment_meta( $cid, '_shadcn_helpful_up', true ) ),
+							'down'    => absint( get_comment_meta( $cid, '_shadcn_helpful_down', true ) ),
+						)
+					);
+				}
+				set_transient( $seen, $vote, 30 * DAY_IN_SECONDS );
 				$meta_key = 'up' === $vote ? '_shadcn_helpful_up' : '_shadcn_helpful_down';
 				$new_val  = absint( get_comment_meta( $cid, $meta_key, true ) ) + 1;
 				update_comment_meta( $cid, $meta_key, $new_val );
@@ -876,8 +994,14 @@ function shadcn_blocks_register_ajax_atc_rest(): void {
 		'/ajax-add-to-cart',
 		array(
 			'methods'             => WP_REST_Server::CREATABLE,
-			'permission_callback' => '__return_true',
+			'permission_callback' => 'shadcn_blocks_rest_nonce_permission',
 			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! shadcn_blocks_rate_limit( 'ajax-add-to-cart', 30, 60 ) ) {
+					return new WP_REST_Response( array( 'ok' => false, 'message' => __( 'Too many requests.', 'shadcn-blocks' ) ), 429 );
+				}
+				if ( shadcn_blocks_catalog_mode_enabled() ) {
+					return new WP_REST_Response( array( 'ok' => false, 'message' => __( 'Purchasing is disabled.', 'shadcn-blocks' ) ), 403 );
+				}
 				if ( ! shadcn_blocks_ensure_wc_cart() ) {
 					return new WP_REST_Response( array( 'ok' => false, 'message' => __( 'Cart unavailable.', 'shadcn-blocks' ) ), 503 );
 				}
@@ -1126,3 +1250,147 @@ function shadcn_blocks_filter_order_notes_enabled( bool $enabled ): bool {
 	return $enabled;
 }
 add_filter( 'woocommerce_enable_order_notes_field', 'shadcn_blocks_filter_order_notes_enabled', 30 );
+
+/**
+ * Apply checkout field lite settings to default address fields used by Cart/Checkout blocks.
+ *
+ * @param array<string, array<string, mixed>> $fields Address fields.
+ * @return array<string, array<string, mixed>>
+ */
+function shadcn_blocks_filter_default_address_fields( array $fields ): array {
+	$cfg = get_option( 'shadcn_shop_kit_checkout_fields', array() );
+	if ( ! is_array( $cfg ) || empty( $cfg ) ) {
+		return $fields;
+	}
+	if ( ! empty( $cfg['hide_company'] ) ) {
+		unset( $fields['company'] );
+	}
+	if ( ! empty( $cfg['hide_address_2'] ) ) {
+		unset( $fields['address_2'] );
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_default_address_fields', 'shadcn_blocks_filter_default_address_fields', 30 );
+
+/**
+ * Hide or optionalize billing phone for classic and block checkout.
+ *
+ * @param array<string, array<string, mixed>> $fields Billing fields.
+ * @return array<string, array<string, mixed>>
+ */
+function shadcn_blocks_filter_billing_fields( array $fields ): array {
+	$cfg = get_option( 'shadcn_shop_kit_checkout_fields', array() );
+	if ( ! is_array( $cfg ) || empty( $cfg ) ) {
+		return $fields;
+	}
+	if ( ! empty( $cfg['hide_phone'] ) ) {
+		unset( $fields['billing_phone'] );
+	} elseif ( ! empty( $cfg['optional_phone'] ) && isset( $fields['billing_phone'] ) ) {
+		$fields['billing_phone']['required'] = false;
+	}
+	if ( ! empty( $cfg['hide_company'] ) ) {
+		unset( $fields['billing_company'] );
+	}
+	if ( ! empty( $cfg['hide_address_2'] ) ) {
+		unset( $fields['billing_address_2'] );
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_billing_fields', 'shadcn_blocks_filter_billing_fields', 30 );
+
+/**
+ * Whether the catalog is in browse-only mode.
+ */
+function shadcn_blocks_catalog_mode_enabled(): bool {
+	return (bool) get_option( 'shadcn_shop_kit_catalog_mode', false );
+}
+
+/**
+ * Hide purchase actions while catalog mode is on.
+ *
+ * @param bool $purchasable Whether the product can be purchased.
+ */
+function shadcn_blocks_catalog_mode_purchasable( bool $purchasable ): bool {
+	return shadcn_blocks_catalog_mode_enabled() ? false : $purchasable;
+}
+add_filter( 'woocommerce_is_purchasable', 'shadcn_blocks_catalog_mode_purchasable', 40 );
+
+/**
+ * Show each published variation as its own catalog item.
+ */
+function shadcn_blocks_show_variations_enabled(): bool {
+	return (bool) get_option( 'shadcn_shop_kit_show_variations', false );
+}
+
+/**
+ * Include variations in the shop query and drop their variable parents.
+ *
+ * @param WP_Query $query Product query.
+ */
+function shadcn_blocks_show_variations_query( $query ): void {
+	if ( ! shadcn_blocks_show_variations_enabled() || ! $query instanceof WP_Query ) {
+		return;
+	}
+
+	// Keep the product archive query var so the shop template still resolves.
+	add_filter( 'posts_clauses', 'shadcn_blocks_show_variations_clauses', 20, 2 );
+
+	$parent_ids = get_posts(
+		array(
+			'post_type'              => 'product',
+			'post_status'            => 'publish',
+			'posts_per_page'         => 500,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'tax_query'              => array(
+				array(
+					'taxonomy' => 'product_type',
+					'field'    => 'slug',
+					'terms'    => 'variable',
+				),
+			),
+		)
+	);
+	if ( ! empty( $parent_ids ) ) {
+		$excluded = array_map( 'absint', (array) $query->get( 'post__not_in' ) );
+		$query->set( 'post__not_in', array_values( array_unique( array_merge( $excluded, $parent_ids ) ) ) );
+	}
+}
+add_action( 'woocommerce_product_query', 'shadcn_blocks_show_variations_query' );
+
+/**
+ * Let the product archive SQL include published variations.
+ *
+ * @param array<string, string> $clauses Query clauses.
+ * @return array<string, string>
+ */
+function shadcn_blocks_show_variations_clauses( array $clauses, $query = null ): array {
+	if ( ! $query instanceof WP_Query || 'product_query' !== $query->get( 'wc_query' ) ) {
+		return $clauses;
+	}
+	global $wpdb;
+	$clauses['where'] = (string) preg_replace(
+		'/\b' . preg_quote( $wpdb->posts, '/' ) . '\.post_type\s*=\s*\'product\'/',
+		$wpdb->posts . '.post_type IN (\'product\',\'product_variation\')',
+		(string) $clauses['where'],
+		1
+	);
+	return $clauses;
+}
+
+/**
+ * Let published variations appear in catalog loops when that mode is on.
+ *
+ * @param bool $visible    Current visibility.
+ * @param int  $product_id Product or variation ID.
+ */
+function shadcn_blocks_variation_catalog_visibility( bool $visible, int $product_id ): bool {
+	if ( $visible || ! shadcn_blocks_show_variations_enabled() ) {
+		return $visible;
+	}
+	$product = wc_get_product( $product_id );
+	return $product instanceof WC_Product && $product->is_type( 'variation' ) && 'publish' === get_post_status( $product_id );
+}
+add_filter( 'woocommerce_product_is_visible', 'shadcn_blocks_variation_catalog_visibility', 20, 2 );

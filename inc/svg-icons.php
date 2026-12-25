@@ -117,6 +117,17 @@ function shadcn_blocks_get_svg_icon( string $name, array $args = array() ): stri
 }
 
 /**
+ * Render a named SVG icon for block templates.
+ *
+ * @param string $name Icon key.
+ * @param int    $size Pixel size.
+ * @return string
+ */
+function shadcn_blocks_render_icon( string $name, int $size = 16 ): string {
+	return shadcn_blocks_get_svg_icon( $name, array( 'size' => $size ) );
+}
+
+/**
  * Bridge extended icon names into the Shadcn theme SVG icon filter if empty.
  *
  * @param string               $svg  Existing SVG.

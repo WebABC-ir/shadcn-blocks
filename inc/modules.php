@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Canonical catalog of all 87 companion & standalone blocks.
+ * Canonical catalog of companion & standalone blocks.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -368,6 +368,12 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '0 KB',
 			'description' => __( 'Dynamic WordPress hierarchy trail with automatic BreadcrumbList JSON-LD schema.', 'shadcn-blocks' ),
 		),
+		'html-sitemap'        => array(
+			'title'       => __( 'HTML Sitemap', 'shadcn-blocks' ),
+			'category'    => 'navigation',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS hierarchical HTML sitemap for pages, posts, and categories.', 'shadcn-blocks' ),
+		),
 		'reading-progress'    => array(
 			'title'       => __( 'Reading Progress Bar', 'shadcn-blocks' ),
 			'category'    => 'navigation',
@@ -556,7 +562,7 @@ function shadcn_blocks_default_blocks_state(): array {
 }
 
 /**
- * Return current enabled/disabled map for all 87 blocks (memoized per request).
+ * Return current enabled/disabled map for all catalog blocks (memoized per request).
  *
  * @param bool $fresh Force re-read from database/object cache.
  * @return array<string, bool>
@@ -618,68 +624,101 @@ function shadcn_blocks_set_block_state( string $slug, bool $enabled ): array {
 }
 
 /**
+ * Ordered category labels for Extension Modules UI grouping.
+ *
+ * @return array<string, string>
+ */
+function shadcn_blocks_get_module_categories(): array {
+	return array(
+		'design-ux'   => __( 'Design & Editor UX', 'shadcn-blocks' ),
+		'performance' => __( 'Dynamic Data & Performance', 'shadcn-blocks' ),
+		'commerce'    => __( 'Conversions, Forms & Commerce', 'shadcn-blocks' ),
+		'seo-ai'      => __( 'SEO, Schema & AI / MCP', 'shadcn-blocks' ),
+	);
+}
+
+/**
  * Extension module catalog.
  *
- * @return array<string, array<string, string>>
+ * @return array<string, array<string, mixed>>
  */
 function shadcn_blocks_get_module_catalog(): array {
 	return array(
 		'shadcn-styles'         => array(
 			'label'       => __( 'Shadcn Structural Styles (Vega, Nova, Maia, Lyra, Mira, Luma, Sera, Rhea)', 'shadcn-blocks' ),
+			'category'    => 'design-ux',
 			'description' => __( 'Global and per-block structural style presets controlling geometry, density, radius, and shadows.', 'shadcn-blocks' ),
 		),
 		'responsive-visibility' => array(
 			'label'       => __( 'Responsive Device Visibility', 'shadcn-blocks' ),
+			'category'    => 'design-ux',
 			'description' => __( 'Per-block Hide on Desktop, Tablet, and Mobile toggles across all blocks.', 'shadcn-blocks' ),
 		),
 		'conditional-display'   => array(
 			'label'       => __( 'Conditional Display Engine', 'shadcn-blocks' ),
+			'category'    => 'design-ux',
 			'description' => __( 'Server-side visibility rules for login state, user roles, date windows, and query parameters.', 'shadcn-blocks' ),
 		),
 		'scroll-animations'     => array(
 			'label'       => __( 'Entrance Scroll Animations', 'shadcn-blocks' ),
+			'category'    => 'design-ux',
 			'description' => __( 'Lightweight IntersectionObserver entrance animations respecting prefers-reduced-motion.', 'shadcn-blocks' ),
-		),
-		'dynamic-data'          => array(
-			'label'       => __( 'Dynamic Content Binding', 'shadcn-blocks' ),
-			'description' => __( 'Bind block text to Post Meta, ACF, Meta Box, Pods, Taxonomy, or WooCommerce fields.', 'shadcn-blocks' ),
 		),
 		'copy-paste-styles'     => array(
 			'label'       => __( 'Cross-Page Copy / Paste Styles', 'shadcn-blocks' ),
+			'category'    => 'design-ux',
 			'description' => __( 'Toolbar action to copy visual block attributes between blocks and pages.', 'shadcn-blocks' ),
 		),
 		'role-controls'         => array(
 			'label'       => __( 'Role-Based Design Lock', 'shadcn-blocks' ),
+			'category'    => 'design-ux',
 			'description' => __( 'Restrict block style/layout inspector controls for non-administrator roles.', 'shadcn-blocks' ),
+		),
+		'dynamic-data'          => array(
+			'label'       => __( 'Dynamic Content Binding', 'shadcn-blocks' ),
+			'category'    => 'performance',
+			'description' => __( 'Bind block text to Post Meta, ACF, Meta Box, Pods, Taxonomy, or WooCommerce fields.', 'shadcn-blocks' ),
 		),
 		'jit-css'               => array(
 			'label'       => __( 'JIT Scoped CSS Cache', 'shadcn-blocks' ),
+			'category'    => 'performance',
 			'description' => __( 'Minified per-block scoped CSS cached with 1-day TTL and automatic invalidation.', 'shadcn-blocks' ),
-		),
-		'form-entries'          => array(
-			'label'       => __( 'Form Entries CPT & CSV Export', 'shadcn-blocks' ),
-			'description' => __( 'Store form submissions in WordPress and export entries to CSV.', 'shadcn-blocks' ),
-		),
-		'mcp-abilities'         => array(
-			'label'       => __( 'WordPress Abilities API & MCP Server', 'shadcn-blocks' ),
-			'description' => __( 'Expose plugin capabilities to WordPress Abilities API (WP 6.9+) and MCP JSON-RPC.', 'shadcn-blocks' ),
-		),
-		'woocommerce'           => array(
-			'label'       => __( 'WooCommerce Optimizer & Blocks', 'shadcn-blocks' ),
-			'description' => __( 'Dequeue unused WC assets on non-shop pages, style core WC blocks with Shadcn WP tokens, and enable WC blocks.', 'shadcn-blocks' ),
-		),
-		'conversions'           => array(
-			'label'       => __( 'Conversion Engine (Popups, Slide-ins & Banners)', 'shadcn-blocks' ),
-			'description' => __( 'Gutenberg-powered conversion campaigns with exit-intent, scroll, time, and WooCommerce triggers plus local sendBeacon analytics.', 'shadcn-blocks' ),
 		),
 		'infinite-scroll'       => array(
 			'label'       => __( 'Infinite Scroll Archives', 'shadcn-blocks' ),
+			'category'    => 'performance',
 			'description' => __( 'IntersectionObserver progressive auto-load for paginated blog and WooCommerce product archives.', 'shadcn-blocks' ),
 			'default'     => false,
 		),
+		'conversions'           => array(
+			'label'       => __( 'Conversion Engine (Popups, Slide-ins & Banners)', 'shadcn-blocks' ),
+			'category'    => 'commerce',
+			'description' => __( 'Gutenberg-powered conversion campaigns with exit-intent, scroll, time, and WooCommerce triggers plus local sendBeacon analytics.', 'shadcn-blocks' ),
+		),
+		'form-entries'          => array(
+			'label'       => __( 'Form Entries CPT & CSV Export', 'shadcn-blocks' ),
+			'category'    => 'commerce',
+			'description' => __( 'Store form submissions in WordPress and export entries to CSV.', 'shadcn-blocks' ),
+		),
+		'woocommerce'           => array(
+			'label'       => __( 'WooCommerce Optimizer & Blocks', 'shadcn-blocks' ),
+			'category'    => 'commerce',
+			'description' => __( 'Dequeue unused WC assets on non-shop pages, style core WC blocks with Shadcn WP tokens, and enable WC blocks.', 'shadcn-blocks' ),
+		),
 		'shop-kit'              => array(
 			'label'       => __( 'WooCommerce WooKit Suite', 'shadcn-blocks' ),
+			'category'    => 'commerce',
 			'description' => __( 'Snackbar notices, size charts modal, wishlists, archive hover image swap, extra category SEO description, global tabs, and dynamic cart notices.', 'shadcn-blocks' ),
+		),
+		'content-schema'        => array(
+			'label'       => __( 'Block Content Schema', 'shadcn-blocks' ),
+			'category'    => 'seo-ai',
+			'description' => __( 'FAQ, HowTo, Review, Event, Video, and LocalBusiness JSON-LD from blocks. Auto-yields to SEO plugins.', 'shadcn-blocks' ),
+		),
+		'mcp-abilities'         => array(
+			'label'       => __( 'WordPress Abilities API & MCP Server', 'shadcn-blocks' ),
+			'category'    => 'seo-ai',
+			'description' => __( 'Expose plugin capabilities to WordPress Abilities API (WP 6.9+) and MCP JSON-RPC (merges automatically with Shadcn Theme).', 'shadcn-blocks' ),
 		),
 	);
 }
@@ -702,8 +741,9 @@ function shadcn_blocks_get_modules( bool $fresh = false ): array {
 	}
 
 	$out = array();
-	foreach ( array_keys( $catalog ) as $slug ) {
-		$out[ $slug ] = array_key_exists( $slug, $saved ) ? (bool) $saved[ $slug ] : true;
+	foreach ( $catalog as $slug => $meta ) {
+		$default      = ! array_key_exists( 'default', $meta ) || (bool) $meta['default'];
+		$out[ $slug ] = array_key_exists( $slug, $saved ) ? (bool) $saved[ $slug ] : $default;
 	}
 	$cached = $out;
 	return $cached;

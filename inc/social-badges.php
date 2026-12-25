@@ -939,7 +939,7 @@ function shadcn_render_social_links( array $args = array() ): string {
 	$variant     = in_array( $args['variant'] ?? $settings['social_variant'], array( 'outline', 'solid', 'ghost', 'pill', 'brand' ), true )
 		? (string) ( $args['variant'] ?? $settings['social_variant'] )
 		: 'outline';
-	$align       = in_array( $args['align'] ?? 'start', array( 'start', 'center', 'end' ), true ) ? (string) $args['align'] : 'start';
+	$align       = in_array( $args['align'] ?? 'start', array( 'start', 'center', 'end' ), true ) ? (string) ( $args['align'] ?? 'start' ) : 'start';
 	$show_labels = isset( $args['show_labels'] ) ? (bool) $args['show_labels'] : (bool) $settings['social_show_labels'];
 	$size        = max( 14, min( 32, (int) ( $args['icon_size'] ?? $settings['social_size'] ?? 18 ) ) );
 
@@ -1005,8 +1005,8 @@ function shadcn_render_social_share( array $args = array() ): string {
 		$network_list = array( 'x', 'whatsapp', 'linkedin', 'facebook', 'email' );
 	}
 
-	$variant     = in_array( $args['variant'] ?? 'outline', array( 'outline', 'solid', 'ghost', 'pill', 'brand' ), true ) ? (string) $args['variant'] : 'outline';
-	$align       = in_array( $args['align'] ?? 'start', array( 'start', 'center', 'end' ), true ) ? (string) $args['align'] : 'start';
+	$variant     = in_array( $args['variant'] ?? 'outline', array( 'outline', 'solid', 'ghost', 'pill', 'brand' ), true ) ? (string) ( $args['variant'] ?? 'outline' ) : 'outline';
+	$align       = in_array( $args['align'] ?? 'start', array( 'start', 'center', 'end' ), true ) ? (string) ( $args['align'] ?? 'start' ) : 'start';
 	$show_labels = isset( $args['show_labels'] ) ? (bool) $args['show_labels'] : (bool) $settings['share_show_labels'];
 	$size        = max( 14, min( 28, (int) ( $args['icon_size'] ?? 16 ) ) );
 	$label       = isset( $args['label'] ) ? (string) $args['label'] : (string) $settings['share_label'];
@@ -1094,7 +1094,7 @@ function shadcn_render_trust_badges( array $args = array() ): string {
 	$layout    = in_array( $args['layout'] ?? $settings['trust_layout'], array( 'cards', 'compact', 'inline' ), true )
 		? (string) ( $args['layout'] ?? $settings['trust_layout'] )
 		: 'cards';
-	$align     = in_array( $args['align'] ?? 'start', array( 'start', 'center', 'end' ), true ) ? (string) $args['align'] : 'start';
+	$align     = in_array( $args['align'] ?? 'start', array( 'start', 'center', 'end' ), true ) ? (string) ( $args['align'] ?? 'start' ) : 'start';
 	$grayscale = isset( $args['grayscale'] ) ? (bool) $args['grayscale'] : (bool) $settings['trust_grayscale'];
 	$show_sub  = isset( $args['show_sub'] ) ? (bool) $args['show_sub'] : ( 'cards' === $layout );
 

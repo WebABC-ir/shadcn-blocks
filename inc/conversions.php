@@ -57,6 +57,12 @@ function shadcn_blocks_register_conversion_cpt(): void {
 		'_bcx_conv_suppress_converted' => 'boolean', // hide permanently after conversion
 		'_bcx_conv_impressions'       => 'integer',
 		'_bcx_conv_conversions'       => 'integer',
+		'_bcx_conv_roles'             => 'string',  // comma-separated role slugs
+		'_bcx_conv_include_ids'       => 'string',  // comma-separated post IDs
+		'_bcx_conv_exclude_ids'       => 'string',  // comma-separated post IDs
+		'_bcx_conv_cookie'            => 'string',  // optional cookie match name or name=value
+		'_bcx_conv_min_page_views'    => 'integer', // minimum site page views before display
+		'_bcx_conv_ab_partner'        => 'integer', // paired conversion ID for A/B assignment
 	);
 
 	foreach ( $meta_fields as $key => $type ) {
@@ -75,6 +81,30 @@ function shadcn_blocks_register_conversion_cpt(): void {
 	}
 }
 add_action( 'init', 'shadcn_blocks_register_conversion_cpt' );
+
+/**
+ * Keep one side of an A/B pair for this visitor.
+ */
+function shadcn_blocks_conversion_ab_allows( int $post_id ): bool {
+	$partner = absint( get_post_meta( $post_id, '_bcx_conv_ab_partner', true ) );
+	if ( $partner < 1 || $partner === $post_id || 'shadcn_conversion' !== get_post_type( $partner ) ) {
+		return true;
+	}
+
+	$experiment = min( $post_id, $partner );
+	$cookie     = 'bcx_ab_' . $experiment;
+	$bucket     = isset( $_COOKIE[ $cookie ] ) ? sanitize_key( wp_unslash( (string) $_COOKIE[ $cookie ] ) ) : '';
+	if ( 'a' !== $bucket && 'b' !== $bucket ) {
+		$bucket = 0 === wp_rand( 0, 1 ) ? 'a' : 'b';
+		if ( ! headers_sent() ) {
+			setcookie( $cookie, $bucket, time() + MONTH_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
+		}
+		$_COOKIE[ $cookie ] = $bucket;
+	}
+
+	$side = $post_id < $partner ? 'a' : 'b';
+	return $bucket === $side;
+}
 
 /**
  * Evaluate whether a conversion post should display on the current frontend request.
@@ -156,6 +186,61 @@ function shadcn_blocks_conversion_matches_request( int $post_id ): bool {
 		}
 	}
 
+	$roles = trim( (string) get_post_meta( $post_id, '_bcx_conv_roles', true ) );
+	if ( '' !== $roles ) {
+		if ( ! is_user_logged_in() ) {
+			return false;
+		}
+		$allowed = array_filter( array_map( 'sanitize_key', array_map( 'trim', explode( ',', $roles ) ) ) );
+		$user    = wp_get_current_user();
+		if ( empty( array_intersect( $allowed, (array) $user->roles ) ) ) {
+			return false;
+		}
+	}
+
+	$qid         = (int) get_queried_object_id();
+	$include_ids = trim( (string) get_post_meta( $post_id, '_bcx_conv_include_ids', true ) );
+	if ( '' !== $include_ids ) {
+		$ids = array_filter( array_map( 'absint', explode( ',', $include_ids ) ) );
+		if ( ! in_array( $qid, $ids, true ) ) {
+			return false;
+		}
+	}
+	$exclude_ids = trim( (string) get_post_meta( $post_id, '_bcx_conv_exclude_ids', true ) );
+	if ( '' !== $exclude_ids ) {
+		$ids = array_filter( array_map( 'absint', explode( ',', $exclude_ids ) ) );
+		if ( in_array( $qid, $ids, true ) ) {
+			return false;
+		}
+	}
+
+	$cookie_rule = trim( (string) get_post_meta( $post_id, '_bcx_conv_cookie', true ) );
+	if ( '' !== $cookie_rule ) {
+		$parts = explode( '=', $cookie_rule, 2 );
+		$name  = sanitize_key( $parts[0] );
+		if ( '' === $name || ! isset( $_COOKIE[ $name ] ) ) {
+			return false;
+		}
+		if ( 2 === count( $parts ) && '' !== $parts[1] ) {
+			$got = sanitize_text_field( wp_unslash( (string) $_COOKIE[ $name ] ) );
+			if ( 0 !== strcasecmp( $got, trim( $parts[1] ) ) ) {
+				return false;
+			}
+		}
+	}
+
+	$min_views = (int) get_post_meta( $post_id, '_bcx_conv_min_page_views', true );
+	if ( $min_views > 0 ) {
+		$seen = isset( $_COOKIE['bcx_pv'] ) ? absint( wp_unslash( (string) $_COOKIE['bcx_pv'] ) ) : 0;
+		if ( $seen < $min_views ) {
+			return false;
+		}
+	}
+
+	if ( ! shadcn_blocks_conversion_ab_allows( $post_id ) ) {
+		return false;
+	}
+
 	$target = sanitize_key( (string) get_post_meta( $post_id, '_bcx_conv_target', true ) );
 	switch ( $target ) {
 		case 'front_page':
@@ -164,12 +249,30 @@ function shadcn_blocks_conversion_matches_request( int $post_id ): bool {
 			return is_singular( 'post' );
 		case 'pages':
 			return is_page();
+		case 'archives':
+			return is_archive();
+		case 'search':
+			return is_search();
 		case 'woocommerce':
 			return function_exists( 'is_woocommerce' ) && ( is_woocommerce() || is_cart() || is_checkout() );
 		default:
 			return true;
 	}
 }
+
+/**
+ * Count frontend page views for conversion targeting.
+ */
+function shadcn_blocks_track_conversion_page_views(): void {
+	if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || headers_sent() ) {
+		return;
+	}
+	$seen = isset( $_COOKIE['bcx_pv'] ) ? absint( wp_unslash( (string) $_COOKIE['bcx_pv'] ) ) : 0;
+	++$seen;
+	setcookie( 'bcx_pv', (string) $seen, time() + YEAR_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
+	$_COOKIE['bcx_pv'] = (string) $seen;
+}
+add_action( 'template_redirect', 'shadcn_blocks_track_conversion_page_views', 1 );
 
 /**
  * Flush cached published conversion IDs whenever a conversion CPT changes.
@@ -278,11 +381,17 @@ function shadcn_blocks_render_overlay_conversions(): void {
 			'strategy'  => 'defer',
 		)
 	);
+	$tokens = array();
+	foreach ( $overlays as list( $item ) ) {
+		$tokens[ (string) $item->ID ] = shadcn_blocks_conversion_event_token( (int) $item->ID );
+	}
 	wp_localize_script(
 		'shadcn-blocks-conversions',
 		'shadcnConversions',
 		array(
 			'endpoint' => esc_url_raw( rest_url( 'shadcn-blocks/v1/conversion-event' ) ),
+			'tokens'   => $tokens,
+			'nonce'    => wp_create_nonce( 'wp_rest' ),
 		)
 	);
 
@@ -340,11 +449,16 @@ function shadcn_blocks_inject_in_content_conversions( string $content ): string 
 	}
 
 	foreach ( $items as $item ) {
-		if ( 'in_content' !== get_post_meta( $item->ID, '_bcx_conv_type', true ) ) {
+		$type = (string) get_post_meta( $item->ID, '_bcx_conv_type', true );
+		if ( ! in_array( $type, array( 'in_content', 'content_end' ), true ) ) {
+			continue;
+		}
+		$block = '<div class="bcx-conv bcx-conv--in-content" data-bcx-conv-id="' . (int) $item->ID . '">' . do_blocks( $item->post_content ) . '</div>';
+		if ( 'content_end' === $type ) {
+			$content .= $block;
 			continue;
 		}
 		$after_p = max( 1, (int) get_post_meta( $item->ID, '_bcx_conv_paragraph', true ) );
-		$block   = '<div class="bcx-conv bcx-conv--in-content" data-bcx-conv-id="' . (int) $item->ID . '">' . do_blocks( $item->post_content ) . '</div>';
 		$parts   = explode( '</p>', $content );
 		if ( count( $parts ) > $after_p ) {
 			$parts[ $after_p - 1 ] .= '</p>' . $block;
@@ -367,8 +481,18 @@ function shadcn_blocks_register_conversion_analytics_rest(): void {
 		'/conversion-event',
 		array(
 			'methods'             => WP_REST_Server::CREATABLE,
-			'permission_callback' => '__return_true',
+			'permission_callback' => static function ( WP_REST_Request $request ) {
+				$id    = absint( $request->get_param( 'id' ) );
+				$token = (string) $request->get_param( 'token' );
+				if ( shadcn_blocks_verify_conversion_event_token( $id, $token ) ) {
+					return true;
+				}
+				return shadcn_blocks_rest_nonce_permission( $request );
+			},
 			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! shadcn_blocks_rate_limit( 'conversion-event', 40, 60 ) ) {
+					return new WP_REST_Response( array( 'ok' => false ), 429 );
+				}
 				$id    = absint( $request->get_param( 'id' ) );
 				$event = sanitize_key( (string) $request->get_param( 'event' ) );
 				if ( $id <= 0 || 'shadcn_conversion' !== get_post_type( $id ) ) {
@@ -387,32 +511,131 @@ function shadcn_blocks_register_conversion_analytics_rest(): void {
 }
 add_action( 'rest_api_init', 'shadcn_blocks_register_conversion_analytics_rest' );
 
-/**
- * Exclude internal non-public Shadcn Blocks CPTs from XML sitemaps.
- *
- * @param array<string, WP_Post_Type> $post_types Sitemap post types.
- * @return array<string, WP_Post_Type>
- */
-function shadcn_blocks_exclude_internal_cpts_from_sitemaps( array $post_types ): array {
-	foreach ( array( 'shadcn_conversion', 'shadcn_size_chart', 'shadcn_product_tab', 'shadcn_form_entry' ) as $cpt ) {
-		unset( $post_types[ $cpt ] );
-	}
-	return $post_types;
-}
-add_filter( 'wp_sitemaps_post_types', 'shadcn_blocks_exclude_internal_cpts_from_sitemaps' );
 
 /**
- * Exclude internal Shadcn Blocks CPTs from XML sitemaps.
- *
- * @param bool   $excluded  Whether excluded.
- * @param string $post_type Post type slug.
- * @return bool
+ * Register conversion targeting metabox.
  */
-function shadcn_blocks_exclude_internal_cpts_from_seo_sitemaps( bool $excluded, string $post_type ): bool {
-	if ( in_array( $post_type, array( 'shadcn_conversion', 'shadcn_size_chart', 'shadcn_product_tab', 'shadcn_form_entry' ), true ) ) {
-		return true;
-	}
-	return $excluded;
+function shadcn_blocks_register_conversion_metabox(): void {
+	add_meta_box(
+		'shadcn-blocks-conversion-targeting',
+		__( 'Conversion Targeting', 'shadcn-blocks' ),
+		'shadcn_blocks_render_conversion_metabox',
+		'shadcn_conversion',
+		'normal',
+		'high'
+	);
 }
-add_filter( 'wpseo_sitemap_exclude_post_type', 'shadcn_blocks_exclude_internal_cpts_from_seo_sitemaps', 10, 2 );
-add_filter( 'rank_math/sitemap/exclude_post_type', 'shadcn_blocks_exclude_internal_cpts_from_seo_sitemaps', 10, 2 );
+add_action( 'add_meta_boxes', 'shadcn_blocks_register_conversion_metabox' );
+
+/**
+ * Render conversion targeting fields.
+ *
+ * @param WP_Post $post Current conversion post.
+ */
+function shadcn_blocks_render_conversion_metabox( WP_Post $post ): void {
+	wp_nonce_field( 'shadcn_blocks_save_conversion', 'shadcn_blocks_conversion_nonce' );
+	$fields = array(
+		'_bcx_conv_type'            => (string) get_post_meta( $post->ID, '_bcx_conv_type', true ) ?: 'popup',
+		'_bcx_conv_trigger'         => (string) get_post_meta( $post->ID, '_bcx_conv_trigger', true ) ?: 'time',
+		'_bcx_conv_target'          => (string) get_post_meta( $post->ID, '_bcx_conv_target', true ) ?: 'all',
+		'_bcx_conv_auth'            => (string) get_post_meta( $post->ID, '_bcx_conv_auth', true ) ?: 'any',
+		'_bcx_conv_device'          => (string) get_post_meta( $post->ID, '_bcx_conv_device', true ) ?: 'all',
+		'_bcx_conv_roles'           => (string) get_post_meta( $post->ID, '_bcx_conv_roles', true ),
+		'_bcx_conv_include_ids'     => (string) get_post_meta( $post->ID, '_bcx_conv_include_ids', true ),
+		'_bcx_conv_exclude_ids'     => (string) get_post_meta( $post->ID, '_bcx_conv_exclude_ids', true ),
+		'_bcx_conv_cookie'          => (string) get_post_meta( $post->ID, '_bcx_conv_cookie', true ),
+		'_bcx_conv_min_page_views'  => (string) get_post_meta( $post->ID, '_bcx_conv_min_page_views', true ),
+		'_bcx_conv_delay'           => (string) get_post_meta( $post->ID, '_bcx_conv_delay', true ),
+		'_bcx_conv_scroll'          => (string) get_post_meta( $post->ID, '_bcx_conv_scroll', true ),
+		'_bcx_conv_paragraph'       => (string) get_post_meta( $post->ID, '_bcx_conv_paragraph', true ),
+		'_bcx_conv_starts'          => (string) get_post_meta( $post->ID, '_bcx_conv_starts', true ),
+		'_bcx_conv_expires'         => (string) get_post_meta( $post->ID, '_bcx_conv_expires', true ),
+		'_bcx_conv_utm_param'       => (string) get_post_meta( $post->ID, '_bcx_conv_utm_param', true ),
+		'_bcx_conv_referrer'        => (string) get_post_meta( $post->ID, '_bcx_conv_referrer', true ),
+		'_bcx_conv_min_cart'        => (string) get_post_meta( $post->ID, '_bcx_conv_min_cart', true ),
+		'_bcx_conv_cooldown'        => (string) get_post_meta( $post->ID, '_bcx_conv_cooldown', true ),
+		'_bcx_conv_selector'        => (string) get_post_meta( $post->ID, '_bcx_conv_selector', true ),
+		'_bcx_conv_position'        => (string) get_post_meta( $post->ID, '_bcx_conv_position', true ) ?: 'end',
+		'_bcx_conv_recurring_days'  => (string) get_post_meta( $post->ID, '_bcx_conv_recurring_days', true ),
+		'_bcx_conv_suppress_converted' => (string) get_post_meta( $post->ID, '_bcx_conv_suppress_converted', true ),
+		'_bcx_conv_ab_partner'      => (string) get_post_meta( $post->ID, '_bcx_conv_ab_partner', true ),
+	);
+	echo '<table class="form-table" role="presentation"><tbody>';
+	$selects = array(
+		'_bcx_conv_type'    => array( 'popup', 'slidein', 'banner', 'in_content', 'content_end' ),
+		'_bcx_conv_trigger' => array( 'time', 'scroll', 'exit_intent', 'load', 'click' ),
+		'_bcx_conv_target'  => array( 'all', 'front_page', 'posts', 'pages', 'archives', 'search', 'woocommerce' ),
+		'_bcx_conv_auth'    => array( 'any', 'logged_in', 'logged_out' ),
+		'_bcx_conv_device'  => array( 'all', 'desktop', 'mobile' ),
+	);
+	foreach ( $selects as $key => $options ) {
+		echo '<tr><th><label for="' . esc_attr( $key ) . '">' . esc_html( str_replace( '_bcx_conv_', '', $key ) ) . '</label></th><td><select id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '">';
+		foreach ( $options as $opt ) {
+			echo '<option value="' . esc_attr( $opt ) . '" ' . selected( $fields[ $key ], $opt, false ) . '>' . esc_html( $opt ) . '</option>';
+		}
+		echo '</select></td></tr>';
+	}
+	foreach ( array( '_bcx_conv_roles', '_bcx_conv_include_ids', '_bcx_conv_exclude_ids', '_bcx_conv_cookie', '_bcx_conv_min_page_views', '_bcx_conv_delay', '_bcx_conv_scroll', '_bcx_conv_paragraph', '_bcx_conv_starts', '_bcx_conv_expires', '_bcx_conv_utm_param', '_bcx_conv_referrer', '_bcx_conv_min_cart', '_bcx_conv_cooldown', '_bcx_conv_selector', '_bcx_conv_recurring_days', '_bcx_conv_ab_partner' ) as $key ) {
+		echo '<tr><th><label for="' . esc_attr( $key ) . '">' . esc_html( str_replace( '_bcx_conv_', '', $key ) ) . '</label></th><td><input class="regular-text" type="text" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( $fields[ $key ] ) . '" /></td></tr>';
+	}
+	echo '<tr><th><label for="_bcx_conv_position">position</label></th><td><select id="_bcx_conv_position" name="_bcx_conv_position">';
+	foreach ( array( 'end', 'start', 'top', 'bottom' ) as $pos ) {
+		echo '<option value="' . esc_attr( $pos ) . '" ' . selected( $fields['_bcx_conv_position'], $pos, false ) . '>' . esc_html( $pos ) . '</option>';
+	}
+	echo '</select></td></tr>';
+	echo '<tr><th>suppress converted</th><td><label><input type="checkbox" name="_bcx_conv_suppress_converted" value="1" ' . checked( $fields['_bcx_conv_suppress_converted'], '1', false ) . ' /> Hide after conversion</label></td></tr>';
+	echo '</tbody></table>';
+}
+
+/**
+ * Save conversion targeting metabox.
+ *
+ * @param int $post_id Conversion post ID.
+ */
+function shadcn_blocks_save_conversion_metabox( int $post_id ): void {
+	if ( ! isset( $_POST['shadcn_blocks_conversion_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['shadcn_blocks_conversion_nonce'] ) ), 'shadcn_blocks_save_conversion' ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) || 'shadcn_conversion' !== get_post_type( $post_id ) ) {
+		return;
+	}
+	$map = array(
+		'_bcx_conv_type'           => 'sanitize_key',
+		'_bcx_conv_trigger'        => 'sanitize_key',
+		'_bcx_conv_target'         => 'sanitize_key',
+		'_bcx_conv_auth'           => 'sanitize_key',
+		'_bcx_conv_device'         => 'sanitize_key',
+		'_bcx_conv_roles'          => 'sanitize_text_field',
+		'_bcx_conv_include_ids'    => 'sanitize_text_field',
+		'_bcx_conv_exclude_ids'    => 'sanitize_text_field',
+		'_bcx_conv_cookie'         => 'sanitize_text_field',
+		'_bcx_conv_min_page_views' => 'absint',
+		'_bcx_conv_delay'          => 'absint',
+		'_bcx_conv_scroll'         => 'absint',
+		'_bcx_conv_paragraph'      => 'absint',
+		'_bcx_conv_starts'         => 'sanitize_text_field',
+		'_bcx_conv_expires'        => 'sanitize_text_field',
+		'_bcx_conv_utm_param'      => 'sanitize_text_field',
+		'_bcx_conv_referrer'       => 'sanitize_text_field',
+		'_bcx_conv_min_cart'       => 'floatval',
+		'_bcx_conv_cooldown'       => 'absint',
+		'_bcx_conv_selector'       => 'sanitize_text_field',
+		'_bcx_conv_position'       => 'sanitize_key',
+		'_bcx_conv_recurring_days' => 'sanitize_text_field',
+		'_bcx_conv_ab_partner'     => 'absint',
+	);
+	foreach ( $map as $key => $cb ) {
+		if ( ! isset( $_POST[ $key ] ) ) {
+			continue;
+		}
+		$raw = wp_unslash( $_POST[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_post_meta( $post_id, $key, $cb( $raw ) );
+	}
+	update_post_meta( $post_id, '_bcx_conv_suppress_converted', ! empty( $_POST['_bcx_conv_suppress_converted'] ) );
+
+	$partner = absint( get_post_meta( $post_id, '_bcx_conv_ab_partner', true ) );
+	if ( $partner > 0 && $partner !== $post_id && 'shadcn_conversion' === get_post_type( $partner ) ) {
+		update_post_meta( $partner, '_bcx_conv_ab_partner', $post_id );
+	}
+}
+add_action( 'save_post_shadcn_conversion', 'shadcn_blocks_save_conversion_metabox' );

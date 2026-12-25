@@ -125,13 +125,18 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 		$q_args['meta_query'] = $meta_query;
 	}
 
-	$query = new WP_Query( $q_args );
-	$html  = '';
+	$query          = new WP_Query( $q_args );
+	$html           = '';
+	$card_template  = isset( $args['card_template'] ) && is_array( $args['card_template'] ) ? $args['card_template'] : array();
 
 	if ( $query->have_posts() ) {
 		ob_start();
 		while ( $query->have_posts() ) {
 			$query->the_post();
+			if ( ! empty( $card_template ) ) {
+				echo shadcn_blocks_render_query_card_template( $card_template, (int) get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				continue;
+			}
 			$pid      = get_the_ID();
 			$thumb_id = (int) get_post_thumbnail_id( $pid );
 			$mins     = 1;
@@ -187,6 +192,87 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 		'has_more' => $need_found ? ( $paged < (int) $query->max_num_pages ) : false,
 		'found'    => $need_found ? (int) $query->found_posts : (int) $query->post_count,
 	);
+}
+
+/**
+ * Keep only the block fields needed to re-render a saved card template.
+ *
+ * @param array<int, mixed> $blocks Parsed blocks.
+ * @return array<int, array<string, mixed>>
+ */
+function shadcn_blocks_sanitize_query_card_template( array $blocks ): array {
+	$clean = array();
+	foreach ( $blocks as $block ) {
+		if ( ! is_array( $block ) ) {
+			continue;
+		}
+		$name = sanitize_text_field( (string) ( $block['blockName'] ?? '' ) );
+		if ( '' === $name || ! WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
+			continue;
+		}
+		$inner = isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] )
+			? shadcn_blocks_sanitize_query_card_template( $block['innerBlocks'] )
+			: array();
+		$clean[] = array(
+			'blockName'    => $name,
+			'attrs'        => isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array(),
+			'innerBlocks'  => $inner,
+			'innerHTML'    => isset( $block['innerHTML'] ) ? (string) $block['innerHTML'] : '',
+			'innerContent' => isset( $block['innerContent'] ) && is_array( $block['innerContent'] ) ? $block['innerContent'] : array(),
+		);
+	}
+	return $clean;
+}
+
+/**
+ * Persist a card template so filter and Load More can re-render the same blocks.
+ *
+ * @param array<int, mixed> $blocks Parsed inner blocks.
+ */
+function shadcn_blocks_store_query_card_template( array $blocks ): string {
+	$clean = shadcn_blocks_sanitize_query_card_template( $blocks );
+	if ( empty( $clean ) ) {
+		return '';
+	}
+	$key = substr( md5( (string) wp_json_encode( $clean ) ), 0, 16 );
+	set_transient( 'bcx_qcard_' . $key, $clean, WEEK_IN_SECONDS );
+	return $key;
+}
+
+/**
+ * Load a previously rendered card template.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function shadcn_blocks_get_query_card_template( string $key ): array {
+	$key = strtolower( preg_replace( '/[^a-f0-9]/', '', $key ) ?? '' );
+	if ( 16 !== strlen( $key ) ) {
+		return array();
+	}
+	$stored = get_transient( 'bcx_qcard_' . $key );
+	return is_array( $stored ) ? shadcn_blocks_sanitize_query_card_template( $stored ) : array();
+}
+
+/**
+ * Render one query card from an inner-block template in the current post context.
+ *
+ * @param array<int, array<string, mixed>> $blocks Card template blocks.
+ */
+function shadcn_blocks_render_query_card_template( array $blocks, int $post_id ): string {
+	$post = get_post( $post_id );
+	if ( ! $post instanceof WP_Post ) {
+		return '';
+	}
+	$context = array(
+		'postId'   => $post_id,
+		'postType' => $post->post_type,
+	);
+	$html = '<article class="bcx-card bcx-card--hover bcx-qcard bcx-qcard--template">';
+	foreach ( $blocks as $parsed ) {
+		$html .= ( new WP_Block( $parsed, $context ) )->render();
+	}
+	$html .= '</article>';
+	return $html;
 }
 
 /**
@@ -324,6 +410,9 @@ function shadcn_blocks_register_rest_routes(): void {
 				'methods'             => WP_REST_Server::READABLE,
 				'permission_callback' => '__return_true',
 				'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+					if ( function_exists( 'shadcn_blocks_rate_limit' ) && ! shadcn_blocks_rate_limit( 'query', 60, 60 ) ) {
+						return new WP_REST_Response( array( 'html' => '', 'found' => 0, 'has_more' => false ), 429 );
+					}
 					$result = shadcn_blocks_render_query_cards(
 						array(
 							'post_type'    => (string) $request->get_param( 'post_type' ),
@@ -339,8 +428,9 @@ function shadcn_blocks_register_rest_routes(): void {
 							'paged'        => (int) $request->get_param( 'paged' ),
 							'search'       => (string) $request->get_param( 'search' ),
 							'orderby'      => (string) $request->get_param( 'orderby' ),
-							'show_excerpt' => '1' === (string) $request->get_param( 'excerpt' ),
-							'show_meta'    => '1' === (string) $request->get_param( 'meta' ),
+							'show_excerpt'   => '1' === (string) $request->get_param( 'excerpt' ),
+							'show_meta'      => '1' === (string) $request->get_param( 'meta' ),
+							'card_template'  => shadcn_blocks_get_query_card_template( (string) $request->get_param( 'card_key' ) ),
 						)
 					);
 					$response = new WP_REST_Response( $result, 200 );
@@ -490,6 +580,8 @@ function shadcn_blocks_register_rest_routes(): void {
 							'variation_price'  => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
 							'swatches_enabled' => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
 							'snackbar_enabled' => (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true ),
+							'catalog_mode'     => (bool) get_option( 'shadcn_shop_kit_catalog_mode', false ),
+							'show_variations'  => (bool) get_option( 'shadcn_shop_kit_show_variations', false ),
 							'checkout_fields'  => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
 						),
 						200
@@ -561,6 +653,14 @@ function shadcn_blocks_register_rest_routes(): void {
 						update_option( 'shadcn_shop_kit_snackbar_enabled', ! empty( $body['snackbar_enabled'] ) );
 					}
 
+					if ( array_key_exists( 'catalog_mode', $body ) ) {
+						update_option( 'shadcn_shop_kit_catalog_mode', ! empty( $body['catalog_mode'] ) );
+					}
+
+					if ( array_key_exists( 'show_variations', $body ) ) {
+						update_option( 'shadcn_shop_kit_show_variations', ! empty( $body['show_variations'] ) );
+					}
+
 					if ( isset( $body['checkout_fields'] ) && is_array( $body['checkout_fields'] ) ) {
 						$cf = $body['checkout_fields'];
 						update_option(
@@ -584,6 +684,8 @@ function shadcn_blocks_register_rest_routes(): void {
 							'variation_price'  => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
 							'swatches_enabled' => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
 							'snackbar_enabled' => (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true ),
+							'catalog_mode'     => (bool) get_option( 'shadcn_shop_kit_catalog_mode', false ),
+							'show_variations'  => (bool) get_option( 'shadcn_shop_kit_show_variations', false ),
 							'checkout_fields'  => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
 						),
 						200

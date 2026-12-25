@@ -67,12 +67,91 @@ function shadcn_blocks_get_script_handles(): array {
 
 
 /**
+ * Detect major SEO plugins without depending on the theme.
+ */
+function shadcn_blocks_has_seo_plugin(): bool {
+	if ( function_exists( 'shadcn_has_seo_plugin' ) ) {
+		return shadcn_has_seo_plugin();
+	}
+
+	if ( defined( 'RANK_MATH_VERSION' )
+		|| defined( 'WPSEO_VERSION' )
+		|| defined( 'SEOPRESS_VERSION' )
+		|| defined( 'THE_SEO_FRAMEWORK_VERSION' )
+		|| defined( 'AIOSEO_VERSION' ) ) {
+		return true;
+	}
+
+	if ( ! defined( 'WEBABC_VERSION' ) || ! class_exists( '\WebABC\Seo\Manager' ) || ! class_exists( '\WebABC\Modules' ) || ! \WebABC\Modules::enabled( 'seo_suite' ) ) {
+		return false;
+	}
+
+	$opts = \WebABC\Seo\Manager::all();
+	return empty( \WebABC\Seo\Manager::is_companion_mode() ) && ! empty( $opts['standalone_seo_enabled'] );
+}
+
+/**
+ * Whether plugin content schema should print.
+ * Yields when a dedicated SEO plugin is active, the content-schema module is off,
+ * or the theme native SEO / schema toggles are off.
+ */
+function shadcn_blocks_should_output_content_schema(): bool {
+	if ( function_exists( 'shadcn_blocks_is_module_enabled' ) && ! shadcn_blocks_is_module_enabled( 'content-schema' ) ) {
+		return false;
+	}
+	if ( shadcn_blocks_has_seo_plugin() ) {
+		return false;
+	}
+	if ( function_exists( 'shadcn_is_module_enabled' ) && ! shadcn_is_module_enabled( 'native-seo' ) ) {
+		return false;
+	}
+	if ( function_exists( 'shadcn_get_theme_settings' ) ) {
+		$settings = shadcn_get_theme_settings();
+		if ( empty( $settings['allow_theme_schema'] ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Normalize an event date/time pair to ISO-8601 for JSON-LD.
+ *
+ * @param string $date Event date.
+ * @param string $time Event time, including 12-hour labels such as 10:00 AM.
+ * @return string
+ */
+function shadcn_blocks_event_schema_datetime( string $date, string $time = '' ): string {
+	$date = trim( $date );
+	$time = trim( $time );
+	if ( '' === $date ) {
+		return '';
+	}
+
+	$candidate = '' !== $time ? $date . ' ' . $time : $date;
+	try {
+		$dt = new DateTimeImmutable( $candidate, wp_timezone() );
+	} catch ( Exception $e ) {
+		$ts = strtotime( $candidate );
+		if ( false === $ts ) {
+			return '' !== $time ? $date . 'T' . $time : $date;
+		}
+		$dt = ( new DateTimeImmutable( '@' . $ts ) )->setTimezone( wp_timezone() );
+	}
+
+	return '' !== $time ? $dt->format( DATE_W3C ) : $dt->format( 'Y-m-d' );
+}
+
+/**
  * Render a safely encoded Schema.org JSON-LD <script> tag.
  *
  * @param array<string, mixed> $schema Structured data payload.
  * @return string
  */
 function shadcn_blocks_render_json_ld( array $schema ): string {
+	if ( ! shadcn_blocks_should_output_content_schema() ) {
+		return '';
+	}
 	$json = wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG );
 	if ( ! is_string( $json ) || '' === $json ) {
 		return '';
@@ -375,6 +454,22 @@ function shadcn_blocks_merge_companion_scripts(): void {
 		}
 		if ( false === file_put_contents( $file, implode( "\n", $chunks ), LOCK_EX ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			return;
+		}
+		// Prune stale companion bundles (keep current + recent files within 1 hour, cap at 6 total).
+		$existing = glob( $cache_dir . '/companion-*.js' );
+		if ( is_array( $existing ) && count( $existing ) > 6 ) {
+			usort(
+				$existing,
+				static function ( string $a, string $b ): int {
+					return (int) @filemtime( $b ) <=> (int) @filemtime( $a );
+				}
+			);
+			$cutoff = time() - HOUR_IN_SECONDS;
+			foreach ( array_slice( $existing, 6 ) as $stale_file ) {
+				if ( $stale_file !== $file && (int) @filemtime( $stale_file ) < $cutoff ) {
+					@unlink( $stale_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+				}
+			}
 		}
 	}
 
@@ -698,6 +793,17 @@ function shadcn_blocks_enqueue_block_editor_assets(): void {
 			SHADCN_BLOCKS_URI . '/build/extensions/index.js',
 			(array) ( $meta['dependencies'] ?? array() ),
 			(string) ( $meta['version'] ?? SHADCN_BLOCKS_VERSION ),
+			true
+		);
+	}
+
+	$query_editor = SHADCN_BLOCKS_DIR . '/assets/js/query-grid-editor.js';
+	if ( file_exists( $query_editor ) ) {
+		wp_enqueue_script(
+			'shadcn-blocks-query-grid-editor',
+			SHADCN_BLOCKS_URI . '/assets/js/query-grid-editor.js',
+			array( 'shadcn-blocks-editor-bundle', 'wp-blocks', 'wp-block-editor', 'wp-element', 'wp-dom-ready' ),
+			(string) filemtime( $query_editor ),
 			true
 		);
 	}

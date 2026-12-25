@@ -53,17 +53,34 @@ function shadcn_blocks_wc_optimize_assets(): void {
 		'woocommerce-general',
 		'woocommerce-layout',
 		'woocommerce-smallscreen',
+		'woocommerce-inline',
+		'woocommerce-blocktheme',
 		'wc-blocks-style',
 		'wc-blocks-vendors-style',
+		'wc-blocks-packages-style',
+		'brands-styles',
 	);
 	foreach ( $styles as $handle ) {
 		wp_dequeue_style( $handle );
 	}
 
-	// Always dequeue legacy wc-cart-fragments on non-shop pages; our wc-mini-cart uses Store API directly on demand.
-	wp_dequeue_script( 'wc-cart-fragments' );
+	// Dequeue WooCommerce frontend scripts (and their jQuery dependency chain) on non-shop pages;
+	// our wc-mini-cart uses Store API directly on demand.
+	$scripts = array(
+		'wc-cart-fragments',
+		'wc-add-to-cart',
+		'wc-add-to-cart-variation',
+		'woocommerce',
+		'jquery-blockui',
+		'js-cookie',
+		'sourcebuster-js',
+		'wc-order-attribution',
+	);
+	foreach ( $scripts as $handle ) {
+		wp_dequeue_script( $handle );
+	}
 }
-add_action( 'wp_enqueue_scripts', 'shadcn_blocks_wc_optimize_assets', 99 );
+add_action( 'wp_enqueue_scripts', 'shadcn_blocks_wc_optimize_assets', 999 );
 
 /**
  * Register Shadcn Block Style Variations on built-in WooCommerce core blocks.
@@ -248,6 +265,87 @@ function shadcn_blocks_wc_compute_badges( WC_Product $product, int $new_days = 1
 
 	return $badges;
 }
+
+/**
+ * Enrich Woo Product JSON-LD with GTIN / MPN identifiers.
+ *
+ * @param array<string, mixed> $markup  Product structured data.
+ * @param WC_Product           $product Product instance.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_wc_product_identifier_schema( array $markup, $product ): array {
+	if ( function_exists( 'shadcn_blocks_has_seo_plugin' ) && shadcn_blocks_has_seo_plugin() ) {
+		return $markup;
+	}
+	if ( ! $product instanceof WC_Product ) {
+		return $markup;
+	}
+	$product_id = $product->get_id();
+	$gtin       = '';
+	if ( method_exists( $product, 'get_global_unique_id' ) ) {
+		$gtin = trim( (string) $product->get_global_unique_id() );
+	}
+	if ( '' === $gtin ) {
+		$gtin = trim( (string) get_post_meta( $product_id, '_shadcn_gtin', true ) );
+	}
+	$mpn = trim( (string) get_post_meta( $product_id, '_shadcn_mpn', true ) );
+	if ( '' === $mpn ) {
+		$mpn = trim( (string) $product->get_sku() );
+	}
+	if ( '' !== $gtin && empty( $markup['gtin'] ) && empty( $markup['gtin13'] ) && empty( $markup['gtin14'] ) ) {
+		$digits = preg_replace( '/\D+/', '', $gtin ) ?? '';
+		$key    = 14 === strlen( $digits ) ? 'gtin14' : ( 13 === strlen( $digits ) ? 'gtin13' : ( 8 === strlen( $digits ) ? 'gtin8' : 'gtin' ) );
+		$markup[ $key ] = sanitize_text_field( $gtin );
+	}
+	if ( '' !== $mpn && empty( $markup['mpn'] ) ) {
+		$markup['mpn'] = sanitize_text_field( $mpn );
+	}
+	return $markup;
+}
+add_filter( 'woocommerce_structured_data_product', 'shadcn_blocks_wc_product_identifier_schema', 25, 2 );
+
+/**
+ * Product data fields for GTIN / MPN.
+ */
+function shadcn_blocks_wc_identifier_product_fields(): void {
+	echo '<div class="options_group">';
+	woocommerce_wp_text_input(
+		array(
+			'id'          => '_shadcn_gtin',
+			'label'       => __( 'GTIN / EAN / UPC', 'shadcn-blocks' ),
+			'desc_tip'    => true,
+			'description' => __( 'Used in Product schema when WooCommerce has no global unique ID.', 'shadcn-blocks' ),
+		)
+	);
+	woocommerce_wp_text_input(
+		array(
+			'id'          => '_shadcn_mpn',
+			'label'       => __( 'MPN', 'shadcn-blocks' ),
+			'desc_tip'    => true,
+			'description' => __( 'Manufacturer part number for Product schema. Falls back to SKU.', 'shadcn-blocks' ),
+		)
+	);
+	echo '</div>';
+}
+add_action( 'woocommerce_product_options_inventory_product_data', 'shadcn_blocks_wc_identifier_product_fields' );
+
+/**
+ * Save GTIN / MPN product fields.
+ *
+ * @param WC_Product $product Product instance.
+ */
+function shadcn_blocks_wc_save_identifier_fields( $product ): void {
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+	if ( isset( $_POST['_shadcn_gtin'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$product->update_meta_data( '_shadcn_gtin', sanitize_text_field( wp_unslash( (string) $_POST['_shadcn_gtin'] ) ) );
+	}
+	if ( isset( $_POST['_shadcn_mpn'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$product->update_meta_data( '_shadcn_mpn', sanitize_text_field( wp_unslash( (string) $_POST['_shadcn_mpn'] ) ) );
+	}
+}
+add_action( 'woocommerce_admin_process_product_object', 'shadcn_blocks_wc_save_identifier_fields' );
 
 /**
  * Helper: output Store API config once when an interactive WC block script loads.

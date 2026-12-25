@@ -4613,7 +4613,7 @@ Dedicated engineering channel',
 					array(
 						'label' => 'Overview',
 						'slug' => 'overview',
-						'content' => 'Clean server-rendered tabs styled with Basecoat tokens.'
+						'content' => 'Clean server-rendered tabs styled with Shadcn WP tokens.'
 					),
 					array(
 						'label' => 'Features',

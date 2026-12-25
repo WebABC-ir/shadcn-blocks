@@ -24,9 +24,10 @@ function shadcn_blocks_enqueue_infinite_scroll(): void {
 		return;
 	}
 
+	$js_rel = file_exists( SHADCN_BLOCKS_DIR . '/build/js/infinite-scroll.js' ) ? '/build/js/infinite-scroll.js' : '/assets/js/infinite-scroll.js';
 	wp_enqueue_script(
 		'shadcn-blocks-infinite-scroll',
-		SHADCN_BLOCKS_URI . '/assets/js/infinite-scroll.js',
+		SHADCN_BLOCKS_URI . $js_rel,
 		array(),
 		SHADCN_BLOCKS_VERSION,
 		array(

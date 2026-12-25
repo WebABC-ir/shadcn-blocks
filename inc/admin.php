@@ -112,7 +112,7 @@ function shadcn_blocks_render_admin_page(): void {
 					<?php
 					echo $theme_active
 						? esc_html( sprintf( __( 'Companion Mode Active — Extending Shadcn WP Theme tokens with %1$d modular zero-React blocks & %2$d structural styles.', 'shadcn-blocks' ), count( $catalog ), count( $styles ) ) )
-						: esc_html( sprintf( __( 'Standalone Mode Active — Serving built-in Basecoat tokens, %1$d shadcn/ui structural styles, and %2$d modular zero-React blocks.', 'shadcn-blocks' ), count( $styles ), count( $catalog ) ) );
+						: esc_html( sprintf( __( 'Standalone Mode Active — Serving built-in Shadcn WP tokens, %1$d shadcn/ui structural styles, and %2$d modular zero-React blocks.', 'shadcn-blocks' ), count( $styles ), count( $catalog ) ) );
 					?>
 				</p>
 			</div>

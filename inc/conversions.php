@@ -177,15 +177,17 @@ function shadcn_blocks_render_overlay_conversions(): void {
 		return;
 	}
 
+	$css_rel = file_exists( SHADCN_BLOCKS_DIR . '/build/css/conversions.css' ) ? '/build/css/conversions.css' : '/assets/css/conversions.css';
+	$js_rel  = file_exists( SHADCN_BLOCKS_DIR . '/build/js/conversions.js' ) ? '/build/js/conversions.js' : '/assets/js/conversions.js';
 	wp_enqueue_style(
 		'shadcn-blocks-conversions',
-		SHADCN_BLOCKS_URI . '/assets/css/conversions.css',
+		SHADCN_BLOCKS_URI . $css_rel,
 		array(),
 		SHADCN_BLOCKS_VERSION
 	);
 	wp_enqueue_script(
 		'shadcn-blocks-conversions',
-		SHADCN_BLOCKS_URI . '/assets/js/conversions.js',
+		SHADCN_BLOCKS_URI . $js_rel,
 		array(),
 		SHADCN_BLOCKS_VERSION,
 		array(

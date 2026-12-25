@@ -29,15 +29,17 @@ function shadcn_blocks_enqueue_shop_kit_assets(): void {
 		return;
 	}
 
+	$css_rel = file_exists( SHADCN_BLOCKS_DIR . '/build/css/shop-kit.css' ) ? '/build/css/shop-kit.css' : '/assets/css/shop-kit.css';
+	$js_rel  = file_exists( SHADCN_BLOCKS_DIR . '/build/js/shop-kit.js' ) ? '/build/js/shop-kit.js' : '/assets/js/shop-kit.js';
 	wp_enqueue_style(
 		'shadcn-blocks-shop-kit',
-		SHADCN_BLOCKS_URI . '/assets/css/shop-kit.css',
+		SHADCN_BLOCKS_URI . $css_rel,
 		array(),
 		SHADCN_BLOCKS_VERSION
 	);
 	wp_enqueue_script(
 		'shadcn-blocks-shop-kit',
-		SHADCN_BLOCKS_URI . '/assets/js/shop-kit.js',
+		SHADCN_BLOCKS_URI . $js_rel,
 		array(),
 		SHADCN_BLOCKS_VERSION,
 		array(

@@ -1,6 +1,16 @@
 (function () {
   if (window.__bcxShopKitInit) return;
   window.__bcxShopKitInit = true;
+  var _skCtrls = new Set();
+  window.addEventListener('pagehide', function () { _skCtrls.forEach(function (c) { c.abort(); }); _skCtrls.clear(); });
+  function skFetch(url, opts) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    if (ctrl) {
+      _skCtrls.add(ctrl);
+      opts = Object.assign({}, opts, { signal: ctrl.signal });
+    }
+    return fetch(url, opts).finally(function () { if (ctrl) _skCtrls.delete(ctrl); });
+  }
 
   var cfg = window.shadcnShopKit || {};
   var STORAGE_KEY = 'bcx_wishlist_ids';
@@ -102,7 +112,7 @@
     showSnackbar((cfg.i18n && (added ? cfg.i18n.added : cfg.i18n.removed)) || (added ? 'Saved' : 'Removed'), false);
 
     if (cfg.loggedIn && cfg.restUrl && window.fetch) {
-      fetch(cfg.restUrl, {
+      skFetch(cfg.restUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -135,7 +145,7 @@
     bump.setAttribute('aria-busy', 'true');
     showSnackbar((cfg.i18n && (bump.checked ? cfg.i18n.bumpAdded : cfg.i18n.bumpRemoved)) || 'Order updated', false);
 
-    fetch(restBase + '/order-bump', {
+    skFetch(restBase + '/order-bump', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -188,7 +198,7 @@
     if (!ids.length) return;
 
     submit.disabled = true;
-    fetch(restBase + '/fbt-add', {
+    skFetch(restBase + '/fbt-add', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -241,7 +251,7 @@
     try { localStorage.setItem(VOTE_KEY, JSON.stringify(voted)); } catch (err) {}
     showSnackbar((cfg.i18n && cfg.i18n.voteSaved) || 'Thanks for your feedback', false);
 
-    fetch(restBase + '/review-vote', {
+    skFetch(restBase + '/review-vote', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -298,7 +308,7 @@
     submitBtn.disabled = true;
     submitBtn.setAttribute('aria-busy', 'true');
 
-    fetch(restBase + '/ajax-add-to-cart', {
+    skFetch(restBase + '/ajax-add-to-cart', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -1,6 +1,8 @@
 (function () {
   if (window.__bcxConversionsInit) return;
   window.__bcxConversionsInit = true;
+  var _convCtrls = new Set();
+  window.addEventListener('pagehide', function () { _convCtrls.forEach(function (c) { c.abort(); }); _convCtrls.clear(); });
 
   var cfg = window.shadcnConversions || {};
   var isMobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
@@ -11,7 +13,10 @@
     if (navigator.sendBeacon) {
       navigator.sendBeacon(cfg.endpoint, new Blob([payload], { type: 'application/json' }));
     } else if (window.fetch) {
+      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      if (ctrl) _convCtrls.add(ctrl);
       fetch(cfg.endpoint, {
+        signal: ctrl ? ctrl.signal : undefined,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: payload,

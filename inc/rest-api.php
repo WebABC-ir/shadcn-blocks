@@ -20,12 +20,22 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 		$post_type = 'post';
 	}
 
-	$taxonomy = sanitize_key( (string) ( $args['taxonomy'] ?? 'category' ) );
-	$term_id  = absint( $args['term'] ?? 0 );
-	$per_page = max( 1, min( 24, absint( $args['per_page'] ?? 6 ) ) );
-	$paged    = max( 1, absint( $args['paged'] ?? 1 ) );
-	$search   = sanitize_text_field( (string) ( $args['search'] ?? '' ) );
-	$orderby  = sanitize_key( (string) ( $args['orderby'] ?? 'date_desc' ) );
+	$taxonomy   = sanitize_key( (string) ( $args['taxonomy'] ?? 'category' ) );
+	$term_id    = absint( $args['term'] ?? 0 );
+	$raw_terms  = (string) ( $args['terms'] ?? '' );
+	$term_ids   = '' !== $raw_terms ? array_values( array_unique( array_filter( array_map( 'absint', explode( ',', $raw_terms ) ) ) ) ) : array();
+	if ( $term_id > 0 && ! in_array( $term_id, $term_ids, true ) ) {
+		$term_ids[] = $term_id;
+	}
+	$tax2       = sanitize_key( (string) ( $args['tax2'] ?? '' ) );
+	$term2      = absint( $args['term2'] ?? 0 );
+	$min_price  = isset( $args['min_price'] ) && '' !== (string) $args['min_price'] && is_numeric( $args['min_price'] ) ? (float) $args['min_price'] : null;
+	$max_price  = isset( $args['max_price'] ) && '' !== (string) $args['max_price'] && is_numeric( $args['max_price'] ) ? (float) $args['max_price'] : null;
+	$in_stock   = ! empty( $args['in_stock'] );
+	$per_page   = max( 1, min( 24, absint( $args['per_page'] ?? 6 ) ) );
+	$paged      = max( 1, absint( $args['paged'] ?? 1 ) );
+	$search     = sanitize_text_field( (string) ( $args['search'] ?? '' ) );
+	$orderby    = sanitize_key( (string) ( $args['orderby'] ?? 'date_desc' ) );
 	$excerpt    = ! empty( $args['show_excerpt'] );
 	$meta       = ! empty( $args['show_meta'] );
 	$need_found = array_key_exists( 'need_found', $args ) ? (bool) $args['need_found'] : true;
@@ -49,19 +59,70 @@ function shadcn_blocks_render_query_cards( array $args ): array {
 	} elseif ( 'title_asc' === $orderby ) {
 		$q_args['orderby'] = 'title';
 		$q_args['order']   = 'ASC';
+	} elseif ( 'price_asc' === $orderby ) {
+		$q_args['meta_key'] = '_price';
+		$q_args['orderby']  = 'meta_value_num';
+		$q_args['order']    = 'ASC';
+	} elseif ( 'price_desc' === $orderby ) {
+		$q_args['meta_key'] = '_price';
+		$q_args['orderby']  = 'meta_value_num';
+		$q_args['order']    = 'DESC';
 	} else {
 		$q_args['orderby'] = 'date';
 		$q_args['order']   = 'DESC';
 	}
 
-	if ( $term_id > 0 && $has_tax ) {
-		$q_args['tax_query'] = array(
-			array(
-				'taxonomy' => $taxonomy,
-				'field'    => 'term_id',
-				'terms'    => $term_id,
-			),
+	$tax_query = array();
+	if ( ! empty( $term_ids ) && $has_tax ) {
+		$tax_query[] = array(
+			'taxonomy' => $taxonomy,
+			'field'    => 'term_id',
+			'terms'    => $term_ids,
 		);
+	}
+	if ( $term2 > 0 && '' !== $tax2 && taxonomy_exists( $tax2 ) ) {
+		$tax_query[] = array(
+			'taxonomy' => $tax2,
+			'field'    => 'term_id',
+			'terms'    => $term2,
+		);
+	}
+	if ( ! empty( $tax_query ) ) {
+		if ( count( $tax_query ) > 1 ) {
+			$tax_query['relation'] = 'AND';
+		}
+		$q_args['tax_query'] = $tax_query;
+	}
+
+	$meta_query = array();
+	if ( null !== $min_price ) {
+		$meta_query[] = array(
+			'key'     => '_price',
+			'value'   => $min_price,
+			'type'    => 'NUMERIC',
+			'compare' => '>=',
+		);
+	}
+	if ( null !== $max_price ) {
+		$meta_query[] = array(
+			'key'     => '_price',
+			'value'   => $max_price,
+			'type'    => 'NUMERIC',
+			'compare' => '<=',
+		);
+	}
+	if ( $in_stock ) {
+		$meta_query[] = array(
+			'key'     => '_stock_status',
+			'value'   => 'instock',
+			'compare' => '=',
+		);
+	}
+	if ( ! empty( $meta_query ) ) {
+		if ( count( $meta_query ) > 1 ) {
+			$meta_query['relation'] = 'AND';
+		}
+		$q_args['meta_query'] = $meta_query;
 	}
 
 	$query = new WP_Query( $q_args );
@@ -268,6 +329,12 @@ function shadcn_blocks_register_rest_routes(): void {
 							'post_type'    => (string) $request->get_param( 'post_type' ),
 							'taxonomy'     => (string) $request->get_param( 'taxonomy' ),
 							'term'         => (int) $request->get_param( 'term' ),
+							'terms'        => (string) $request->get_param( 'terms' ),
+							'tax2'         => (string) $request->get_param( 'tax2' ),
+							'term2'        => (int) $request->get_param( 'term2' ),
+							'min_price'    => $request->get_param( 'min_price' ),
+							'max_price'    => $request->get_param( 'max_price' ),
+							'in_stock'     => '1' === (string) $request->get_param( 'in_stock' ),
 							'per_page'     => (int) $request->get_param( 'per_page' ),
 							'paged'        => (int) $request->get_param( 'paged' ),
 							'search'       => (string) $request->get_param( 'search' ),
@@ -417,9 +484,12 @@ function shadcn_blocks_register_rest_routes(): void {
 				'callback'            => static function (): WP_REST_Response {
 					return new WP_REST_Response(
 						array(
-							'cart_notice' => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
-							'order_bump'  => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
-							'atc_text'    => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
+							'cart_notice'      => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
+							'order_bump'       => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
+							'atc_text'         => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
+							'variation_price'  => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
+							'swatches_enabled' => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
+							'checkout_fields'  => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
 						),
 						200
 					);
@@ -475,12 +545,40 @@ function shadcn_blocks_register_rest_routes(): void {
 						);
 					}
 
+					if ( isset( $body['variation_price'] ) ) {
+						$vp = sanitize_key( (string) $body['variation_price'] );
+						if ( in_array( $vp, array( 'range', 'low', 'high' ), true ) ) {
+							update_option( 'shadcn_shop_kit_variation_price', $vp );
+						}
+					}
+
+					if ( array_key_exists( 'swatches_enabled', $body ) ) {
+						update_option( 'shadcn_shop_kit_swatches_enabled', ! empty( $body['swatches_enabled'] ) );
+					}
+
+					if ( isset( $body['checkout_fields'] ) && is_array( $body['checkout_fields'] ) ) {
+						$cf = $body['checkout_fields'];
+						update_option(
+							'shadcn_shop_kit_checkout_fields',
+							array(
+								'hide_company'     => ! empty( $cf['hide_company'] ),
+								'hide_address_2'   => ! empty( $cf['hide_address_2'] ),
+								'hide_phone'       => ! empty( $cf['hide_phone'] ),
+								'optional_phone'   => ! empty( $cf['optional_phone'] ),
+								'hide_order_notes' => ! empty( $cf['hide_order_notes'] ),
+							)
+						);
+					}
+
 					return new WP_REST_Response(
 						array(
-							'updated'     => true,
-							'cart_notice' => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
-							'order_bump'  => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
-							'atc_text'    => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
+							'updated'          => true,
+							'cart_notice'      => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
+							'order_bump'       => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
+							'atc_text'         => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
+							'variation_price'  => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
+							'swatches_enabled' => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
+							'checkout_fields'  => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
 						),
 						200
 					);

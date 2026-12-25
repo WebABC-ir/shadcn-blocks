@@ -66,7 +66,19 @@ $grid_cls = 'bcx-query-grid' . ( 'masonry' === $layout ? ' bcx-query-grid--mason
 						<option value="date_desc"><?php esc_html_e( 'Newest First', 'shadcn-blocks' ); ?></option>
 						<option value="date_asc"><?php esc_html_e( 'Oldest First', 'shadcn-blocks' ); ?></option>
 						<option value="title_asc"><?php esc_html_e( 'Title A-Z', 'shadcn-blocks' ); ?></option>
+						<?php if ( 'product' === $post_type ) : ?>
+							<option value="price_asc"><?php esc_html_e( 'Price: Low to High', 'shadcn-blocks' ); ?></option>
+							<option value="price_desc"><?php esc_html_e( 'Price: High to Low', 'shadcn-blocks' ); ?></option>
+						<?php endif; ?>
 					</select>
+				<?php endif; ?>
+				<?php if ( 'product' === $post_type && ( $show_filters || ! empty( $attributes['showPriceRange'] ) ) ) : ?>
+					<input type="number" min="0" step="1" class="bcx-input" data-bcx-q-min-price style="inline-size:6.5rem;" placeholder="<?php esc_attr_e( 'Min $', 'shadcn-blocks' ); ?>" aria-label="<?php esc_attr_e( 'Minimum price', 'shadcn-blocks' ); ?>" />
+					<input type="number" min="0" step="1" class="bcx-input" data-bcx-q-max-price style="inline-size:6.5rem;" placeholder="<?php esc_attr_e( 'Max $', 'shadcn-blocks' ); ?>" aria-label="<?php esc_attr_e( 'Maximum price', 'shadcn-blocks' ); ?>" />
+					<label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.8125rem;cursor:pointer;">
+						<input type="checkbox" data-bcx-q-in-stock />
+						<span><?php esc_html_e( 'In stock', 'shadcn-blocks' ); ?></span>
+					</label>
 				<?php endif; ?>
 				<?php if ( $show_search || $show_sort || $show_filters ) : ?>
 					<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm" data-bcx-q-reset><?php esc_html_e( 'Reset', 'shadcn-blocks' ); ?></button>
@@ -83,11 +95,13 @@ $grid_cls = 'bcx-query-grid' . ( 'masonry' === $layout ? ' bcx-query-grid--mason
 			<button type="button" class="bcx-btn bcx-btn--sm" data-bcx-filter-term="0" aria-pressed="true"><?php esc_html_e( 'All', 'shadcn-blocks' ); ?></button>
 			<?php foreach ( $terms as $term ) : ?>
 				<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-bcx-filter-term="<?php echo esc_attr( (string) $term->term_id ); ?>" aria-pressed="false">
-					<?php echo esc_html( $term->name ); ?>
+					<?php echo esc_html( $term->name ); ?> <span style="opacity:0.65;font-size:0.75em;">(<?php echo (int) $term->count; ?>)</span>
 				</button>
 			<?php endforeach; ?>
 		</div>
 	<?php endif; ?>
+
+	<div class="bcx-filter-chips" data-bcx-q-chips style="display:none;flex-wrap:wrap;gap:0.4rem;margin-block-end:0.875rem;"></div>
 
 	<div class="<?php echo esc_attr( $grid_cls ); ?>" style="--bcx-q-cols-desktop:<?php echo esc_attr( (string) $cols ); ?>;--bcx-q-cols-tablet:<?php echo esc_attr( (string) min( 2, $cols ) ); ?>;--bcx-q-cols-mobile:1;">
 		<?php echo '' !== $result['html'] ? $result['html'] : '<p style="color:var(--muted-foreground);">' . esc_html( $no_res ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

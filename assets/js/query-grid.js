@@ -14,8 +14,14 @@
     var showMeta = wrap.getAttribute('data-show-meta') || '1';
     var searchEl = wrap.querySelector('[data-bcx-q-search]');
     var sortEl = wrap.querySelector('[data-bcx-q-sort]');
+    var minEl = wrap.querySelector('[data-bcx-q-min-price]');
+    var maxEl = wrap.querySelector('[data-bcx-q-max-price]');
+    var stockEl = wrap.querySelector('[data-bcx-q-in-stock]');
     var q = searchEl ? searchEl.value.trim() : '';
     var orderby = sortEl ? sortEl.value : (wrap.getAttribute('data-current-sort') || 'date_desc');
+    var minP = minEl ? minEl.value.trim() : '';
+    var maxP = maxEl ? maxEl.value.trim() : '';
+    var inStock = stockEl && stockEl.checked ? '1' : '';
 
     return endpoint +
       '?post_type=' + encodeURIComponent(pt) +
@@ -26,27 +32,64 @@
       '&search=' + encodeURIComponent(q) +
       '&orderby=' + encodeURIComponent(orderby) +
       '&excerpt=' + encodeURIComponent(showExcerpt) +
-      '&meta=' + encodeURIComponent(showMeta);
+      '&meta=' + encodeURIComponent(showMeta) +
+      (minP !== '' ? '&min_price=' + encodeURIComponent(minP) : '') +
+      (maxP !== '' ? '&max_price=' + encodeURIComponent(maxP) : '') +
+      (inStock ? '&in_stock=1' : '');
+  }
+
+  function renderChips(wrap) {
+    var chipsBox = wrap.querySelector('[data-bcx-q-chips]');
+    if (!chipsBox) return;
+    var chips = [];
+    var searchEl = wrap.querySelector('[data-bcx-q-search]');
+    var minEl = wrap.querySelector('[data-bcx-q-min-price]');
+    var maxEl = wrap.querySelector('[data-bcx-q-max-price]');
+    var stockEl = wrap.querySelector('[data-bcx-q-in-stock]');
+    var activePill = wrap.querySelector('[data-bcx-filter-term][aria-pressed="true"]');
+    if (activePill && activePill.getAttribute('data-bcx-filter-term') !== '0') {
+      chips.push({ key: 'term', label: activePill.textContent.trim() });
+    }
+    if (searchEl && searchEl.value.trim()) chips.push({ key: 'q', label: '"' + searchEl.value.trim() + '"' });
+    if (minEl && minEl.value.trim()) chips.push({ key: 'min', label: 'Min: ' + minEl.value.trim() });
+    if (maxEl && maxEl.value.trim()) chips.push({ key: 'max', label: 'Max: ' + maxEl.value.trim() });
+    if (stockEl && stockEl.checked) chips.push({ key: 'stock', label: 'In stock' });
+    chipsBox.innerHTML = '';
+    chipsBox.style.display = chips.length ? 'flex' : 'none';
+    chips.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bcx-badge bcx-badge--secondary';
+      b.setAttribute('data-bcx-q-chip', c.key);
+      b.style.cursor = 'pointer';
+      b.textContent = c.label + ' ×';
+      chipsBox.appendChild(b);
+    });
   }
 
   function syncUrlState(wrap, termId) {
+    renderChips(wrap);
     if (!window.history || typeof window.history.replaceState !== 'function' || typeof URL === 'undefined') return;
     try {
       var u = new URL(window.location.href);
       var searchEl = wrap.querySelector('[data-bcx-q-search]');
       var sortEl = wrap.querySelector('[data-bcx-q-sort]');
+      var minEl = wrap.querySelector('[data-bcx-q-min-price]');
+      var maxEl = wrap.querySelector('[data-bcx-q-max-price]');
+      var stockEl = wrap.querySelector('[data-bcx-q-in-stock]');
       var q = searchEl ? searchEl.value.trim() : '';
       var sort = sortEl ? sortEl.value : (wrap.getAttribute('data-current-sort') || 'date_desc');
+      var minP = minEl ? minEl.value.trim() : '';
+      var maxP = maxEl ? maxEl.value.trim() : '';
+      var inStock = stockEl && stockEl.checked;
       var t = String(termId || 0);
 
-      if (t && t !== '0') u.searchParams.set('bcx_term', t);
-      else u.searchParams.delete('bcx_term');
-
-      if (q) u.searchParams.set('bcx_q', q);
-      else u.searchParams.delete('bcx_q');
-
-      if (sort && sort !== 'date_desc') u.searchParams.set('bcx_sort', sort);
-      else u.searchParams.delete('bcx_sort');
+      if (t && t !== '0') u.searchParams.set('bcx_term', t); else u.searchParams.delete('bcx_term');
+      if (q) u.searchParams.set('bcx_q', q); else u.searchParams.delete('bcx_q');
+      if (sort && sort !== 'date_desc') u.searchParams.set('bcx_sort', sort); else u.searchParams.delete('bcx_sort');
+      if (minP !== '') u.searchParams.set('bcx_min', minP); else u.searchParams.delete('bcx_min');
+      if (maxP !== '') u.searchParams.set('bcx_max', maxP); else u.searchParams.delete('bcx_max');
+      if (inStock) u.searchParams.set('bcx_stock', '1'); else u.searchParams.delete('bcx_stock');
 
       window.history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch (err) {}
@@ -140,6 +183,32 @@
       return;
     }
 
+    var chipBtn = e.target.closest('[data-bcx-q-chip]');
+    if (chipBtn) {
+      var cWrap = chipBtn.closest('.bcx-query-wrap');
+      if (!cWrap) return;
+      var key = chipBtn.getAttribute('data-bcx-q-chip');
+      var nextTerm = cWrap.getAttribute('data-current-term') || '0';
+      if (key === 'term') {
+        nextTerm = '0';
+        cWrap.querySelectorAll('[data-bcx-filter-term]').forEach(function (b, idx) {
+          b.className = idx === 0 ? 'bcx-btn bcx-btn--sm' : 'bcx-btn bcx-btn--outline bcx-btn--sm';
+          b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+        });
+      } else if (key === 'q') {
+        var qEl = cWrap.querySelector('[data-bcx-q-search]'); if (qEl) qEl.value = '';
+      } else if (key === 'min') {
+        var mnEl = cWrap.querySelector('[data-bcx-q-min-price]'); if (mnEl) mnEl.value = '';
+      } else if (key === 'max') {
+        var mxEl = cWrap.querySelector('[data-bcx-q-max-price]'); if (mxEl) mxEl.value = '';
+      } else if (key === 'stock') {
+        var stEl = cWrap.querySelector('[data-bcx-q-in-stock]'); if (stEl) stEl.checked = false;
+      }
+      prefetchCache.clear();
+      fetchGrid(cWrap, nextTerm, 1, false);
+      return;
+    }
+
     var resetBtn = e.target.closest('[data-bcx-q-reset]');
     if (resetBtn) {
       var rWrap = resetBtn.closest('.bcx-query-wrap');
@@ -147,8 +216,14 @@
       prefetchCache.clear();
       var sInp = rWrap.querySelector('[data-bcx-q-search]');
       var sSel = rWrap.querySelector('[data-bcx-q-sort]');
+      var rMin = rWrap.querySelector('[data-bcx-q-min-price]');
+      var rMax = rWrap.querySelector('[data-bcx-q-max-price]');
+      var rStk = rWrap.querySelector('[data-bcx-q-in-stock]');
       if (sInp) sInp.value = '';
       if (sSel) sSel.value = 'date_desc';
+      if (rMin) rMin.value = '';
+      if (rMax) rMax.value = '';
+      if (rStk) rStk.checked = false;
       rWrap.querySelectorAll('[data-bcx-filter-term]').forEach(function (b, idx) {
         b.className = idx === 0 ? 'bcx-btn bcx-btn--sm' : 'bcx-btn bcx-btn--outline bcx-btn--sm';
         b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
@@ -169,7 +244,7 @@
 
   var timers = new WeakMap();
   document.addEventListener('input', function (e) {
-    var inp = e.target.closest('[data-bcx-q-search]');
+    var inp = e.target.closest('[data-bcx-q-search], [data-bcx-q-min-price], [data-bcx-q-max-price]');
     if (!inp) return;
     var wrap = inp.closest('.bcx-query-wrap');
     if (!wrap) return;
@@ -181,7 +256,7 @@
   });
 
   document.addEventListener('change', function (e) {
-    var sel = e.target.closest('[data-bcx-q-sort]');
+    var sel = e.target.closest('[data-bcx-q-sort], [data-bcx-q-in-stock]');
     if (!sel) return;
     var wrap = sel.closest('.bcx-query-wrap');
     if (wrap) {
@@ -190,23 +265,23 @@
     }
   });
 
-  // Hydrate initial filter state from URL query parameters (?bcx_term=&bcx_q=&bcx_sort=)
+  // Hydrate initial filter state from URL query parameters (?bcx_term=&bcx_q=&bcx_sort=&bcx_min=&bcx_max=&bcx_stock=)
   if (typeof URLSearchParams !== 'undefined' && window.location.search) {
     var params = new URLSearchParams(window.location.search);
     var initTerm = params.get('bcx_term');
     var initQ = params.get('bcx_q');
     var initSort = params.get('bcx_sort');
-    if (initTerm || initQ || initSort) {
+    var initMin = params.get('bcx_min');
+    var initMax = params.get('bcx_max');
+    var initStock = params.get('bcx_stock');
+    if (initTerm || initQ || initSort || initMin || initMax || initStock) {
       var firstWrap = document.querySelector('.bcx-query-wrap');
       if (firstWrap) {
-        if (initQ) {
-          var searchInp = firstWrap.querySelector('[data-bcx-q-search]');
-          if (searchInp) searchInp.value = initQ;
-        }
-        if (initSort) {
-          var sortSel = firstWrap.querySelector('[data-bcx-q-sort]');
-          if (sortSel) sortSel.value = initSort;
-        }
+        if (initQ) { var searchInp = firstWrap.querySelector('[data-bcx-q-search]'); if (searchInp) searchInp.value = initQ; }
+        if (initSort) { var sortSel = firstWrap.querySelector('[data-bcx-q-sort]'); if (sortSel) sortSel.value = initSort; }
+        if (initMin) { var minInp = firstWrap.querySelector('[data-bcx-q-min-price]'); if (minInp) minInp.value = initMin; }
+        if (initMax) { var maxInp = firstWrap.querySelector('[data-bcx-q-max-price]'); if (maxInp) maxInp.value = initMax; }
+        if (initStock === '1') { var stockInp = firstWrap.querySelector('[data-bcx-q-in-stock]'); if (stockInp) stockInp.checked = true; }
         if (initTerm) {
           firstWrap.querySelectorAll('[data-bcx-filter-term]').forEach(function (b) {
             var match = b.getAttribute('data-bcx-filter-term') === initTerm;
@@ -214,6 +289,7 @@
             b.setAttribute('aria-pressed', match ? 'true' : 'false');
           });
         }
+        renderChips(firstWrap);
         fetchGrid(firstWrap, initTerm || '0', 1, false, true);
       }
     }

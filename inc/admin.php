@@ -88,6 +88,7 @@ function shadcn_blocks_render_admin_page(): void {
 	$wc_active        = class_exists( 'WooCommerce' );
 	$sk_notice        = (array) get_option( 'shadcn_shop_kit_cart_notice', array() );
 	$sk_bump          = (array) get_option( 'shadcn_shop_kit_order_bump', array() );
+	$sk_atc           = (array) get_option( 'shadcn_shop_kit_atc_text', array() );
 	$sk_products      = $wc_active ? get_posts(
 		array(
 			'post_type'      => 'product',
@@ -468,6 +469,32 @@ function shadcn_blocks_render_admin_page(): void {
 					</label>
 				</div>
 
+				<hr style="margin-block:1.25rem;border:0;border-block-start:1px solid var(--border);" />
+
+				<h3 style="margin:0 0 0.75rem;font-size:1rem;"><?php esc_html_e( 'Custom Add-to-Cart Button Text', 'shadcn-blocks' ); ?></h3>
+				<div class="bcx-admin__grid-3" style="gap:0.75rem;margin-block-end:1.25rem;">
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Simple Product (Archive)', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-sk-atc-simple" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_atc['simple'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Add to cart', 'shadcn-blocks' ); ?>" />
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Variable Product (Archive)', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-sk-atc-variable" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_atc['variable'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Select options', 'shadcn-blocks' ); ?>" />
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Single Product Page', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-sk-atc-single" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_atc['single'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Add to cart', 'shadcn-blocks' ); ?>" />
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'Grouped Product (Archive)', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-sk-atc-grouped" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_atc['grouped'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'View products', 'shadcn-blocks' ); ?>" />
+					</label>
+					<label>
+						<span class="bcx-label"><?php esc_html_e( 'External Product (Archive)', 'shadcn-blocks' ); ?></span>
+						<input type="text" id="bcx-sk-atc-external" class="bcx-input" value="<?php echo esc_attr( (string) ( $sk_atc['external'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Buy product', 'shadcn-blocks' ); ?>" />
+					</label>
+				</div>
+
 				<button type="button" class="bcx-btn" id="bcx-save-shopkit-btn"><?php esc_html_e( 'Save Shop Kit Settings', 'shadcn-blocks' ); ?></button>
 			</div>
 		</section>
@@ -718,6 +745,13 @@ wp shadcn-blocks import shadcn-blocks.json</pre>
 						badge: document.getElementById('bcx-sk-bump-badge').value,
 						headline: document.getElementById('bcx-sk-bump-headline').value,
 						description: document.getElementById('bcx-sk-bump-desc').value
+					},
+					atc_text: {
+						simple: document.getElementById('bcx-sk-atc-simple').value,
+						variable: document.getElementById('bcx-sk-atc-variable').value,
+						single: document.getElementById('bcx-sk-atc-single').value,
+						grouped: document.getElementById('bcx-sk-atc-grouped').value,
+						external: document.getElementById('bcx-sk-atc-external').value
 					}
 				}).then(function() { notify('Shop Kit settings saved.'); });
 			});

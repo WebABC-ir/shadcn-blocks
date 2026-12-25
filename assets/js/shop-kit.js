@@ -243,4 +243,65 @@
       .catch(function () {})
       .finally(function () { btn.disabled = false; });
   });
+
+  // 7. Single-Product AJAX Add-to-Cart (simple & variable products)
+  document.addEventListener('submit', function (e) {
+    var form = e.target && e.target.closest ? e.target.closest('form.cart') : null;
+    if (!form || !restBase || !window.fetch) return;
+    if (form.classList.contains('grouped_form')) return;
+
+    var submitBtn = form.querySelector('button[type="submit"][name="add-to-cart"], button.single_add_to_cart_button');
+    if (!submitBtn || submitBtn.disabled || submitBtn.classList.contains('disabled')) return;
+
+    var pidInput = form.querySelector('input[name="product_id"]') || form.querySelector('input[name="add-to-cart"]') || submitBtn;
+    var pid = parseInt((pidInput && pidInput.value) || '0', 10);
+    if (!pid) return;
+
+    var varInput = form.querySelector('input[name="variation_id"]');
+    var variationId = varInput ? parseInt(varInput.value || '0', 10) : 0;
+    if (form.classList.contains('variations_form') && !variationId) return;
+
+    var qtyInput = form.querySelector('input[name="quantity"]');
+    var qty = qtyInput ? Math.max(1, parseInt(qtyInput.value || '1', 10)) : 1;
+
+    var attrs = {};
+    form.querySelectorAll('select[name^="attribute_"], input[name^="attribute_"]:checked').forEach(function (el) {
+      if (el.name && el.value) attrs[el.name] = el.value;
+    });
+
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.setAttribute('aria-busy', 'true');
+
+    fetch(restBase + '/ajax-add-to-cart', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': cfg.nonce || '',
+      },
+      body: JSON.stringify({
+        product_id: pid,
+        variation_id: variationId,
+        quantity: qty,
+        attributes: attrs,
+      }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          showSnackbar((data.message || (cfg.i18n && cfg.i18n.cartAdded) || 'Added to cart'), false);
+          if (window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
+          document.dispatchEvent(new CustomEvent('bcx:cart-updated', { detail: data }));
+        } else {
+          showSnackbar((data && data.message) || (cfg.i18n && cfg.i18n.cartError) || 'Could not add product to cart', true);
+        }
+      })
+      .catch(function () {
+        form.submit();
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+      });
+  });
 })();

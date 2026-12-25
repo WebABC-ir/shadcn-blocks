@@ -419,6 +419,7 @@ function shadcn_blocks_register_rest_routes(): void {
 						array(
 							'cart_notice' => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
 							'order_bump'  => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
+							'atc_text'    => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
 						),
 						200
 					);
@@ -460,11 +461,26 @@ function shadcn_blocks_register_rest_routes(): void {
 						);
 					}
 
+					if ( isset( $body['atc_text'] ) && is_array( $body['atc_text'] ) ) {
+						$at = $body['atc_text'];
+						update_option(
+							'shadcn_shop_kit_atc_text',
+							array(
+								'simple'   => sanitize_text_field( (string) ( $at['simple'] ?? '' ) ),
+								'variable' => sanitize_text_field( (string) ( $at['variable'] ?? '' ) ),
+								'grouped'  => sanitize_text_field( (string) ( $at['grouped'] ?? '' ) ),
+								'external' => sanitize_text_field( (string) ( $at['external'] ?? '' ) ),
+								'single'   => sanitize_text_field( (string) ( $at['single'] ?? '' ) ),
+							)
+						);
+					}
+
 					return new WP_REST_Response(
 						array(
 							'updated'     => true,
 							'cart_notice' => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
 							'order_bump'  => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
+							'atc_text'    => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
 						),
 						200
 					);

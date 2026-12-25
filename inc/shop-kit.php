@@ -64,6 +64,8 @@ function shadcn_blocks_enqueue_shop_kit_assets(): void {
 				'fbtAdded'    => __( 'Selected items added to cart', 'shadcn-blocks' ),
 				'voteSaved'   => __( 'Thanks for your feedback', 'shadcn-blocks' ),
 				'voteExists'  => __( 'You already voted on this review', 'shadcn-blocks' ),
+				'cartAdded'   => __( 'Added to cart', 'shadcn-blocks' ),
+				'cartError'   => __( 'Could not add product to cart', 'shadcn-blocks' ),
 			),
 		)
 	);
@@ -697,3 +699,126 @@ function shadcn_blocks_register_shop_kit_booster_rest(): void {
 	);
 }
 add_action( 'rest_api_init', 'shadcn_blocks_register_shop_kit_booster_rest' );
+
+/**
+ * 12. Custom Add-to-Cart Button Text (option-driven per product type).
+ *
+ * @param string     $text    Default WooCommerce button text.
+ * @param WC_Product $product Product object.
+ */
+function shadcn_blocks_custom_atc_text( string $text, $product ): string {
+	$cfg = get_option( 'shadcn_shop_kit_atc_text', array() );
+	if ( ! is_array( $cfg ) || ! $product instanceof WC_Product ) {
+		return $text;
+	}
+	$type = $product->get_type();
+	if ( ! empty( $cfg[ $type ] ) && is_string( $cfg[ $type ] ) ) {
+		return sanitize_text_field( $cfg[ $type ] );
+	}
+	return $text;
+}
+add_filter( 'woocommerce_product_add_to_cart_text', 'shadcn_blocks_custom_atc_text', 20, 2 );
+
+/**
+ * Override single product Add-to-Cart button label when configured.
+ *
+ * @param string $text Default WooCommerce single button text.
+ */
+function shadcn_blocks_custom_single_atc_text( string $text ): string {
+	$cfg = get_option( 'shadcn_shop_kit_atc_text', array() );
+	if ( is_array( $cfg ) && ! empty( $cfg['single'] ) && is_string( $cfg['single'] ) ) {
+		return sanitize_text_field( $cfg['single'] );
+	}
+	return $text;
+}
+add_filter( 'woocommerce_product_single_add_to_cart_text', 'shadcn_blocks_custom_single_atc_text', 20 );
+
+/**
+ * 13. Checkout Coupon URL Auto-Apply (?coupon=CODE) with empty-cart session persistence.
+ */
+function shadcn_blocks_auto_apply_url_coupon(): void {
+	if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	if ( ! function_exists( 'WC' ) || ! WC()->cart || ! WC()->session ) {
+		return;
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public shareable coupon link.
+	$raw_code = isset( $_GET['coupon'] ) ? wp_unslash( $_GET['coupon'] ) : '';
+	$code     = '' !== $raw_code ? wc_format_coupon_code( sanitize_text_field( (string) $raw_code ) ) : '';
+
+	if ( '' !== $code ) {
+		if ( WC()->cart->is_empty() ) {
+			WC()->session->set( 'shadcn_pending_coupon', $code );
+			if ( ! wc_has_notice( sprintf( __( 'Coupon "%s" will be applied once you add an item to your cart.', 'shadcn-blocks' ), $code ), 'notice' ) ) {
+				wc_add_notice( sprintf( __( 'Coupon "%s" will be applied once you add an item to your cart.', 'shadcn-blocks' ), $code ), 'notice' );
+			}
+		} elseif ( ! WC()->cart->has_discount( $code ) ) {
+			WC()->cart->apply_coupon( $code );
+			WC()->session->__unset( 'shadcn_pending_coupon' );
+		}
+		return;
+	}
+
+	$pending = (string) WC()->session->get( 'shadcn_pending_coupon', '' );
+	if ( '' !== $pending && ! WC()->cart->is_empty() ) {
+		if ( ! WC()->cart->has_discount( $pending ) ) {
+			WC()->cart->apply_coupon( $pending );
+		}
+		WC()->session->__unset( 'shadcn_pending_coupon' );
+	}
+}
+add_action( 'wp_loaded', 'shadcn_blocks_auto_apply_url_coupon', 25 );
+
+/**
+ * 14. Single-Product AJAX Add-to-Cart REST Endpoint.
+ */
+function shadcn_blocks_register_ajax_atc_rest(): void {
+	register_rest_route(
+		'shadcn-blocks/v1',
+		'/ajax-add-to-cart',
+		array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
+				if ( ! shadcn_blocks_ensure_wc_cart() ) {
+					return new WP_REST_Response( array( 'ok' => false, 'message' => __( 'Cart unavailable.', 'shadcn-blocks' ) ), 503 );
+				}
+				$pid          = absint( $request->get_param( 'product_id' ) );
+				$variation_id = absint( $request->get_param( 'variation_id' ) );
+				$qty          = max( 1, absint( $request->get_param( 'quantity' ) ?: 1 ) );
+				$variation    = array();
+				$raw_attrs    = $request->get_param( 'attributes' );
+				if ( is_array( $raw_attrs ) ) {
+					foreach ( $raw_attrs as $k => $v ) {
+						$variation[ sanitize_text_field( (string) $k ) ] = sanitize_text_field( (string) $v );
+					}
+				}
+				if ( $pid < 1 ) {
+					return new WP_REST_Response( array( 'ok' => false, 'message' => __( 'Invalid product.', 'shadcn-blocks' ) ), 400 );
+				}
+
+				$added = WC()->cart->add_to_cart( $pid, $qty, $variation_id, $variation );
+				if ( ! $added ) {
+					return new WP_REST_Response(
+						array(
+							'ok'      => false,
+							'message' => __( 'Could not add product to cart.', 'shadcn-blocks' ),
+						),
+						400
+					);
+				}
+
+				return rest_ensure_response(
+					array(
+						'ok'         => true,
+						'cart_count' => (int) WC()->cart->get_cart_contents_count(),
+						'message'    => __( 'Added to cart', 'shadcn-blocks' ),
+					)
+				);
+			},
+		)
+	);
+}
+add_action( 'rest_api_init', 'shadcn_blocks_register_ajax_atc_rest' );

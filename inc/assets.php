@@ -416,7 +416,7 @@ function shadcn_blocks_render_responsive_img( array $args ): string {
 		$attr_str .= ' style="' . esc_attr( $style ) . '"';
 	}
 	$attr_str .= ' loading="' . ( $priority ? 'eager' : 'lazy' ) . '"';
-	$attr_str .= ' decoding="' . ( $priority ? 'sync' : 'async' ) . '"';
+	$attr_str .= ' decoding="async"';
 	if ( '' !== $fetchpriority ) {
 		$attr_str .= ' fetchpriority="' . esc_attr( $fetchpriority ) . '"';
 	}

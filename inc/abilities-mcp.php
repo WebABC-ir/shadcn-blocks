@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/mcp-installer.php';
+
 /**
  * Register the shadcn-blocks Ability Category on wp_abilities_api_categories_init.
  */
@@ -291,15 +293,15 @@ function shadcn_blocks_register_abilities(): void {
 add_action( 'wp_abilities_api_init', 'shadcn_blocks_register_abilities' );
 
 /**
- * MCP tool definitions matching the 5 abilities.
+ * Plugin-only MCP tool definitions (7 tools).
  *
  * @return array<int, array<string, mixed>>
  */
-function shadcn_blocks_mcp_tools(): array {
+function shadcn_blocks_mcp_own_tools(): array {
 	return array(
 		array(
 			'name'        => 'shadcn_blocks_list_blocks',
-			'description' => 'List all 30 Shadcn WP blocks and their enabled states.',
+			'description' => 'List all Shadcn WP blocks and their enabled states.',
 			'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ),
 		),
 		array(
@@ -316,7 +318,7 @@ function shadcn_blocks_mcp_tools(): array {
 		),
 		array(
 			'name'        => 'shadcn_blocks_get_tokens',
-			'description' => 'Read active Shadcn structural style (vega, nova, maia, lyra, mira, luma) and design tokens.',
+			'description' => 'Read active Shadcn structural style (vega, nova, maia, lyra, mira, luma, sera, rhea) and design tokens.',
 			'inputSchema' => array( 'type' => 'object', 'properties' => (object) array() ),
 		),
 		array(
@@ -325,7 +327,7 @@ function shadcn_blocks_mcp_tools(): array {
 			'inputSchema' => array(
 				'type'       => 'object',
 				'properties' => array(
-					'style_preset' => array( 'type' => 'string', 'enum' => array( 'vega', 'nova', 'maia', 'lyra', 'mira', 'luma' ) ),
+					'style_preset' => array( 'type' => 'string', 'enum' => array( 'vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea' ) ),
 					'palette'      => array( 'type' => 'string' ),
 					'color_mode'   => array( 'type' => 'string', 'enum' => array( 'system', 'light', 'dark' ) ),
 					'radius'       => array( 'type' => 'string' ),
@@ -352,6 +354,53 @@ function shadcn_blocks_mcp_tools(): array {
 }
 
 /**
+ * Whether plugin + theme MCP servers are merged into a single unified toolset.
+ */
+function shadcn_blocks_mcp_is_merged(): bool {
+	return shadcn_blocks_is_theme_active() && function_exists( 'shadcn_mcp_theme_tool_definitions' ) && function_exists( 'shadcn_mcp_execute_tool' );
+}
+
+/**
+ * Merged MCP tool definitions (plugin + theme when both are active).
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function shadcn_blocks_mcp_tools(): array {
+	$tools = shadcn_blocks_mcp_own_tools();
+	if ( shadcn_blocks_mcp_is_merged() ) {
+		$seen = array_fill_keys( array_column( $tools, 'name' ), true );
+		foreach ( shadcn_mcp_theme_tool_definitions() as $tool ) {
+			$tname = (string) ( $tool['name'] ?? '' );
+			if ( '' !== $tname && ! isset( $seen[ $tname ] ) ) {
+				$tools[]        = $tool;
+				$seen[ $tname ] = true;
+			}
+		}
+	}
+	return $tools;
+}
+
+/**
+ * Execute a plugin-owned MCP tool by name.
+ *
+ * @param string               $name Tool name.
+ * @param array<string, mixed> $args Arguments.
+ * @return array<string, mixed>|WP_Error
+ */
+function shadcn_blocks_execute_mcp_tool( string $name, array $args ): array|WP_Error {
+	return match ( $name ) {
+		'shadcn_blocks_list_blocks'     => shadcn_blocks_ability_list_blocks(),
+		'shadcn_blocks_toggle_block'    => shadcn_blocks_ability_toggle_block( $args ),
+		'shadcn_blocks_get_tokens'      => shadcn_blocks_ability_get_tokens(),
+		'shadcn_blocks_update_tokens'   => shadcn_blocks_ability_update_tokens( $args ),
+		'shadcn_blocks_purge_jit_cache' => shadcn_blocks_ability_purge_cache(),
+		'shadcn_blocks_list_patterns'   => shadcn_blocks_ability_list_patterns(),
+		'shadcn_blocks_list_entries'    => shadcn_blocks_ability_list_entries(),
+		default                         => new WP_Error( 'unknown_tool', 'Unknown tool name.' ),
+	};
+}
+
+/**
  * Handle JSON-RPC 2.0 MCP POST /wp-json/shadcn-blocks/v1/mcp requests.
  */
 function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_Response {
@@ -363,6 +412,7 @@ function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_R
 	$id     = $payload['id'] ?? null;
 	$method = (string) $payload['method'];
 	$params = is_array( $payload['params'] ?? null ) ? $payload['params'] : array();
+	$merged = shadcn_blocks_mcp_is_merged();
 
 	$ok = static fn( array $res ) => new WP_REST_Response( array( 'jsonrpc' => '2.0', 'id' => $id, 'result' => $res ), 200 );
 
@@ -372,7 +422,10 @@ function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_R
 				array(
 					'protocolVersion' => '2024-11-05',
 					'capabilities'    => array( 'tools' => array( 'listChanged' => false ) ),
-					'serverInfo'      => array( 'name' => 'shadcn-blocks-mcp', 'version' => SHADCN_BLOCKS_VERSION ),
+					'serverInfo'      => array(
+						'name'    => $merged ? 'shadcn-wp-mcp' : 'shadcn-blocks-mcp',
+						'version' => SHADCN_BLOCKS_VERSION,
+					),
 				)
 			);
 		case 'notifications/initialized':
@@ -383,21 +436,18 @@ function shadcn_blocks_mcp_handle_request( WP_REST_Request $request ): WP_REST_R
 		case 'tools/call':
 			$name = sanitize_text_field( (string) ( $params['name'] ?? '' ) );
 			$args = is_array( $params['arguments'] ?? null ) ? $params['arguments'] : array();
-			$res  = match ( $name ) {
-				'shadcn_blocks_list_blocks'     => shadcn_blocks_ability_list_blocks(),
-				'shadcn_blocks_toggle_block'    => shadcn_blocks_ability_toggle_block( $args ),
-				'shadcn_blocks_get_tokens'      => shadcn_blocks_ability_get_tokens(),
-				'shadcn_blocks_update_tokens'   => shadcn_blocks_ability_update_tokens( $args ),
-				'shadcn_blocks_purge_jit_cache' => shadcn_blocks_ability_purge_cache(),
-				'shadcn_blocks_list_patterns'   => shadcn_blocks_ability_list_patterns(),
-				'shadcn_blocks_list_entries'    => shadcn_blocks_ability_list_entries(),
-				default                         => new WP_Error( 'unknown_tool', 'Unknown tool name.' ),
-			};
+			if ( 0 === strpos( $name, 'shadcn_blocks_' ) ) {
+				$res = shadcn_blocks_execute_mcp_tool( $name, $args );
+			} elseif ( $merged ) {
+				$res = shadcn_mcp_execute_tool( $name, $args );
+			} else {
+				$res = new WP_Error( 'unknown_tool', 'Unknown tool name.' );
+			}
 
 			if ( is_wp_error( $res ) ) {
 				return $ok( array( 'content' => array( array( 'type' => 'text', 'text' => $res->get_error_message() ) ), 'isError' => true ) );
 			}
-			return $ok( array( 'content' => array( array( 'type' => 'text', 'text' => (string) wp_json_encode( $res, JSON_UNESCAPED_SLASHES ) ) ), 'isError' => false ) );
+			return $ok( array( 'content' => array( array( 'type' => 'text', 'text' => (string) wp_json_encode( $res, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ) ), 'isError' => false ) );
 		default:
 			return new WP_REST_Response( array( 'jsonrpc' => '2.0', 'id' => $id, 'error' => array( 'code' => -32601, 'message' => 'Method not found.' ) ), 200 );
 	}

@@ -2,7 +2,7 @@
 
 A modern WordPress Gutenberg Block Suite plugin delivering the **shadcn/ui** design language and its **6 official structural styles** (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`) via **Shadcn** (Tailwind CSS + CSS Logical Properties + modular vanilla ES2022+ JavaScript) with **zero React runtime on the public frontend** and **zero jQuery dependencies**.
 
-Designed both as a **companion suite** extending the [Shadcn WP Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 48 plugin blocks = **73 total Shadcn blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
+Designed both as a **companion suite** extending the [Shadcn WP Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 88 plugin blocks = **113 total Shadcn blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
 
 ---
 
@@ -19,7 +19,7 @@ Designed both as a **companion suite** extending the [Shadcn WP Theme](https://g
   - Pages without `shadcn-blocks/*` blocks ship **0 B** of plugin CSS and **0 B** of plugin JS.
   - Static blocks render server-side (`render.php`) with **0 B** of frontend JS.
   - Interactive blocks conditionally enqueue only their deferred (`strategy: defer`, `in_footer: true`) vanilla JS module.
-- **Measured Production Asset Sizes (`v0.7.1`):**
+- **Measured Production Asset Sizes (`v0.9.2`):**
   - `build/css/base.css` + per-block `build/blocks/<slug>/style.css`: modular zero-payload CSS loaded only for rendered blocks
   - `build/css/tokens.css` (standalone mode only): **`1.00 KB` gzipped** (`3,522 B` raw)
   - All 23 modular JS files (`assets/js/*.js`): **`0.30 KB` – `1.34 KB` gzipped** each
@@ -27,7 +27,7 @@ Designed both as a **companion suite** extending the [Shadcn WP Theme](https://g
 - **Global Extensions Across All Blocks:**
   - Per-block **Shadcn Style Override** (`inherit|vega|nova|maia|lyra|mira|luma`)
   - **Responsive Visibility** (`Hide on Desktop / Tablet / Mobile`)
-  - **Server-Side Conditional Display** (`logged_in`, `logged_out`, `user_role`, `date_range`, `query_param`, `post_type`, `cookie_exists`)
+  - **Server-Side Conditional Display** (`logged_in`, `logged_out`, `user_role`, `date_range`, `query_param`, `post_type`, `cookie_exists`, `dynamic_field`)
   - **Custom Positioning & Overflow** (`relative`, `sticky`, `absolute`, top/inline-start offsets, `z-index`, `max-width`)
   - **Per-Block Scoped Custom CSS** (`selector { ... }` queued into 1-day TTL `Shadcn_Blocks_JIT_CSS`)
   - **Hover Micro-Interactions & Entrance Animations** (`lift`, `scale`, `glow`, `tilt-3d`, `fade*`, `zoom-in`, `prefers-reduced-motion` compliant)
@@ -36,7 +36,9 @@ Designed both as a **companion suite** extending the [Shadcn WP Theme](https://g
 
 ---
 
-## Block Suite Catalog (48 Blocks)
+## Block Suite Catalog (88 Blocks)
+
+The table lists the original core set. The registered catalog is 88 blocks.
 
 | Block Slug | Title | Category | Frontend JS | Purpose |
 | :--- | :--- | :--- | :--- | :--- |

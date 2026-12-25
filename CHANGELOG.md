@@ -3,6 +3,14 @@
 All notable changes to **Shadcn WP Blocks** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.9.2] - 2026-12-25
+
+### Fixed
+- Catalog is 88 blocks. Query REST is rate-limited. Form configs are stored per post and form ID.
+- Conversion metabox now saves schedule, UTM, referrer, cart minimum, cooldown, and click selector.
+- Guest wishlist shortcode hydrates from localStorage. TOC render uses unique heading IDs.
+- Query Grid exposes the price-range toggle, and conditional display includes dynamic fields.
+
 ## [0.7.1] - 2026-12-17
 
 ### Added

@@ -605,4 +605,133 @@
       link.setAttribute('href', nextUrl || link.getAttribute('data-bcx-orig-href') || '');
     }
   });
+
+  // 11. Shop Kit Pro — Variation Video Button + Native <dialog> & Gallery Zoom
+  function renderVariationVideoAndZoom(variation) {
+    var existingBtn = document.querySelector('.bcx-var-video-btn');
+    if (existingBtn) existingBtn.remove();
+    var gallery = document.querySelector('.woocommerce-product-gallery, .bc-wc-gallery');
+    if (!gallery) return;
+
+    if (variation && variation.shadcn_gallery_zoom) {
+      gallery.classList.add('bcx-gallery-zoom');
+    }
+
+    var videoUrl = variation && variation.shadcn_video_url ? String(variation.shadcn_video_url).trim() : '';
+    if (!videoUrl) return;
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bcx-var-video-btn';
+    btn.textContent = '▶ Watch Video';
+    btn.addEventListener('click', function () {
+      var dlg = document.getElementById('bcx-var-video-dialog');
+      if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.id = 'bcx-var-video-dialog';
+        dlg.className = 'bcx-shop-dialog';
+        dlg.innerHTML = '<div class="bcx-shop-dialog__inner"><header class="bcx-shop-dialog__head"><h3>Product Video</h3><button type="button" class="bcx-shop-dialog__close" data-bcx-close-dialog aria-label="Close">&times;</button></header><div class="bcx-shop-dialog__body" data-bcx-video-mount></div></div>';
+        document.body.appendChild(dlg);
+      }
+      var mount = dlg.querySelector('[data-bcx-video-mount]');
+      if (mount) {
+        mount.innerHTML = '';
+        if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(videoUrl)) {
+          var v = document.createElement('video');
+          v.src = videoUrl;
+          v.controls = true;
+          v.autoplay = true;
+          v.playsInline = true;
+          v.style.width = '100%';
+          mount.appendChild(v);
+        } else {
+          var embedUrl = videoUrl;
+          var yt = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+          if (yt) embedUrl = 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1';
+          var vm = videoUrl.match(/vimeo\.com\/(\d+)/);
+          if (vm) embedUrl = 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1';
+          var iframe = document.createElement('iframe');
+          iframe.src = embedUrl;
+          iframe.width = '100%';
+          iframe.height = '420';
+          iframe.setAttribute('frameborder', '0');
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+          mount.appendChild(iframe);
+        }
+      }
+      dlg.addEventListener('close', function () {
+        if (mount) mount.innerHTML = '';
+      }, { once: true });
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+    });
+    gallery.appendChild(btn);
+  }
+
+  document.addEventListener('found_variation', function (e) {
+    renderVariationVideoAndZoom(e.detail || null);
+  });
+
+  // 12. Shop Kit Pro — One-Click Product Bundle Add-to-Cart
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-bcx-bundle-add]') : null;
+    if (!btn || !restBase || !window.fetch) return;
+    var raw = btn.getAttribute('data-bcx-bundle-add') || '';
+    var ids = raw.split(',').map(function (n) { return parseInt(n, 10); }).filter(Boolean);
+    if (!ids.length) return;
+    btn.disabled = true;
+    skFetch(restBase + '/fbt-add', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': cfg.nonce || '',
+      },
+      body: JSON.stringify({ product_ids: ids }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          showSnackbar((cfg.i18n && cfg.i18n.fbtAdded) || 'Bundle added to cart', false);
+          notifyCartUpdated(data);
+        } else {
+          showSnackbar((cfg.i18n && cfg.i18n.cartError) || 'Could not add bundle', true);
+        }
+      })
+      .catch(function () {
+        showSnackbar((cfg.i18n && cfg.i18n.cartError) || 'Could not add bundle', true);
+      })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  // 13. Shop Kit Pro — Flux-Style Multi-Step Checkout Switcher
+  var stepNav = document.querySelector('[data-bcx-checkout-steps]');
+  if (stepNav) {
+    var form = document.querySelector('form.woocommerce-checkout');
+    var billing = form ? form.querySelector('.woocommerce-billing-fields, #customer_details .col-1') : null;
+    var shipping = form ? form.querySelector('.woocommerce-shipping-fields, #customer_details .col-2') : null;
+    var review = form ? form.querySelector('#order_review, .woocommerce-checkout-review-order') : null;
+
+    var setStep = function (step) {
+      stepNav.querySelectorAll('[data-bcx-step]').forEach(function (b) {
+        var active = b.getAttribute('data-bcx-step') === String(step);
+        b.classList.toggle('is-active', active);
+        if (active) b.setAttribute('aria-current', 'step');
+        else b.removeAttribute('aria-current');
+      });
+      if (billing) billing.style.display = (step === 1) ? '' : 'none';
+      if (shipping) shipping.style.display = (step === 2) ? '' : 'none';
+      if (review) review.style.display = (step === 3) ? '' : 'none';
+    };
+
+    stepNav.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-bcx-step]') : null;
+      if (!btn) return;
+      var step = parseInt(btn.getAttribute('data-bcx-step') || '1', 10);
+      setStep(step);
+    });
+
+    if (form && billing && review) {
+      setStep(1);
+    }
+  }
 })();

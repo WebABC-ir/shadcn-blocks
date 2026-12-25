@@ -1448,3 +1448,11 @@ function shadcn_blocks_variation_catalog_visibility( bool $visible, int $product
 	return $product instanceof WC_Product && $product->is_type( 'variation' ) && 'publish' === get_post_status( $product_id );
 }
 add_filter( 'woocommerce_product_is_visible', 'shadcn_blocks_variation_catalog_visibility', 20, 2 );
+
+/**
+ * Load Shop Kit Pro extensions (Checkout Blocks fields, variation video/zoom,
+ * linked variations, product bundles, configurator add-ons, multi-step checkout).
+ */
+if ( file_exists( __DIR__ . '/shop-kit-pro.php' ) ) {
+	require_once __DIR__ . '/shop-kit-pro.php';
+}

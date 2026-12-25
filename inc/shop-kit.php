@@ -501,6 +501,28 @@ function shadcn_blocks_register_product_brand_taxonomy(): void {
 add_action( 'init', 'shadcn_blocks_register_product_brand_taxonomy', 15 );
 
 /**
+ * Inject Product Brand into WooCommerce native Product JSON-LD when missing.
+ *
+ * @param array<string, mixed> $markup  Product structured data.
+ * @param WC_Product           $product Product instance.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_wc_product_brand_schema( array $markup, $product ): array {
+	if ( ! empty( $markup['brand'] ) || ! $product instanceof WC_Product ) {
+		return $markup;
+	}
+	$brands = wp_get_post_terms( $product->get_id(), 'product_brand', array( 'fields' => 'names' ) );
+	if ( ! is_wp_error( $brands ) && ! empty( $brands[0] ) ) {
+		$markup['brand'] = array(
+			'@type' => 'Brand',
+			'name'  => sanitize_text_field( (string) $brands[0] ),
+		);
+	}
+	return $markup;
+}
+add_filter( 'woocommerce_structured_data_product', 'shadcn_blocks_wc_product_brand_schema', 20, 2 );
+
+/**
  * Ensure WooCommerce cart/session is initialized in REST API requests.
  */
 function shadcn_blocks_ensure_wc_cart(): bool {

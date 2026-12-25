@@ -40,6 +40,10 @@
     "title": {
       "type": "string",
       "default": "Watch Product Demo"
+    },
+    "enableSchema": {
+      "type": "boolean",
+      "default": false
     }
   },
   "editorScript": "shadcn-blocks-editor-bundle",

@@ -16,6 +16,7 @@
     "html": false,
     "align": ["wide", "full"]
   },
+  "editorScript": "shadcn-blocks-editor-bundle",
   "render": "file:./render.php",
   "textdomain": "shadcn-blocks"
 }

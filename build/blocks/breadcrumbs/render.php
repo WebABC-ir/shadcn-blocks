@@ -19,18 +19,33 @@ if ( is_singular() ) {
 	$post_id = get_queried_object_id();
 	$pt      = get_post_type( $post_id );
 	if ( 'post' === $pt ) {
-		$cats = get_the_category( $post_id );
-		if ( ! empty( $cats ) ) {
+		$primary = null;
+		foreach ( array( '_shadcn_primary_category', '_yoast_wpseo_primary_category', 'rank_math_primary_category' ) as $meta_key ) {
+			$pid = absint( get_post_meta( $post_id, $meta_key, true ) );
+			if ( $pid > 0 ) {
+				$candidate = get_term( $pid, 'category' );
+				if ( $candidate instanceof WP_Term && ! is_wp_error( $candidate ) ) {
+					$primary = $candidate;
+					break;
+				}
+			}
+		}
+		if ( ! $primary ) {
+			$cats    = get_the_category( $post_id );
+			$primary = ! empty( $cats ) ? $cats[0] : null;
+		}
+		if ( $primary instanceof WP_Term ) {
 			$trail[] = array(
-				'name' => $cats[0]->name,
-				'url'  => (string) get_category_link( $cats[0]->term_id ),
+				'name' => $primary->name,
+				'url'  => (string) get_category_link( $primary->term_id ),
 			);
 		}
 	} elseif ( 'page' === $pt ) {
 		$ancestors = array_reverse( get_post_ancestors( $post_id ) );
 		foreach ( $ancestors as $anc_id ) {
-			$trail[] = array(
-				'name' => get_the_title( $anc_id ),
+			$anc_crumb = function_exists( 'shadcn_get_seo_field' ) ? shadcn_get_seo_field( (int) $anc_id, 'breadcrumb_title' ) : trim( (string) get_post_meta( $anc_id, '_shadcn_breadcrumb_title', true ) );
+			$trail[]   = array(
+				'name' => '' !== $anc_crumb ? $anc_crumb : get_the_title( $anc_id ),
 				'url'  => (string) get_permalink( $anc_id ),
 			);
 		}
@@ -45,8 +60,9 @@ if ( is_singular() ) {
 		}
 	}
 	if ( $show_current ) {
-		$trail[] = array(
-			'name' => get_the_title( $post_id ),
+		$crumb_title = function_exists( 'shadcn_get_seo_field' ) ? shadcn_get_seo_field( $post_id, 'breadcrumb_title' ) : trim( (string) get_post_meta( $post_id, '_shadcn_breadcrumb_title', true ) );
+		$trail[]     = array(
+			'name' => '' !== $crumb_title ? $crumb_title : get_the_title( $post_id ),
 			'url'  => '',
 		);
 	}
@@ -102,6 +118,17 @@ $schema_items = array();
 		<?php endforeach; ?>
 	</ol>
 </nav>
-<?php if ( $output_schema && count( $schema_items ) > 1 ) : ?>
+<?php
+$has_seo_plugin = ( function_exists( 'shadcn_blocks_has_seo_plugin' ) && shadcn_blocks_has_seo_plugin() )
+	|| ( function_exists( 'shadcn_has_seo_plugin' ) && shadcn_has_seo_plugin() )
+	|| defined( 'RANK_MATH_VERSION' )
+	|| defined( 'WPSEO_VERSION' )
+	|| defined( 'SEOPRESS_VERSION' )
+	|| defined( 'THE_SEO_FRAMEWORK_VERSION' )
+	|| defined( 'AIOSEO_VERSION' );
+$theme_graph  = function_exists( 'shadcn_should_output_theme_seo' ) && shadcn_should_output_theme_seo();
+$allow_schema = ( ! $has_seo_plugin || ! empty( $attributes['forceSchema'] ) ) && ! $theme_graph;
+?>
+<?php if ( $output_schema && $allow_schema && count( $schema_items ) > 1 ) : ?>
 	<?php echo shadcn_blocks_render_json_ld( array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $schema_items ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 <?php endif; ?>

@@ -16,3 +16,6 @@
 .bcx-qcard__meta{margin-block-start:auto;padding-block-start:0.5rem;font-size:0.75rem;color:var(--muted-foreground);display:flex;justify-content:space-between;gap:0.5rem;}
 
 .bcx-query-wrap{content-visibility:auto;contain-intrinsic-size:auto 420px;}
+.bcx-qcard--template{display:flex;flex-direction:column;gap:0.75rem;padding:1rem;}
+.bcx-qcard--template .wp-block-post-title{margin:0;font-size:1.0625rem;line-height:1.35;}
+.bcx-qcard--template .wp-block-post-excerpt{margin:0;font-size:0.875rem;color:var(--muted-foreground);}

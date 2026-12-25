@@ -746,7 +746,7 @@ return array(
 			),
 			'outputSchema' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => false
 			)
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
@@ -787,7 +787,7 @@ return array(
 			),
 			'enableSchema' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => false
 			),
 			'days' => array(
 				'type' => 'array',
@@ -1923,6 +1923,10 @@ return array(
 				'type' => 'number',
 				'default' => 5
 			),
+			'enableSchema' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
 			'items' => array(
 				'type' => 'array',
 				'default' => array(
@@ -2441,6 +2445,43 @@ return array(
 		'render' => 'file:./render.php',
 		'style' => 'file:./style.css'
 	),
+	'html-sitemap' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/html-sitemap',
+		'title' => 'HTML Sitemap',
+		'category' => 'shadcn-blocks',
+		'icon' => 'networking',
+		'description' => 'Zero-JS server-rendered hierarchical HTML sitemap for pages, posts, and categories.',
+		'attributes' => array(
+			'showPages' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'showPosts' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'showCategories' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'maxPosts' => array(
+				'type' => 'number',
+				'default' => 50
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'align' => array(
+				'wide',
+				'full'
+			)
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'render' => 'file:./render.php',
+		'textdomain' => 'shadcn-blocks'
+	),
 	'hotspot' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
@@ -2640,7 +2681,7 @@ return array(
 			),
 			'enableSchema' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => false
 			)
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
@@ -3554,6 +3595,14 @@ Dedicated engineering channel',
 				'type' => 'string',
 				'default' => 'category'
 			),
+			'taxonomy2' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'showTax2' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
 			'postsPerPage' => array(
 				'type' => 'number',
 				'default' => 6
@@ -3585,6 +3634,10 @@ Dedicated engineering channel',
 			'showLoadMore' => array(
 				'type' => 'boolean',
 				'default' => true
+			),
+			'showPriceRange' => array(
+				'type' => 'boolean',
+				'default' => false
 			),
 			'showExcerpt' => array(
 				'type' => 'boolean',
@@ -5145,6 +5198,10 @@ Dedicated engineering channel',
 			'title' => array(
 				'type' => 'string',
 				'default' => 'Watch Product Demo'
+			),
+			'enableSchema' => array(
+				'type' => 'boolean',
+				'default' => false
 			)
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',

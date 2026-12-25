@@ -1,9 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, TextControl, RangeControl, Button } from '@wordpress/components';
+import { PanelBody, SelectControl, TextControl, RangeControl, Button, ToggleControl } from '@wordpress/components';
 
 export default function Edit({ attributes, setAttributes }) {
-  const { mode, icalUrl, maxEvents, items } = attributes;
+  const { mode, icalUrl, maxEvents, items, enableSchema } = attributes;
   const blockProps = useBlockProps({ style: { display: 'grid', gap: 12 } });
   const update = (idx, key, val) => setAttributes({ items: items.map((it, i) => (i === idx ? { ...it, [key]: val } : it)) });
 
@@ -18,6 +18,7 @@ export default function Edit({ attributes, setAttributes }) {
               <RangeControl label={__('Max Events', 'shadcn-blocks')} value={maxEvents} min={1} max={20} onChange={(val) => setAttributes({ maxEvents: val })} />
             </>
           )}
+          <ToggleControl label={__('Output Event JSON-LD Schema', 'shadcn-blocks')} checked={!!enableSchema} onChange={(val) => setAttributes({ enableSchema: val })} />
         </PanelBody>
         {mode === 'manual' && (
           <PanelBody title={__('Event Items', 'shadcn-blocks')}>

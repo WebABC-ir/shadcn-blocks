@@ -37,6 +37,10 @@
       "type": "number",
       "default": 5
     },
+    "enableSchema": {
+      "type": "boolean",
+      "default": false
+    },
     "items": {
       "type": "array",
       "default": [

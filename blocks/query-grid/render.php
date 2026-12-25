@@ -1,13 +1,17 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+if ( ! function_exists( 'shadcn_blocks_render_query_cards' ) && defined( 'SHADCN_BLOCKS_DIR' ) ) {
+	require_once SHADCN_BLOCKS_DIR . '/inc/rest-api.php';
+}
+
 $show_filters   = ! empty( $attributes['showFilters'] );
 $show_search    = ! empty( $attributes['showSearch'] );
 $show_sort      = ! empty( $attributes['showSort'] );
 $show_count     = ! empty( $attributes['showCount'] );
 $show_load_more = ! empty( $attributes['showLoadMore'] );
 
-if ( $show_filters || $show_load_more || $show_search || $show_sort ) {
+if ( $show_filters || $show_load_more || $show_search || $show_sort || $show_tax2 ) {
 	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-query-grid' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
@@ -15,6 +19,8 @@ if ( $show_filters || $show_load_more || $show_search || $show_sort ) {
 
 $post_type = sanitize_key( (string) ( $attributes['postType'] ?? 'post' ) );
 $taxonomy  = sanitize_key( (string) ( $attributes['taxonomy'] ?? 'category' ) );
+$taxonomy2 = sanitize_key( (string) ( $attributes['taxonomy2'] ?? '' ) );
+$show_tax2 = ! empty( $attributes['showTax2'] ) && '' !== $taxonomy2 && taxonomy_exists( $taxonomy2 );
 $layout    = in_array( $attributes['layout'] ?? 'grid', array( 'grid', 'list', 'masonry' ), true ) ? $attributes['layout'] : 'grid';
 $ppp       = max( 1, min( 24, absint( $attributes['postsPerPage'] ?? 6 ) ) );
 $cols      = 'list' === $layout ? 1 : max( 1, min( 4, absint( $attributes['columns'] ?? 3 ) ) );
@@ -22,16 +28,25 @@ $excerpt   = ! empty( $attributes['showExcerpt'] );
 $meta      = ! empty( $attributes['showMeta'] );
 $no_res    = (string) ( $attributes['noResultsText'] ?? __( 'No matching posts found.', 'shadcn-blocks' ) );
 
+$card_template = array();
+$card_key      = '';
+if ( isset( $block ) && $block instanceof WP_Block && ! empty( $block->parsed_block['innerBlocks'] ) && is_array( $block->parsed_block['innerBlocks'] ) ) {
+	$card_template = $block->parsed_block['innerBlocks'];
+	$card_key      = shadcn_blocks_store_query_card_template( $card_template );
+	$card_template = shadcn_blocks_get_query_card_template( $card_key );
+}
+
 $result = shadcn_blocks_render_query_cards(
 	array(
-		'post_type'    => $post_type,
-		'taxonomy'     => $taxonomy,
-		'term'         => 0,
-		'per_page'     => $ppp,
-		'paged'        => 1,
-		'show_excerpt' => $excerpt,
-		'show_meta'    => $meta,
-		'need_found'   => ( $show_count || $show_load_more ),
+		'post_type'     => $post_type,
+		'taxonomy'      => $taxonomy,
+		'term'          => 0,
+		'per_page'      => $ppp,
+		'paged'         => 1,
+		'show_excerpt'  => $excerpt,
+		'show_meta'     => $meta,
+		'need_found'    => ( $show_count || $show_load_more ),
+		'card_template' => $card_template,
 	)
 );
 
@@ -44,6 +59,8 @@ $wrap_attrs = array(
 	'data-endpoint'     => esc_url_raw( rest_url( 'shadcn-blocks/v1/query' ) ),
 	'data-post-type'    => $post_type,
 	'data-taxonomy'     => $taxonomy,
+	'data-tax2'          => $show_tax2 ? $taxonomy2 : '',
+	'data-current-term2' => '0',
 	'data-per-page'     => (string) $ppp,
 	'data-show-excerpt' => $excerpt ? '1' : '0',
 	'data-show-meta'    => $meta ? '1' : '0',
@@ -51,6 +68,7 @@ $wrap_attrs = array(
 	'data-current-page' => '1',
 	'data-current-term' => '0',
 	'data-current-sort' => 'date_desc',
+	'data-card-key'     => $card_key,
 );
 $grid_cls = 'bcx-query-grid' . ( 'masonry' === $layout ? ' bcx-query-grid--masonry' : '' );
 ?>
@@ -87,6 +105,23 @@ $grid_cls = 'bcx-query-grid' . ( 'masonry' === $layout ? ' bcx-query-grid--mason
 			<?php if ( $show_count ) : ?>
 				<span class="bcx-badge bcx-badge--secondary" data-bcx-q-count><?php echo esc_html( sprintf( __( '%d results', 'shadcn-blocks' ), (int) $result['found'] ) ); ?></span>
 			<?php endif; ?>
+		</div>
+	<?php endif; ?>
+
+	<?php
+	$terms2 = ( $show_tax2 )
+		? get_terms( array( 'taxonomy' => $taxonomy2, 'hide_empty' => true, 'number' => 12 ) )
+		: array();
+	?>
+	<?php if ( $show_tax2 && is_array( $terms2 ) && ! empty( $terms2 ) ) : ?>
+		<div style="margin-block-end:0.75rem;">
+			<label class="bcx-label" for="bcx-q-tax2-<?php echo esc_attr( (string) wp_unique_id() ); ?>"><?php echo esc_html( get_taxonomy( $taxonomy2 )->labels->singular_name ?? $taxonomy2 ); ?></label>
+			<select class="bcx-select" data-bcx-q-tax2>
+				<option value="0"><?php esc_html_e( 'All', 'shadcn-blocks' ); ?></option>
+				<?php foreach ( $terms2 as $term2 ) : ?>
+					<option value="<?php echo esc_attr( (string) $term2->term_id ); ?>"><?php echo esc_html( $term2->name ); ?></option>
+				<?php endforeach; ?>
+			</select>
 		</div>
 	<?php endif; ?>
 

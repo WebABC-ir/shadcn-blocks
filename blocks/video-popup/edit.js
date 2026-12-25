@@ -1,9 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import { PanelBody, TextControl, SelectControl, Button } from '@wordpress/components';
+import { PanelBody, TextControl, SelectControl, Button, ToggleControl } from '@wordpress/components';
 
 export default function Edit({ attributes, setAttributes }) {
-  const { videoUrl, posterUrl, aspectRatio, title } = attributes;
+  const { videoUrl, posterUrl, aspectRatio, title, enableSchema } = attributes;
   const blockProps = useBlockProps({ className: 'bcx-video-wrap' });
 
   return (
@@ -34,6 +34,7 @@ export default function Edit({ attributes, setAttributes }) {
               )}
             />
           </MediaUploadCheck>
+          <ToggleControl label={__('Output VideoObject JSON-LD Schema', 'shadcn-blocks')} checked={!!enableSchema} onChange={(val) => setAttributes({ enableSchema: val })} />
         </PanelBody>
       </InspectorControls>
       <div {...blockProps}>

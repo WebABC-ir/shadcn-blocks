@@ -69,7 +69,7 @@
     },
     "enableSchema": {
       "type": "boolean",
-      "default": true
+      "default": false
     }
   },
   "editorScript": "shadcn-blocks-editor-bundle",

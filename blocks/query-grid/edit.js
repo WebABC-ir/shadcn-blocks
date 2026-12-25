@@ -1,9 +1,9 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
+import { useBlockProps, InspectorControls, InnerBlocks } from '@wordpress/block-editor';
 import { PanelBody, TextControl, RangeControl, ToggleControl, SelectControl } from '@wordpress/components';
 
 export default function Edit({ attributes, setAttributes }) {
-  const { postType, taxonomy, postsPerPage, columns, layout, showFilters, showSearch, showSort, showCount, showLoadMore, showExcerpt, showMeta, noResultsText } = attributes;
+  const { postType, taxonomy, postsPerPage, columns, layout, showFilters, showSearch, showSort, showCount, showLoadMore, showPriceRange, showExcerpt, showMeta, noResultsText } = attributes;
   const blockProps = useBlockProps({ className: 'bcx-query-wrap' });
 
   return (
@@ -12,6 +12,10 @@ export default function Edit({ attributes, setAttributes }) {
         <PanelBody title={__('Query Grid Settings', 'shadcn-blocks')}>
           <TextControl label={__('Post Type Slug', 'shadcn-blocks')} value={postType} onChange={(val) => setAttributes({ postType: val })} />
           <TextControl label={__('Filter Taxonomy Slug', 'shadcn-blocks')} value={taxonomy} onChange={(val) => setAttributes({ taxonomy: val })} />
+          <ToggleControl label={__('Show Second Taxonomy Filter', 'shadcn-blocks')} checked={!!attributes.showTax2} onChange={(val) => setAttributes({ showTax2: val })} />
+          {attributes.showTax2 && (
+            <TextControl label={__('Second Taxonomy Slug', 'shadcn-blocks')} value={attributes.taxonomy2 || ''} onChange={(val) => setAttributes({ taxonomy2: val })} />
+          )}
           <SelectControl label={__('Layout', 'shadcn-blocks')} value={layout} options={[{ label: 'Grid', value: 'grid' }, { label: 'List', value: 'list' }, { label: 'Masonry', value: 'masonry' }]} onChange={(val) => setAttributes({ layout: val })} />
           <RangeControl label={__('Posts Per Page', 'shadcn-blocks')} value={postsPerPage} min={1} max={24} onChange={(val) => setAttributes({ postsPerPage: val })} />
           <RangeControl label={__('Desktop Columns', 'shadcn-blocks')} value={columns} min={1} max={4} onChange={(val) => setAttributes({ columns: val })} />
@@ -20,6 +24,7 @@ export default function Edit({ attributes, setAttributes }) {
           <ToggleControl label={__('Show Sort Dropdown', 'shadcn-blocks')} checked={showSort} onChange={(val) => setAttributes({ showSort: val })} />
           <ToggleControl label={__('Show Result Count', 'shadcn-blocks')} checked={showCount} onChange={(val) => setAttributes({ showCount: val })} />
           <ToggleControl label={__('Show Load More Button', 'shadcn-blocks')} checked={showLoadMore} onChange={(val) => setAttributes({ showLoadMore: val })} />
+          <ToggleControl label={__('Show Price Range Filter', 'shadcn-blocks')} checked={!!showPriceRange} onChange={(val) => setAttributes({ showPriceRange: val })} />
           <ToggleControl label={__('Show Excerpt', 'shadcn-blocks')} checked={showExcerpt} onChange={(val) => setAttributes({ showExcerpt: val })} />
           <ToggleControl label={__('Show Date & Reading Time', 'shadcn-blocks')} checked={showMeta} onChange={(val) => setAttributes({ showMeta: val })} />
           <TextControl label={__('No Results Text', 'shadcn-blocks')} value={noResultsText} onChange={(val) => setAttributes({ noResultsText: val })} />
@@ -41,6 +46,17 @@ export default function Edit({ attributes, setAttributes }) {
               {showExcerpt && <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--muted-foreground)' }}>{__('Server-rendered post preview card.', 'shadcn-blocks')}</p>}
             </article>
           ))}
+        </div>
+        <div className="bcx-query-card-template">
+          <p className="bcx-query-card-template__label">{__('Card template', 'shadcn-blocks')}</p>
+          <InnerBlocks
+            template={[
+              ['core/post-featured-image', { isLink: true }],
+              ['core/post-title', { level: 3, isLink: true }],
+              ['core/post-excerpt', { moreText: '' }],
+            ]}
+            renderAppender={InnerBlocks.ButtonBlockAppender}
+          />
         </div>
       </div>
     </>

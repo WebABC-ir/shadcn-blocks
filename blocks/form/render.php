@@ -9,22 +9,12 @@ $submit   = (string) ( $attributes['submitLabel'] ?? __( 'Send Message', 'shadcn
 $success  = (string) ( $attributes['successMessage'] ?? __( 'Thanks! Your message has been received.', 'shadcn-blocks' ) );
 $redirect = (string) ( $attributes['redirectUrl'] ?? '' );
 
-$form_cfg = array(
-	'recipient'    => sanitize_email( (string) ( $attributes['recipientEmail'] ?? '' ) ),
-	'webhook'      => esc_url_raw( (string) ( $attributes['webhookUrl'] ?? '' ) ),
-	'save'         => ! empty( $attributes['saveEntry'] ),
-	'success'      => $success,
-	'auto_respond' => ! empty( $attributes['autoRespond'] ),
-	'auto_subject' => sanitize_text_field( (string) ( $attributes['autoRespondSubject'] ?? '' ) ),
-	'auto_message' => sanitize_textarea_field( (string) ( $attributes['autoRespondMessage'] ?? '' ) ),
-);
-$all_cfgs = get_option( 'shadcn_blocks_form_configs', array() );
-if ( ! is_array( $all_cfgs ) ) {
-	$all_cfgs = array();
+$post_id = 0;
+if ( isset( $block ) && $block instanceof WP_Block ) {
+	$post_id = (int) ( $block->context['postId'] ?? 0 );
 }
-if ( ( $all_cfgs[ $form_id ] ?? null ) !== $form_cfg ) {
-	$all_cfgs[ $form_id ] = $form_cfg;
-	update_option( 'shadcn_blocks_form_configs', $all_cfgs, false );
+if ( $post_id <= 0 ) {
+	$post_id = (int) get_the_ID();
 }
 
 $plugin_settings  = shadcn_blocks_get_settings();
@@ -34,6 +24,7 @@ $captcha_site_key = trim( (string) ( $plugin_settings['captcha_site_key'] ?? '' 
 <form <?php echo get_block_wrapper_attributes( array(
 	'class'              => 'bcx-card bcx-card__inner bcx-form',
 	'data-form-id'       => $form_id,
+	'data-post-id'       => (string) $post_id,
 	'data-endpoint'      => esc_url_raw( rest_url( 'shadcn-blocks/v1/form/submit' ) ),
 	'data-nonce'         => wp_create_nonce( 'wp_rest' ),
 	'data-form-nonce'    => wp_create_nonce( 'shadcn_blocks_form_' . $form_id ),

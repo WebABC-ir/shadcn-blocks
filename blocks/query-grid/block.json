@@ -38,6 +38,14 @@
       "type": "string",
       "default": "category"
     },
+    "taxonomy2": {
+      "type": "string",
+      "default": ""
+    },
+    "showTax2": {
+      "type": "boolean",
+      "default": false
+    },
     "postsPerPage": {
       "type": "number",
       "default": 6
@@ -69,6 +77,10 @@
     "showLoadMore": {
       "type": "boolean",
       "default": true
+    },
+    "showPriceRange": {
+      "type": "boolean",
+      "default": false
     },
     "showExcerpt": {
       "type": "boolean",

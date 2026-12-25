@@ -5,7 +5,7 @@ if ( ! class_exists( 'WooCommerce' ) || ! function_exists( 'wc_get_products' ) )
 	return;
 }
 
-$show_atc = ! empty( $attributes['showAddToCart'] );
+$show_atc = ! empty( $attributes['showAddToCart'] ) && ( ! function_exists( 'shadcn_blocks_catalog_mode_enabled' ) || ! shadcn_blocks_catalog_mode_enabled() );
 if ( $show_atc ) {
 	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-wc-add-to-cart' );
 	if ( function_exists( 'shadcn_blocks_wc_localize_store_api' ) ) {
@@ -118,6 +118,11 @@ $wrapper = get_block_wrapper_attributes(
 						</div>
 					<?php endif; ?>
 					<div class="bcx-wc-card__price"><?php echo wp_kses_post( $product->get_price_html() ); ?></div>
+					<?php
+					if ( function_exists( 'shadcn_blocks_render_archive_swatches' ) ) {
+						shadcn_blocks_render_archive_swatches( $product );
+					}
+					?>
 					<?php if ( $show_atc ) : ?>
 						<div class="bcx-wc-card__actions">
 							<?php if ( $can_ajax ) : ?>

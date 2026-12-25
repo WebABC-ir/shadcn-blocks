@@ -71,7 +71,7 @@ if ( ! empty( $attributes['enableSchema'] ) && ! empty( $events ) && function_ex
 			continue;
 		}
 		$ev_time = trim( (string) ( $ev['time'] ?? '' ) );
-		$start   = '' !== $ev_time ? $ev_date . 'T' . $ev_time : $ev_date;
+		$start   = shadcn_blocks_event_schema_datetime( $ev_date, $ev_time );
 		$node    = array(
 			'@type'     => 'Event',
 			'name'      => $ev_title,

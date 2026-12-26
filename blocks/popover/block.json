@@ -1,0 +1,54 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/popover",
+	"version": "1.0.0",
+	"title": "Popover",
+	"category": "shadcn-blocks",
+	"icon": "admin-comments",
+	"description": "Accessible shadcn click-triggered floating popover panel supporting InnerBlocks, logical placements, and Escape/outside-click dismiss.",
+	"keywords": [ "popover", "floating", "overlay", "panel", "dropdown", "details" ],
+	"textdomain": "shadcn-blocks",
+	"attributes": {
+		"triggerLabel": {
+			"type": "string",
+			"default": "Open Popover"
+		},
+		"triggerVariant": {
+			"type": "string",
+			"default": "outline",
+			"enum": [ "default", "outline", "secondary", "ghost" ]
+		},
+		"title": {
+			"type": "string",
+			"default": "Dimensions"
+		},
+		"description": {
+			"type": "string",
+			"default": "Set the dimensions for the layer."
+		},
+		"side": {
+			"type": "string",
+			"default": "bottom",
+			"enum": [ "bottom", "top", "start", "end" ]
+		},
+		"align": {
+			"type": "string",
+			"default": "start",
+			"enum": [ "start", "center", "end" ]
+		},
+		"width": {
+			"type": "string",
+			"default": "20rem"
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

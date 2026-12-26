@@ -1,0 +1,77 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/range-slider",
+	"version": "1.0.0",
+	"title": "Range Slider",
+	"category": "shadcn-blocks",
+	"icon": "leftright",
+	"description": "Shadcn single or dual-thumb range slider with live value readout and optional WooCommerce price filter integration.",
+	"keywords": [ "slider", "range", "price", "filter", "input", "min", "max", "woocommerce" ],
+	"textdomain": "shadcn-blocks",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "Price Range"
+		},
+		"description": {
+			"type": "string",
+			"default": ""
+		},
+		"mode": {
+			"type": "string",
+			"default": "single",
+			"enum": [ "single", "range" ]
+		},
+		"min": {
+			"type": "number",
+			"default": 0
+		},
+		"max": {
+			"type": "number",
+			"default": 100
+		},
+		"step": {
+			"type": "number",
+			"default": 1
+		},
+		"value": {
+			"type": "number",
+			"default": 50
+		},
+		"valueMax": {
+			"type": "number",
+			"default": 80
+		},
+		"prefix": {
+			"type": "string",
+			"default": ""
+		},
+		"suffix": {
+			"type": "string",
+			"default": ""
+		},
+		"fieldName": {
+			"type": "string",
+			"default": "range_value"
+		},
+		"wcPriceFilter": {
+			"type": "boolean",
+			"default": false
+		},
+		"applyLabel": {
+			"type": "string",
+			"default": "Apply Filter"
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

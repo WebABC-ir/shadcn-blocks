@@ -10,79 +10,63 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'list-view',
 		'description' => 'Zero-JS accessible accordion using native HTML details/summary with optional exclusive mode and FAQPage JSON-LD schema.',
-		'keywords' => array(
-			'accordion',
-			'faq',
-			'collapse',
-			'details',
-			'shadcn'
-		),
+		'keywords' => array('accordion', 'faq', 'collapse', 'details', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Divided',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'cards',
-				'label' => 'Separated Cards'
-			),
-			array(
+				'label' => 'Separated Cards',
+			), array(
 				'name' => 'bordered',
-				'label' => 'Bordered Box'
-			)
-		),
+				'label' => 'Bordered Box',
+			)),
 		'attributes' => array(
 			'exclusive' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'firstOpen' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'faqSchema' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'question' => 'Does this load React on the frontend?',
-						'answer' => 'No. Every block renders on the server with clean HTML and zero frontend React runtime.'
-					),
-					array(
+						'answer' => 'No. Every block renders on the server with clean HTML and zero frontend React runtime.',
+					), array(
 						'question' => 'Does it support RTL languages?',
-						'answer' => 'Yes. All layout, spacing, borders, and icons use CSS logical properties for native RTL support.'
-					)
-				)
-			)
+						'answer' => 'Yes. All layout, spacing, borders, and icons use CSS logical properties for native RTL support.',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'advanced-image' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -95,69 +79,63 @@ return array(
 		'description' => 'Image block with 10 CSS/SVG blob masks, overlays, hover filters, captions, and optional lightbox.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'left',
-				'center',
-				'right',
-				'wide',
-				'full'
-			),
+			'align' => array('left', 'center', 'right', 'wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
-			)
+				'link' => true,
+			),
 		),
 		'attributes' => array(
 			'url' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'alt' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'caption' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'aspectRatio' => array(
 				'type' => 'string',
-				'default' => '16/9'
+				'default' => '16/9',
 			),
 			'mask' => array(
 				'type' => 'string',
-				'default' => 'none'
+				'default' => 'none',
 			),
 			'hoverFilter' => array(
 				'type' => 'string',
-				'default' => 'zoom'
+				'default' => 'zoom',
 			),
 			'overlayColor' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'overlayOpacity' => array(
 				'type' => 'number',
-				'default' => 0
+				'default' => 0,
 			),
 			'enableLightbox' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'isLcp' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'alert-dialog' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -173,54 +151,54 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'triggerLabel' => array(
 				'type' => 'string',
-				'default' => 'Delete Account'
+				'default' => 'Delete Account',
 			),
 			'triggerVariant' => array(
 				'type' => 'string',
-				'default' => 'outline'
+				'default' => 'outline',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Are you absolutely sure?'
+				'default' => 'Are you absolutely sure?',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'This action cannot be undone. This will permanently delete your data from our servers.'
+				'default' => 'This action cannot be undone. This will permanently delete your data from our servers.',
 			),
 			'cancelLabel' => array(
 				'type' => 'string',
-				'default' => 'Cancel'
+				'default' => 'Cancel',
 			),
 			'confirmLabel' => array(
 				'type' => 'string',
-				'default' => 'Continue'
+				'default' => 'Continue',
 			),
 			'confirmUrl' => array(
 				'type' => 'string',
-				'default' => '#'
+				'default' => '#',
 			),
 			'destructive' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'announcement-bar' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -231,54 +209,45 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'megaphone',
 		'description' => 'Full-width dismissible promo banner with badge, CTA link, and localStorage-persisted dismissal.',
-		'keywords' => array(
-			'announcement',
-			'banner',
-			'promo',
-			'notice',
-			'bar'
-		),
+		'keywords' => array('announcement', 'banner', 'promo', 'notice', 'bar'),
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			)
+			'align' => array('wide', 'full'),
 		),
 		'attributes' => array(
 			'uid' => array(
 				'type' => 'string',
-				'default' => 'promo-1'
+				'default' => 'promo-1',
 			),
 			'badge' => array(
 				'type' => 'string',
-				'default' => 'New'
+				'default' => 'New',
 			),
 			'message' => array(
 				'type' => 'string',
-				'default' => 'Free shipping on orders over $50 this week.'
+				'default' => 'Free shipping on orders over $50 this week.',
 			),
 			'ctaLabel' => array(
 				'type' => 'string',
-				'default' => 'Shop now'
+				'default' => 'Shop now',
 			),
 			'ctaUrl' => array(
 				'type' => 'string',
-				'default' => '/shop/'
+				'default' => '/shop/',
 			),
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'primary'
+				'default' => 'primary',
 			),
 			'dismissible' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'textdomain' => 'shadcn-blocks',
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'audio-player' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -289,62 +258,53 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'format-audio',
 		'description' => 'Zero-JS native HTML5 audio and podcast episode card with responsive cover art, metadata, and download link.',
-		'keywords' => array(
-			'audio',
-			'podcast',
-			'player',
-			'mp3',
-			'episode',
-			'sound'
-		),
+		'keywords' => array('audio', 'podcast', 'player', 'mp3', 'episode', 'sound'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'audioUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Episode 01 — Building Zero-JS WordPress Sites'
+				'default' => 'Episode 01 — Building Zero-JS WordPress Sites',
 			),
 			'subtitle' => array(
 				'type' => 'string',
-				'default' => 'Shadcn Engineering Podcast'
+				'default' => 'Shadcn Engineering Podcast',
 			),
 			'badge' => array(
 				'type' => 'string',
-				'default' => 'EP 01'
+				'default' => 'EP 01',
 			),
 			'duration' => array(
 				'type' => 'string',
-				'default' => '24:10'
+				'default' => '24:10',
 			),
 			'coverId' => array(
 				'type' => 'number',
-				'default' => 0
+				'default' => 0,
 			),
 			'coverUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'showDownload' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'avatar-group' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -360,52 +320,47 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
-			)
+				'link' => true,
+			),
 		),
 		'attributes' => array(
 			'avatars' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'name' => 'Alice Chen',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'name' => 'Liam Patel',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'name' => 'Noah Kim',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'name' => 'Emma Ross',
-						'url' => ''
-					)
-				)
+						'url' => '',
+					)),
 			),
 			'size' => array(
 				'type' => 'string',
-				'default' => 'md'
+				'default' => 'md',
 			),
 			'overflowCount' => array(
 				'type' => 'string',
-				'default' => '+12'
+				'default' => '+12',
 			),
 			'caption' => array(
 				'type' => 'string',
-				'default' => 'Trusted by 2,400+ WordPress teams'
-			)
+				'default' => 'Trusted by 2,400+ WordPress teams',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'back-to-top' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -416,34 +371,28 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'arrow-up-alt2',
 		'description' => 'Floating logical-positioned scroll-to-top button with rAF-throttled scroll threshold and reduced-motion support.',
-		'keywords' => array(
-			'back to top',
-			'scroll',
-			'up',
-			'button',
-			'navigation'
-		),
+		'keywords' => array('back to top', 'scroll', 'up', 'button', 'navigation'),
 		'supports' => array(
-			'html' => false
+			'html' => false,
 		),
 		'attributes' => array(
 			'threshold' => array(
 				'type' => 'number',
-				'default' => 320
+				'default' => 320,
 			),
 			'label' => array(
 				'type' => 'string',
-				'default' => 'Back to top'
+				'default' => 'Back to top',
 			),
 			'position' => array(
 				'type' => 'string',
-				'default' => 'end'
-			)
+				'default' => 'end',
+			),
 		),
 		'textdomain' => 'shadcn-blocks',
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'bar-chart' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -454,71 +403,57 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'chart-bar',
 		'description' => 'Zero-JS pure-CSS accessible vertical bar chart with value labels, unit suffix, and semantic color tokens.',
-		'keywords' => array(
-			'chart',
-			'bar chart',
-			'graph',
-			'data',
-			'analytics',
-			'metrics'
-		),
+		'keywords' => array('chart', 'bar chart', 'graph', 'data', 'analytics', 'metrics'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Core Web Vitals — Page Weight (KB)'
+				'default' => 'Core Web Vitals — Page Weight (KB)',
 			),
 			'caption' => array(
 				'type' => 'string',
-				'default' => 'Lower is faster. Measured on cold mobile cache.'
+				'default' => 'Lower is faster. Measured on cold mobile cache.',
 			),
 			'unit' => array(
 				'type' => 'string',
-				'default' => 'KB'
+				'default' => 'KB',
 			),
 			'height' => array(
 				'type' => 'number',
-				'default' => 200
+				'default' => 200,
 			),
 			'bars' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'label' => 'Shadcn',
 						'value' => 16,
-						'highlight' => true
-					),
-					array(
+						'highlight' => true,
+					), array(
 						'label' => 'Suite A',
 						'value' => 94,
-						'highlight' => false
-					),
-					array(
+						'highlight' => false,
+					), array(
 						'label' => 'Suite B',
 						'value' => 148,
-						'highlight' => false
-					),
-					array(
+						'highlight' => false,
+					), array(
 						'label' => 'Suite C',
 						'value' => 210,
-						'highlight' => false
-					)
-				)
-			)
+						'highlight' => false,
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'before-after' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -531,41 +466,38 @@ return array(
 		'description' => 'Accessible draggable image comparison slider built on a native range input.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'beforeUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'beforeAlt' => array(
 				'type' => 'string',
-				'default' => 'Before'
+				'default' => 'Before',
 			),
 			'afterUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'afterAlt' => array(
 				'type' => 'string',
-				'default' => 'After'
+				'default' => 'After',
 			),
 			'initial' => array(
 				'type' => 'number',
-				'default' => 50
-			)
+				'default' => 50,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'bento-grid' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -576,71 +508,57 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'grid-view',
 		'description' => 'Zero-JS asymmetric 2D CSS Grid bento showcase with configurable cell spans (1x1, 2x1, 1x2, 2x2).',
-		'keywords' => array(
-			'bento',
-			'grid',
-			'showcase',
-			'mosaic',
-			'features'
-		),
+		'keywords' => array('bento', 'grid', 'showcase', 'mosaic', 'features'),
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'columns' => array(
 				'type' => 'number',
-				'default' => 3
+				'default' => 3,
 			),
 			'gap' => array(
 				'type' => 'string',
-				'default' => '1rem'
+				'default' => '1rem',
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'title' => 'Zero Frontend React',
 						'description' => 'Pure semantic HTML and deferred vanilla JS under 5 KB.',
 						'badge' => 'Performance',
 						'span' => '2x1',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'title' => 'Native LTR & RTL',
 						'description' => '100% CSS logical properties out of the box.',
 						'badge' => 'i18n',
 						'span' => '1x1',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'title' => 'Modular Assets',
 						'description' => 'Disabled blocks ship 0 KB of PHP, CSS, and JS.',
 						'badge' => 'Architecture',
 						'span' => '1x1',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'title' => '8 Shadcn Styles',
 						'description' => 'Switch Vega, Nova, Maia, Lyra, Mira, Luma, Sera, and Rhea globally or per block.',
 						'badge' => 'Design',
 						'span' => '2x1',
-						'url' => ''
-					)
-				)
-			)
+						'url' => '',
+					)),
+			),
 		),
 		'textdomain' => 'shadcn-blocks',
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'blockquote' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -656,47 +574,47 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'quote' => array(
 				'type' => 'string',
-				'default' => 'Shadcn keeps our frontend at zero kilobytes of JavaScript while maintaining full shadcn/ui polish.'
+				'default' => 'Shadcn keeps our frontend at zero kilobytes of JavaScript while maintaining full shadcn/ui polish.',
 			),
 			'author' => array(
 				'type' => 'string',
-				'default' => 'Sara Jenkins'
+				'default' => 'Sara Jenkins',
 			),
 			'role' => array(
 				'type' => 'string',
-				'default' => 'Principal Engineer'
+				'default' => 'Principal Engineer',
 			),
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'border'
+				'default' => 'border',
 			),
 			'avatarUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'enableShareX' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'breadcrumbs' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -707,51 +625,49 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'ellipsis',
 		'description' => 'Dynamic WordPress hierarchy breadcrumb trail with BreadcrumbList JSON-LD schema and RTL-safe separators.',
-		'keywords' => array(
-			'breadcrumbs',
-			'navigation',
-			'seo',
-			'schema',
-			'shadcn'
-		),
+		'keywords' => array('breadcrumbs', 'navigation', 'seo', 'schema', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'homeLabel' => array(
 				'type' => 'string',
-				'default' => 'Home'
+				'default' => 'Home',
 			),
 			'separator' => array(
 				'type' => 'string',
-				'default' => '/'
+				'default' => 'chevron',
 			),
 			'showCurrent' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'outputSchema' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
+			'collapseAfter' => array(
+				'type' => 'number',
+				'default' => 4,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'business-hours' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -762,85 +678,71 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'clock',
 		'description' => 'Zero-JS weekly opening hours table with current-day highlight, live Open/Closed status, and Local SEO JSON-LD.',
-		'keywords' => array(
-			'hours',
-			'opening',
-			'schedule',
-			'store',
-			'local seo'
-		),
+		'keywords' => array('hours', 'opening', 'schedule', 'store', 'local seo'),
 		'supports' => array(
 			'html' => false,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'heading' => array(
 				'type' => 'string',
-				'default' => 'Business Hours'
+				'default' => 'Business Hours',
 			),
 			'showStatus' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'enableSchema' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'days' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'day' => 'Monday',
 						'open' => '09:00',
 						'close' => '18:00',
-						'closed' => false
-					),
-					array(
+						'closed' => false,
+					), array(
 						'day' => 'Tuesday',
 						'open' => '09:00',
 						'close' => '18:00',
-						'closed' => false
-					),
-					array(
+						'closed' => false,
+					), array(
 						'day' => 'Wednesday',
 						'open' => '09:00',
 						'close' => '18:00',
-						'closed' => false
-					),
-					array(
+						'closed' => false,
+					), array(
 						'day' => 'Thursday',
 						'open' => '09:00',
 						'close' => '18:00',
-						'closed' => false
-					),
-					array(
+						'closed' => false,
+					), array(
 						'day' => 'Friday',
 						'open' => '09:00',
 						'close' => '17:00',
-						'closed' => false
-					),
-					array(
+						'closed' => false,
+					), array(
 						'day' => 'Saturday',
 						'open' => '10:00',
 						'close' => '14:00',
-						'closed' => false
-					),
-					array(
+						'closed' => false,
+					), array(
 						'day' => 'Sunday',
 						'open' => '',
 						'close' => '',
-						'closed' => true
-					)
-				)
-			)
+						'closed' => true,
+					)),
+			),
 		),
 		'textdomain' => 'shadcn-blocks',
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'button-group' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -851,65 +753,105 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'button',
 		'description' => 'Zero-JS multi-button group or dual-CTA bar with shadcn variants, Lucide icons, and optional OR divider.',
-		'keywords' => array(
-			'button',
-			'dual button',
-			'cta',
-			'actions',
-			'links'
-		),
+		'keywords' => array('button', 'dual button', 'cta', 'actions', 'links'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'buttons' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'label' => 'Get Started',
 						'url' => '#',
 						'variant' => 'default',
 						'icon' => 'arrow-right',
-						'newTab' => false
-					),
-					array(
+						'newTab' => false,
+					), array(
 						'label' => 'Live Demo',
 						'url' => '#',
 						'variant' => 'outline',
 						'icon' => 'play',
-						'newTab' => false
-					)
-				)
+						'newTab' => false,
+					)),
 			),
 			'align' => array(
 				'type' => 'string',
-				'default' => 'start'
+				'default' => 'start',
 			),
 			'size' => array(
 				'type' => 'string',
-				'default' => 'md'
+				'default' => 'md',
 			),
 			'showDivider' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'dividerText' => array(
 				'type' => 'string',
-				'default' => 'OR'
-			)
+				'default' => 'OR',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
+	),
+	'calendar' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/calendar',
+		'version' => '0.9.3',
+		'title' => 'Calendar Grid',
+		'category' => 'shadcn-blocks',
+		'icon' => 'calendar-alt',
+		'description' => 'Server-rendered shadcn Calendar month grid with prev/next month navigation, selectable dates, and event markers.',
+		'keywords' => array('calendar', 'month', 'events', 'schedule', 'availability', 'shadcn'),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+			'color' => array(
+				'background' => true,
+				'text' => true,
+			),
+		),
+		'attributes' => array(
+			'initialMonth' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'weekStartsOn' => array(
+				'type' => 'number',
+				'default' => 0,
+			),
+			'interactive' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'events' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'date' => '2026-12-28',
+						'title' => 'Release Webinar',
+						'url' => '#',
+					), array(
+						'date' => '2027-01-15',
+						'title' => 'WordPress Meetup',
+						'url' => '#',
+					)),
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'callout' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -925,54 +867,49 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'info'
+				'default' => 'info',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Note'
+				'default' => 'Note',
 			),
 			'content' => array(
 				'type' => 'string',
-				'default' => 'Add helpful context or a warning message here.'
-			)
+				'default' => 'Add helpful context or a warning message here.',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Accent Border',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'soft',
-				'label' => 'Soft Tint'
-			),
-			array(
+				'label' => 'Soft Tint',
+			), array(
 				'name' => 'minimal',
-				'label' => 'Minimal Outline'
-			),
-			array(
+				'label' => 'Minimal Outline',
+			), array(
 				'name' => 'solid',
-				'label' => 'Solid'
-			)
-		),
-		'style' => 'file:./style.css'
+				'label' => 'Solid',
+			)),
+		'style' => 'file:./style.css',
 	),
 	'changelog' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -983,49 +920,135 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'list-view',
 		'description' => 'Zero-JS versioned software changelog with semantic Added, Fixed, Changed, Security, and Breaking badges.',
-		'keywords' => array(
-			'changelog',
-			'release notes',
-			'version',
-			'updates',
-			'roadmap'
-		),
+		'keywords' => array('changelog', 'release notes', 'version', 'updates', 'roadmap'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'releases' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'version' => 'v1.2.0',
 						'date' => '2026-12-20',
 						'summary' => 'Modular zero-payload architecture and performance upgrades.',
-						'changes' => array(
-							array(
+						'changes' => array(array(
 								'type' => 'added',
-								'text' => 'Added 19 modular Zero-JS and lightweight blocks.'
-							),
-							array(
+								'text' => 'Added 19 modular Zero-JS and lightweight blocks.',
+							), array(
 								'type' => 'fixed',
-								'text' => 'Fixed RTL logical positioning across drawers and popovers.'
-							)
-						)
-					)
-				)
-			)
+								'text' => 'Fixed RTL logical positioning across drawers and popovers.',
+							)),
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
+	),
+	'chart' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/chart',
+		'version' => '1.0.0',
+		'title' => 'Chart',
+		'category' => 'shadcn-blocks',
+		'icon' => 'chart-bar',
+		'description' => 'Server-rendered SVG bar, line, area, and donut charts styled with shadcn chart tokens and optional interactive tooltips.',
+		'keywords' => array('chart', 'graph', 'bar', 'line', 'area', 'donut', 'analytics', 'data'),
+		'textdomain' => 'shadcn-blocks',
+		'attributes' => array(
+			'chartType' => array(
+				'type' => 'string',
+				'default' => 'bar',
+				'enum' => array('bar', 'line', 'area', 'donut'),
+			),
+			'title' => array(
+				'type' => 'string',
+				'default' => 'Monthly Visitors',
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => 'January – June',
+			),
+			'unit' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'unitPosition' => array(
+				'type' => 'string',
+				'default' => 'suffix',
+				'enum' => array('prefix', 'suffix'),
+			),
+			'showLegend' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'showGrid' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'showValues' => array(
+				'type' => 'boolean',
+				'default' => false,
+			),
+			'height' => array(
+				'type' => 'number',
+				'default' => 260,
+			),
+			'data' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'label' => 'Jan',
+						'value' => 186,
+						'value2' => 80,
+					), array(
+						'label' => 'Feb',
+						'value' => 305,
+						'value2' => 200,
+					), array(
+						'label' => 'Mar',
+						'value' => 237,
+						'value2' => 120,
+					), array(
+						'label' => 'Apr',
+						'value' => 173,
+						'value2' => 190,
+					), array(
+						'label' => 'May',
+						'value' => 209,
+						'value2' => 130,
+					), array(
+						'label' => 'Jun',
+						'value' => 214,
+						'value2' => 140,
+					)),
+			),
+			'series1Label' => array(
+				'type' => 'string',
+				'default' => 'Desktop',
+			),
+			'series2Label' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+		),
+		'supports' => array(
+			'html' => false,
+			'align' => array('wide', 'full'),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'click-to-tweet' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1036,41 +1059,33 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'twitter',
 		'description' => 'Zero-JS shareable pull-quote card with 1-click X/Twitter intent URL and optional @via attribution.',
-		'keywords' => array(
-			'tweet',
-			'click to tweet',
-			'share quote',
-			'x',
-			'social quote'
-		),
+		'keywords' => array('tweet', 'click to tweet', 'share quote', 'x', 'social quote'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'quote' => array(
 				'type' => 'string',
-				'default' => 'Zero frontend React and modular per-block CSS/JS makes WordPress feel instant.'
+				'default' => 'Zero frontend React and modular per-block CSS/JS makes WordPress feel instant.',
 			),
 			'via' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'buttonLabel' => array(
 				'type' => 'string',
-				'default' => 'Post on X'
-			)
+				'default' => 'Post on X',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'code-block' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1086,45 +1101,177 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'filename' => array(
 				'type' => 'string',
-				'default' => 'theme-tokens.css'
+				'default' => 'theme-tokens.css',
 			),
 			'language' => array(
 				'type' => 'string',
-				'default' => 'css'
+				'default' => 'css',
 			),
 			'code' => array(
 				'type' => 'string',
 				'default' => ':root {
   --primary: #18181b;
   --radius: 0.5rem;
-}'
+}',
 			),
 			'gistUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'showCopy' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
+			'showLineNumbers' => array(
+				'type' => 'boolean',
+				'default' => false,
+			),
+			'highlightLines' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'maxHeight' => array(
+				'type' => 'number',
+				'default' => 0,
+			),
+			'tabs' => array(
+				'type' => 'array',
+				'default' => array(),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
+		'style' => 'file:./style.css',
+	),
+	'collapsible' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/collapsible',
+		'version' => '0.1.0',
+		'title' => 'Collapsible',
+		'category' => 'shadcn-blocks',
+		'icon' => 'arrow-down-alt2',
+		'description' => 'Zero-JS expandable/collapsible disclosure panel built on native HTML details/summary with InnerBlocks support.',
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+			'color' => array(
+				'background' => true,
+				'text' => true,
+			),
+		),
+		'attributes' => array(
+			'title' => array(
+				'type' => 'string',
+				'default' => 'Show additional options',
+			),
+			'badge' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'defaultOpen' => array(
+				'type' => 'boolean',
+				'default' => false,
+			),
+			'variant' => array(
+				'type' => 'string',
+				'default' => 'card',
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'render' => 'file:./render.php',
+		'style' => 'file:./style.css',
+	),
+	'combobox' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/combobox',
+		'version' => '1.0.0',
+		'title' => 'Combobox',
+		'category' => 'shadcn-blocks',
+		'icon' => 'search',
+		'description' => 'Searchable ARIA combobox and listbox for jump-to links, WordPress taxonomy terms, or custom filterable options.',
+		'keywords' => array('combobox', 'autocomplete', 'select', 'search', 'picker', 'taxonomy'),
+		'textdomain' => 'shadcn-blocks',
+		'attributes' => array(
+			'label' => array(
+				'type' => 'string',
+				'default' => 'Select an option',
+			),
+			'placeholder' => array(
+				'type' => 'string',
+				'default' => 'Choose...',
+			),
+			'searchPlaceholder' => array(
+				'type' => 'string',
+				'default' => 'Search options...',
+			),
+			'emptyText' => array(
+				'type' => 'string',
+				'default' => 'No results found.',
+			),
+			'source' => array(
+				'type' => 'string',
+				'default' => 'custom',
+				'enum' => array('custom', 'category', 'post_tag'),
+			),
+			'navigateOnSelect' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'fieldName' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'items' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'label' => 'Documentation',
+						'value' => 'docs',
+						'url' => '#docs',
+					), array(
+						'label' => 'Components',
+						'value' => 'components',
+						'url' => '#components',
+					), array(
+						'label' => 'Themes',
+						'value' => 'themes',
+						'url' => '#themes',
+					), array(
+						'label' => 'Examples',
+						'value' => 'examples',
+						'url' => '#examples',
+					)),
+			),
+		),
+		'supports' => array(
+			'html' => false,
+			'spacing' => array(
+				'margin' => true,
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'comparison-table' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1137,73 +1284,46 @@ return array(
 		'description' => 'Responsive feature comparison matrix with check/cross indicators.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'columns' => array(
 				'type' => 'array',
-				'default' => array(
-					'Feature',
-					'Starter',
-					'Pro'
-				)
+				'default' => array('Feature', 'Starter', 'Pro'),
 			),
 			'rows' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
-						'Custom domains',
-						'yes',
-						'yes'
-					),
-					array(
-						'Team roles',
-						'no',
-						'yes'
-					),
-					array(
-						'Priority support',
-						'no',
-						'yes'
-					)
-				)
-			)
+				'default' => array(array('Custom domains', 'yes', 'yes'), array('Team roles', 'no', 'yes'), array('Priority support', 'no', 'yes')),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Standard',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'compact',
-				'label' => 'Compact'
-			),
-			array(
+				'label' => 'Compact',
+			), array(
 				'name' => 'highlighted',
-				'label' => 'Highlighted Plan'
-			)
-		),
-		'style' => 'file:./style.css'
+				'label' => 'Highlighted Plan',
+			)),
+		'style' => 'file:./style.css',
 	),
 	'content-toggle' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1214,61 +1334,53 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'controls-repeat',
 		'description' => 'Accessible two-state ARIA switch toggling between two content panels (e.g. Monthly/Annual, Personal/Team).',
-		'keywords' => array(
-			'toggle',
-			'switch',
-			'content toggle',
-			'compare',
-			'monthly yearly'
-		),
+		'keywords' => array('toggle', 'switch', 'content toggle', 'compare', 'monthly yearly'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'labelA' => array(
 				'type' => 'string',
-				'default' => 'Monthly'
+				'default' => 'Monthly',
 			),
 			'labelB' => array(
 				'type' => 'string',
-				'default' => 'Annual'
+				'default' => 'Annual',
 			),
 			'badgeB' => array(
 				'type' => 'string',
-				'default' => 'Save 20%'
+				'default' => 'Save 20%',
 			),
 			'headingA' => array(
 				'type' => 'string',
-				'default' => 'Flexible Monthly Access'
+				'default' => 'Flexible Monthly Access',
 			),
 			'contentA' => array(
 				'type' => 'string',
-				'default' => 'Pay month-to-month with zero long-term commitment and cancel anytime.'
+				'default' => 'Pay month-to-month with zero long-term commitment and cancel anytime.',
 			),
 			'headingB' => array(
 				'type' => 'string',
-				'default' => 'Annual Plan — 2 Months Free'
+				'default' => 'Annual Plan — 2 Months Free',
 			),
 			'contentB' => array(
 				'type' => 'string',
-				'default' => 'Lock in annual pricing, priority support, and 20% savings across your team.'
+				'default' => 'Lock in annual pricing, priority support, and 20% savings across your team.',
 			),
 			'defaultB' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'countdown' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1284,47 +1396,47 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'mode' => array(
 				'type' => 'string',
-				'default' => 'evergreen'
+				'default' => 'evergreen',
 			),
 			'targetDate' => array(
 				'type' => 'string',
-				'default' => '2027-01-01T00:00:00Z'
+				'default' => '2027-01-01T00:00:00Z',
 			),
 			'evergreenHours' => array(
 				'type' => 'number',
-				'default' => 48
+				'default' => 48,
 			),
 			'expiryAction' => array(
 				'type' => 'string',
-				'default' => 'message'
+				'default' => 'message',
 			),
 			'expiryMessage' => array(
 				'type' => 'string',
-				'default' => 'This offer has ended.'
+				'default' => 'This offer has ended.',
 			),
 			'redirectUrl' => array(
 				'type' => 'string',
-				'default' => ''
-			)
+				'default' => '',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'counter' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1340,51 +1452,51 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'target' => array(
 				'type' => 'number',
-				'default' => 100
+				'default' => 100,
 			),
 			'prefix' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'suffix' => array(
 				'type' => 'string',
-				'default' => '/100'
+				'default' => '/100',
 			),
 			'decimals' => array(
 				'type' => 'number',
-				'default' => 0
+				'default' => 0,
 			),
 			'label' => array(
 				'type' => 'string',
-				'default' => 'Lighthouse Performance Score'
+				'default' => 'Lighthouse Performance Score',
 			),
 			'visualMode' => array(
 				'type' => 'string',
-				'default' => 'ring'
+				'default' => 'ring',
 			),
 			'progressPct' => array(
 				'type' => 'number',
-				'default' => 100
-			)
+				'default' => 100,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'coupon-card' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1395,58 +1507,49 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'tickets-alt',
 		'description' => 'Dashed promo deal card with discount badge, expiry notice, CTA link, and 1-click copyable coupon code.',
-		'keywords' => array(
-			'coupon',
-			'promo',
-			'discount',
-			'voucher',
-			'deal',
-			'copy code'
-		),
+		'keywords' => array('coupon', 'promo', 'discount', 'voucher', 'deal', 'copy code'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'badge' => array(
 				'type' => 'string',
-				'default' => '25% OFF'
+				'default' => '25% OFF',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Spring Launch Discount'
+				'default' => 'Spring Launch Discount',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Apply this promo code at checkout to save 25% on all annual plans.'
+				'default' => 'Apply this promo code at checkout to save 25% on all annual plans.',
 			),
 			'code' => array(
 				'type' => 'string',
-				'default' => 'SHADCN25'
+				'default' => 'SHADCN25',
 			),
 			'expiry' => array(
 				'type' => 'string',
-				'default' => 'Valid through Dec 31'
+				'default' => 'Valid through Dec 31',
 			),
 			'ctaLabel' => array(
 				'type' => 'string',
-				'default' => 'Redeem Offer'
+				'default' => 'Redeem Offer',
 			),
 			'ctaUrl' => array(
 				'type' => 'string',
-				'default' => '#'
-			)
+				'default' => '#',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'cta' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1459,85 +1562,77 @@ return array(
 		'description' => 'Zero-JS conversion CTA banner with eyebrow badge, headline, copy, and dual actions.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'eyebrow' => array(
 				'type' => 'string',
-				'default' => 'Ready to ship?'
+				'default' => 'Ready to ship?',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Build with Shadcn WP today'
+				'default' => 'Build with Shadcn WP today',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Zero frontend React overhead. Fast, lightweight performance out of the box.'
+				'default' => 'Zero frontend React overhead. Fast, lightweight performance out of the box.',
 			),
 			'primaryLabel' => array(
 				'type' => 'string',
-				'default' => 'Get Started'
+				'default' => 'Get Started',
 			),
 			'primaryUrl' => array(
 				'type' => 'string',
-				'default' => '#'
+				'default' => '#',
 			),
 			'secondaryLabel' => array(
 				'type' => 'string',
-				'default' => 'Documentation'
+				'default' => 'Documentation',
 			),
 			'secondaryUrl' => array(
 				'type' => 'string',
-				'default' => '#'
+				'default' => '#',
 			),
 			'layout' => array(
 				'type' => 'string',
-				'default' => 'split'
+				'default' => 'split',
 			),
 			'surface' => array(
 				'type' => 'string',
-				'default' => 'card'
-			)
+				'default' => 'card',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Card',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'split',
-				'label' => 'Split'
-			),
-			array(
+				'label' => 'Split',
+			), array(
 				'name' => 'banner',
-				'label' => 'Slim Banner'
-			),
-			array(
+				'label' => 'Slim Banner',
+			), array(
 				'name' => 'glass',
-				'label' => 'Glass'
-			)
-		),
-		'style' => 'file:./style.css'
+				'label' => 'Glass',
+			)),
+		'style' => 'file:./style.css',
 	),
 	'data-table' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1550,78 +1645,111 @@ return array(
 		'description' => 'Structured shadcn Data Table with optional live search filter, clickable column sorting, and sticky header.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'headers' => array(
 				'type' => 'array',
-				'default' => array(
-					'Block',
-					'Category',
-					'JS Payload',
-					'Status'
-				)
+				'default' => array('Block', 'Category', 'JS Payload', 'Status'),
 			),
 			'rows' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
-						'Section',
-						'Layout',
-						'0 KB',
-						'Stable'
-					),
-					array(
-						'Query Grid',
-						'Dynamic',
-						'0.83 KB',
-						'Stable'
-					),
-					array(
-						'Form Builder',
-						'Forms',
-						'0.82 KB',
-						'Stable'
-					)
-				)
+				'default' => array(array('Section', 'Layout', '0 KB', 'Stable'), array('Query Grid', 'Dynamic', '0.83 KB', 'Stable'), array('Form Builder', 'Forms', '0.82 KB', 'Stable')),
 			),
 			'searchable' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'sortable' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'striped' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'stickyHeader' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+	),
+	'date-picker' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/date-picker',
+		'version' => '1.0.0',
+		'title' => 'Date Picker',
+		'category' => 'shadcn-blocks',
+		'icon' => 'calendar-alt',
+		'description' => 'Popover calendar single-date or date-range picker synced to an ISO form input with zero React.',
+		'keywords' => array('date', 'picker', 'calendar', 'range', 'input', 'booking', 'schedule'),
+		'textdomain' => 'shadcn-blocks',
+		'attributes' => array(
+			'label' => array(
+				'type' => 'string',
+				'default' => 'Pick a date',
+			),
+			'placeholder' => array(
+				'type' => 'string',
+				'default' => 'Select a date',
+			),
+			'mode' => array(
+				'type' => 'string',
+				'default' => 'single',
+				'enum' => array('single', 'range'),
+			),
+			'fieldName' => array(
+				'type' => 'string',
+				'default' => 'selected_date',
+			),
+			'defaultValue' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'minDate' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'maxDate' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'weekStartsOn' => array(
+				'type' => 'number',
+				'default' => 0,
+			),
+			'helperText' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+		),
+		'supports' => array(
+			'html' => false,
+			'spacing' => array(
+				'margin' => true,
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'drawer' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1632,56 +1760,49 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'align-pull-right',
 		'description' => 'Accessible slide-over sheet/drawer using native HTML dialog with InnerBlocks content and RTL-logical slide direction.',
-		'keywords' => array(
-			'drawer',
-			'sheet',
-			'offcanvas',
-			'sidebar',
-			'dialog',
-			'shadcn'
-		),
+		'keywords' => array('drawer', 'sheet', 'offcanvas', 'sidebar', 'dialog', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'triggerLabel' => array(
 				'type' => 'string',
-				'default' => 'Open Drawer'
+				'default' => 'Open Drawer',
 			),
 			'triggerVariant' => array(
 				'type' => 'string',
-				'default' => 'outline'
+				'default' => 'outline',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Panel Details'
+				'default' => 'Panel Details',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'side' => array(
 				'type' => 'string',
-				'default' => 'end'
-			)
+				'default' => 'end',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'dynamic-list' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1697,38 +1818,38 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'source' => array(
 				'type' => 'string',
-				'default' => 'categories'
+				'default' => 'categories',
 			),
 			'key' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'subKey' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'display' => array(
 				'type' => 'string',
-				'default' => 'badges'
-			)
+				'default' => 'badges',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'embed-lite' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1741,32 +1862,30 @@ return array(
 		'description' => 'Zero-overhead facade embed for YouTube/Vimeo that loads iframe bytes only when clicked.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'url' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'posterUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Play video'
-			)
+				'default' => 'Play video',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'empty-state' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1782,55 +1901,55 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'icon' => array(
 				'type' => 'string',
-				'default' => 'layers'
+				'default' => 'layers',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'No projects created yet'
+				'default' => 'No projects created yet',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Get started by creating your first Shadcn WP project or importing a starter pattern.'
+				'default' => 'Get started by creating your first Shadcn WP project or importing a starter pattern.',
 			),
 			'primaryLabel' => array(
 				'type' => 'string',
-				'default' => 'Create Project'
+				'default' => 'Create Project',
 			),
 			'primaryUrl' => array(
 				'type' => 'string',
-				'default' => '#'
+				'default' => '#',
 			),
 			'secondaryLabel' => array(
 				'type' => 'string',
-				'default' => 'Learn More'
+				'default' => 'Learn More',
 			),
 			'secondaryUrl' => array(
 				'type' => 'string',
-				'default' => '#'
+				'default' => '#',
 			),
 			'dashed' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'enhanced-text' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1846,43 +1965,43 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'content' => array(
 				'type' => 'string',
-				'default' => 'Shadcn WP Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript.'
+				'default' => 'Shadcn WP Blocks delivers crisp multi-column editorial typography, callout highlights, and drop caps without shipping a single kilobyte of frontend JavaScript.',
 			),
 			'columns' => array(
 				'type' => 'number',
-				'default' => 1
+				'default' => 1,
 			),
 			'columnRule' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'dropCap' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'plain'
-			)
+				'default' => 'plain',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'events' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1898,57 +2017,54 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'mode' => array(
 				'type' => 'string',
-				'default' => 'manual'
+				'default' => 'manual',
 			),
 			'icalUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'maxEvents' => array(
 				'type' => 'number',
-				'default' => 5
+				'default' => 5,
 			),
 			'enableSchema' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'date' => '2027-02-14',
 						'time' => '10:00 AM',
 						'title' => 'Shadcn WP v1.0 Community Summit',
 						'location' => 'San Francisco / Online',
-						'url' => '#'
-					),
-					array(
+						'url' => '#',
+					), array(
 						'date' => '2027-03-01',
 						'time' => '02:00 PM',
 						'title' => 'WordPress 7.2 Performance Workshop',
 						'location' => 'Live Stream',
-						'url' => '#'
-					)
-				)
-			)
+						'url' => '#',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'features' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -1961,145 +2077,141 @@ return array(
 		'description' => 'Zero-JS multi-column Features & Services Showcase grid with Lucide icons, badges, and action links.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'columns' => array(
 				'type' => 'number',
-				'default' => 3
+				'default' => 3,
 			),
 			'surface' => array(
 				'type' => 'string',
-				'default' => 'card'
+				'default' => 'card',
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'icon' => 'zap',
 						'badge' => 'Fast',
 						'title' => '0 KB Static Pages',
 						'description' => 'Zero React hydration overhead on public views.',
 						'linkLabel' => 'Learn more',
-						'linkUrl' => '#'
-					),
-					array(
+						'linkUrl' => '#',
+					), array(
 						'icon' => 'palette',
 						'badge' => 'Styles',
 						'title' => '6 Shadcn Presets',
 						'description' => 'Vega, Nova, Maia, Lyra, Mira, and Luma out of the box.',
 						'linkLabel' => 'Explore',
-						'linkUrl' => '#'
-					),
-					array(
+						'linkUrl' => '#',
+					), array(
 						'icon' => 'globe',
 						'badge' => 'i18n',
 						'title' => 'Native LTR & RTL',
 						'description' => 'Built on pure CSS Logical Properties.',
 						'linkLabel' => 'Read docs',
-						'linkUrl' => '#'
-					)
-				)
-			)
+						'linkUrl' => '#',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Card Grid',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'minimal',
-				'label' => 'Minimal'
-			),
-			array(
+				'label' => 'Minimal',
+			), array(
 				'name' => 'bento',
-				'label' => 'Bento'
-			)
-		),
-		'style' => 'file:./style.css'
+				'label' => 'Bento',
+			)),
+		'style' => 'file:./style.css',
 	),
 	'file-download' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'shadcn-blocks/file-download',
-		'version' => '0.9.2',
-		'title' => 'File Download Card',
+		'version' => '0.9.3',
+		'title' => 'File Download / Attachment',
 		'category' => 'shadcn-blocks',
 		'icon' => 'download',
-		'description' => 'Zero-JS shadcn file download card with file-type badge, size/version metadata, and native download CTA.',
-		'keywords' => array(
-			'download',
-			'file',
-			'pdf',
-			'attachment',
-			'brochure',
-			'asset'
-		),
+		'description' => 'Zero-JS shadcn Attachment & file download card with thumbnail preview, size/type metadata, and optional horizontal AttachmentGroup strip.',
+		'keywords' => array('download', 'file', 'pdf', 'attachment', 'brochure', 'asset'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'title' => array(
 				'type' => 'string',
-				'default' => '2026 Architecture Whitepaper'
+				'default' => '2026 Architecture Whitepaper',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Complete guide to modular block performance and Core Web Vitals.'
+				'default' => 'Complete guide to modular block performance and Core Web Vitals.',
 			),
 			'fileUrl' => array(
 				'type' => 'string',
-				'default' => '#'
+				'default' => '#',
+			),
+			'previewUrl' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'thumbnailUrl' => array(
+				'type' => 'string',
+				'default' => '',
 			),
 			'fileType' => array(
 				'type' => 'string',
-				'default' => 'PDF'
+				'default' => 'PDF',
 			),
 			'fileSize' => array(
 				'type' => 'string',
-				'default' => '2.4 MB'
+				'default' => '2.4 MB',
 			),
 			'version' => array(
 				'type' => 'string',
-				'default' => 'v2.0'
+				'default' => 'v2.0',
 			),
 			'buttonLabel' => array(
 				'type' => 'string',
-				'default' => 'Download'
-			)
+				'default' => 'Download',
+			),
+			'variant' => array(
+				'type' => 'string',
+				'default' => 'default',
+			),
+			'attachments' => array(
+				'type' => 'array',
+				'default' => array(),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'flip-card' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2110,57 +2222,51 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'image-flip-horizontal',
 		'description' => 'Zero-JS accessible 3D front/back flip card on hover or focus-within with reduced-motion cross-fade.',
-		'keywords' => array(
-			'flip',
-			'card',
-			'3d',
-			'hover',
-			'reveal'
-		),
+		'keywords' => array('flip', 'card', '3d', 'hover', 'reveal'),
 		'supports' => array(
 			'html' => false,
 			'spacing' => array(
-				'margin' => true
-			)
+				'margin' => true,
+			),
 		),
 		'attributes' => array(
 			'frontBadge' => array(
 				'type' => 'string',
-				'default' => 'Feature'
+				'default' => 'Feature',
 			),
 			'frontTitle' => array(
 				'type' => 'string',
-				'default' => 'Interactive Flip Card'
+				'default' => 'Interactive Flip Card',
 			),
 			'frontText' => array(
 				'type' => 'string',
-				'default' => 'Hover or focus to reveal details.'
+				'default' => 'Hover or focus to reveal details.',
 			),
 			'backTitle' => array(
 				'type' => 'string',
-				'default' => 'Zero JavaScript'
+				'default' => 'Zero JavaScript',
 			),
 			'backText' => array(
 				'type' => 'string',
-				'default' => 'Pure CSS 3D transform with accessible focus-within and reduced-motion cross-fade.'
+				'default' => 'Pure CSS 3D transform with accessible focus-within and reduced-motion cross-fade.',
 			),
 			'ctaLabel' => array(
 				'type' => 'string',
-				'default' => 'Learn More'
+				'default' => 'Learn More',
 			),
 			'ctaUrl' => array(
 				'type' => 'string',
-				'default' => '#'
+				'default' => '#',
 			),
 			'minHeight' => array(
 				'type' => 'number',
-				'default' => 240
-			)
+				'default' => 240,
+			),
 		),
 		'textdomain' => 'shadcn-blocks',
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'form' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2176,95 +2282,91 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'formId' => array(
 				'type' => 'string',
-				'default' => 'contact-form'
+				'default' => 'contact-form',
 			),
 			'fields' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'name' => 'name',
 						'label' => 'Full Name',
 						'type' => 'text',
-						'placeholder' => 'Jane Doe',
+						'placeholder' => 'Your name',
 						'required' => true,
 						'width' => 'half',
-						'options' => ''
-					),
-					array(
+						'options' => '',
+					), array(
 						'name' => 'email',
 						'label' => 'Email Address',
 						'type' => 'email',
 						'placeholder' => 'jane@example.com',
 						'required' => true,
 						'width' => 'half',
-						'options' => ''
-					),
-					array(
+						'options' => '',
+					), array(
 						'name' => 'message',
 						'label' => 'Message',
 						'type' => 'textarea',
 						'placeholder' => 'How can we help?',
 						'required' => true,
 						'width' => 'full',
-						'options' => ''
-					)
-				)
+						'options' => '',
+					)),
 			),
 			'submitLabel' => array(
 				'type' => 'string',
-				'default' => 'Send Message'
+				'default' => 'Send Message',
 			),
 			'successMessage' => array(
 				'type' => 'string',
-				'default' => 'Thanks! Your message has been received.'
+				'default' => 'Thanks! Your message has been received.',
 			),
 			'recipientEmail' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'webhookUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'redirectUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'saveEntry' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'autoRespond' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'autoRespondSubject' => array(
 				'type' => 'string',
-				'default' => 'We received your message'
+				'default' => 'We received your message',
 			),
 			'autoRespondMessage' => array(
 				'type' => 'string',
-				'default' => 'Thanks for contacting us. Our team will reply shortly.'
-			)
+				'default' => 'Thanks for contacting us. Our team will reply shortly.',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'gallery' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2277,47 +2379,44 @@ return array(
 		'description' => 'Grid, Masonry, Collage, Offset, Stacked, or Carousel gallery with optional native dialog Lightbox.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
-			)
+				'link' => true,
+			),
 		),
 		'attributes' => array(
 			'images' => array(
 				'type' => 'array',
-				'default' => array()
+				'default' => array(),
 			),
 			'layout' => array(
 				'type' => 'string',
-				'default' => 'grid'
+				'default' => 'grid',
 			),
 			'columns' => array(
 				'type' => 'number',
-				'default' => 3
+				'default' => 3,
 			),
 			'aspectRatio' => array(
 				'type' => 'string',
-				'default' => '4/3'
+				'default' => '4/3',
 			),
 			'enableLightbox' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'heading' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2330,67 +2429,63 @@ return array(
 		'description' => 'Semantic heading with eyebrow badge, gradient text, dynamic field binding, and optional typed strings.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'left',
-				'center',
-				'right'
-			),
+			'align' => array('left', 'center', 'right'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'tag' => array(
 				'type' => 'string',
-				'default' => 'h2'
+				'default' => 'h2',
 			),
 			'text' => array(
 				'type' => 'string',
-				'default' => 'Build modern interfaces faster'
+				'default' => 'Build modern interfaces faster',
 			),
 			'eyebrow' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'size' => array(
 				'type' => 'string',
-				'default' => 'lg'
+				'default' => 'lg',
 			),
 			'align' => array(
 				'type' => 'string',
-				'default' => 'start'
+				'default' => 'start',
 			),
 			'gradient' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'typedWords' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'dynamicSource' => array(
 				'type' => 'string',
-				'default' => 'none'
+				'default' => 'none',
 			),
 			'dynamicKey' => array(
 				'type' => 'string',
-				'default' => ''
-			)
+				'default' => '',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'horizontal-scroller' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2403,47 +2498,235 @@ return array(
 		'description' => 'Touch-friendly CSS scroll-snap horizontal track with optional prev/next arrows.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'itemWidth' => array(
 				'type' => 'string',
-				'default' => '18rem'
+				'default' => '18rem',
 			),
 			'gap' => array(
 				'type' => 'string',
-				'default' => '1rem'
+				'default' => '1rem',
 			),
 			'hideScrollbar' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showArrows' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+	),
+	'hotspot' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/hotspot',
+		'version' => '0.9.2',
+		'title' => 'Image Hotspots',
+		'category' => 'shadcn-blocks',
+		'icon' => 'location',
+		'description' => 'Responsive image with percentage-positioned pulsing pins and accessible popover callouts.',
+		'keywords' => array('hotspot', 'image', 'pin', 'tooltip', 'shoppable'),
+		'supports' => array(
+			'html' => false,
+			'align' => array('wide', 'full'),
+			'spacing' => array(
+				'margin' => true,
+			),
+		),
+		'attributes' => array(
+			'imageId' => array(
+				'type' => 'number',
+				'default' => 0,
+			),
+			'imageUrl' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'imageAlt' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'pins' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'x' => 30,
+						'y' => 40,
+						'title' => 'Feature Callout',
+						'description' => 'Highlight product details or UI elements.',
+						'url' => '',
+					), array(
+						'x' => 70,
+						'y' => 60,
+						'title' => 'Second Pin',
+						'description' => 'Click or press Escape to dismiss.',
+						'url' => '',
+					)),
+			),
+		),
+		'textdomain' => 'shadcn-blocks',
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
+	),
+	'hover-card' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/hover-card',
+		'version' => '0.6.0',
+		'title' => 'Hover Card',
+		'category' => 'shadcn-blocks',
+		'icon' => 'id-alt',
+		'description' => 'Zero-JS pure-CSS floating profile, post author, or WooCommerce product preview card on hover or keyboard focus.',
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+			'color' => array(
+				'background' => true,
+				'text' => true,
+				'link' => true,
+			),
+			'typography' => array(
+				'fontSize' => true,
+				'lineHeight' => true,
+			),
+		),
+		'attributes' => array(
+			'source' => array(
+				'type' => 'string',
+				'default' => 'custom',
+			),
+			'triggerVariant' => array(
+				'type' => 'string',
+				'default' => 'link',
+			),
+			'triggerLabel' => array(
+				'type' => 'string',
+				'default' => '@shadcn-wp',
+			),
+			'triggerUrl' => array(
+				'type' => 'string',
+				'default' => '#',
+			),
+			'title' => array(
+				'type' => 'string',
+				'default' => 'Shadcn WP',
+			),
+			'badge' => array(
+				'type' => 'string',
+				'default' => 'v0.9',
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => 'High-performance WordPress block suite built on CSS Logical Properties.',
+			),
+			'footerMeta' => array(
+				'type' => 'string',
+				'default' => '101 Blocks · 0 KB React',
+			),
+			'avatarUrl' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'align' => array(
+				'type' => 'string',
+				'default' => 'start',
+			),
+			'side' => array(
+				'type' => 'string',
+				'default' => 'bottom',
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'render' => 'file:./render.php',
+		'style' => 'file:./style.css',
+	),
+	'howto-schema' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/howto-schema',
+		'version' => '0.9.2',
+		'title' => 'How-To Guide & Schema',
+		'category' => 'shadcn-blocks',
+		'icon' => 'editor-ol',
+		'description' => 'Zero-JS step-by-step How-To guide with total time, cost, supplies chips, and automatic HowTo JSON-LD schema.',
+		'keywords' => array('howto', 'how to', 'guide', 'tutorial', 'schema', 'instructions'),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array('wide'),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+		),
+		'attributes' => array(
+			'title' => array(
+				'type' => 'string',
+				'default' => 'How to Optimize WordPress Core Web Vitals',
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => 'Follow these steps to achieve sub-second LCP and zero layout shift.',
+			),
+			'totalTime' => array(
+				'type' => 'string',
+				'default' => '15 mins',
+			),
+			'isoTime' => array(
+				'type' => 'string',
+				'default' => 'PT15M',
+			),
+			'estimatedCost' => array(
+				'type' => 'string',
+				'default' => '$0',
+			),
+			'supplies' => array(
+				'type' => 'array',
+				'default' => array('WordPress 6.5+', 'Shadcn Blocks Plugin'),
+			),
+			'steps' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'title' => 'Disable unused blocks',
+						'text' => 'Open the Block Manager and turn off any blocks your site does not use.',
+					), array(
+						'title' => 'Enable LCP priority',
+						'text' => 'Toggle Priority / Above-the-fold (LCP) on your hero image block.',
+					)),
+			),
+			'enableSchema' => array(
+				'type' => 'boolean',
+				'default' => false,
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'html-sitemap' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2456,237 +2739,28 @@ return array(
 		'attributes' => array(
 			'showPages' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showPosts' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showCategories' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'maxPosts' => array(
 				'type' => 'number',
-				'default' => 50
-			)
+				'default' => 50,
+			),
 		),
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			)
+			'align' => array('wide', 'full'),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'textdomain' => 'shadcn-blocks'
-	),
-	'hotspot' => array(
-		'$schema' => 'https://schemas.wp.org/trunk/block.json',
-		'apiVersion' => 3,
-		'name' => 'shadcn-blocks/hotspot',
-		'version' => '0.9.2',
-		'title' => 'Image Hotspots',
-		'category' => 'shadcn-blocks',
-		'icon' => 'location',
-		'description' => 'Responsive image with percentage-positioned pulsing pins and accessible popover callouts.',
-		'keywords' => array(
-			'hotspot',
-			'image',
-			'pin',
-			'tooltip',
-			'shoppable'
-		),
-		'supports' => array(
-			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
-			'spacing' => array(
-				'margin' => true
-			)
-		),
-		'attributes' => array(
-			'imageId' => array(
-				'type' => 'number',
-				'default' => 0
-			),
-			'imageUrl' => array(
-				'type' => 'string',
-				'default' => ''
-			),
-			'imageAlt' => array(
-				'type' => 'string',
-				'default' => ''
-			),
-			'pins' => array(
-				'type' => 'array',
-				'default' => array(
-					array(
-						'x' => 30,
-						'y' => 40,
-						'title' => 'Feature Callout',
-						'description' => 'Highlight product details or UI elements.',
-						'url' => ''
-					),
-					array(
-						'x' => 70,
-						'y' => 60,
-						'title' => 'Second Pin',
-						'description' => 'Click or press Escape to dismiss.',
-						'url' => ''
-					)
-				)
-			)
-		),
 		'textdomain' => 'shadcn-blocks',
-		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
-	),
-	'hover-card' => array(
-		'$schema' => 'https://schemas.wp.org/trunk/block.json',
-		'apiVersion' => 3,
-		'name' => 'shadcn-blocks/hover-card',
-		'version' => '0.5.0',
-		'title' => 'Hover Card',
-		'category' => 'shadcn-blocks',
-		'icon' => 'id-alt',
-		'description' => 'Zero-JS pure-CSS floating profile/link preview card on hover or keyboard focus.',
-		'supports' => array(
-			'html' => false,
-			'anchor' => true,
-			'spacing' => array(
-				'margin' => true,
-				'padding' => true
-			),
-			'color' => array(
-				'background' => true,
-				'text' => true,
-				'link' => true
-			),
-			'typography' => array(
-				'fontSize' => true,
-				'lineHeight' => true
-			)
-		),
-		'attributes' => array(
-			'triggerLabel' => array(
-				'type' => 'string',
-				'default' => '@shadcn-wp'
-			),
-			'triggerUrl' => array(
-				'type' => 'string',
-				'default' => '#'
-			),
-			'title' => array(
-				'type' => 'string',
-				'default' => 'Shadcn WP'
-			),
-			'badge' => array(
-				'type' => 'string',
-				'default' => 'v0.7'
-			),
-			'description' => array(
-				'type' => 'string',
-				'default' => 'High-performance WordPress block suite built on CSS Logical Properties.'
-			),
-			'footerMeta' => array(
-				'type' => 'string',
-				'default' => '48 Blocks · 0 KB React'
-			),
-			'avatarUrl' => array(
-				'type' => 'string',
-				'default' => ''
-			),
-			'align' => array(
-				'type' => 'string',
-				'default' => 'start'
-			)
-		),
-		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
-	),
-	'howto-schema' => array(
-		'$schema' => 'https://schemas.wp.org/trunk/block.json',
-		'apiVersion' => 3,
-		'name' => 'shadcn-blocks/howto-schema',
-		'version' => '0.9.2',
-		'title' => 'How-To Guide & Schema',
-		'category' => 'shadcn-blocks',
-		'icon' => 'editor-ol',
-		'description' => 'Zero-JS step-by-step How-To guide with total time, cost, supplies chips, and automatic HowTo JSON-LD schema.',
-		'keywords' => array(
-			'howto',
-			'how to',
-			'guide',
-			'tutorial',
-			'schema',
-			'instructions'
-		),
-		'supports' => array(
-			'html' => false,
-			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
-			'spacing' => array(
-				'margin' => true,
-				'padding' => true
-			)
-		),
-		'attributes' => array(
-			'title' => array(
-				'type' => 'string',
-				'default' => 'How to Optimize WordPress Core Web Vitals'
-			),
-			'description' => array(
-				'type' => 'string',
-				'default' => 'Follow these steps to achieve sub-second LCP and zero layout shift.'
-			),
-			'totalTime' => array(
-				'type' => 'string',
-				'default' => '15 mins'
-			),
-			'isoTime' => array(
-				'type' => 'string',
-				'default' => 'PT15M'
-			),
-			'estimatedCost' => array(
-				'type' => 'string',
-				'default' => '$0'
-			),
-			'supplies' => array(
-				'type' => 'array',
-				'default' => array(
-					'WordPress 6.5+',
-					'Shadcn Blocks Plugin'
-				)
-			),
-			'steps' => array(
-				'type' => 'array',
-				'default' => array(
-					array(
-						'title' => 'Disable unused blocks',
-						'text' => 'Open the Block Manager and turn off any blocks your site does not use.'
-					),
-					array(
-						'title' => 'Enable LCP priority',
-						'text' => 'Toggle Priority / Above-the-fold (LCP) on your hero image block.'
-					)
-				)
-			),
-			'enableSchema' => array(
-				'type' => 'boolean',
-				'default' => false
-			)
-		),
-		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
 	),
 	'icon' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2702,59 +2776,59 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'icon' => array(
 				'type' => 'string',
-				'default' => 'sparkles'
+				'default' => 'sparkles',
 			),
 			'customSvg' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'shape' => array(
 				'type' => 'string',
-				'default' => 'rounded'
+				'default' => 'rounded',
 			),
 			'size' => array(
 				'type' => 'number',
-				'default' => 22
+				'default' => 22,
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Zero Runtime Overhead'
+				'default' => 'Zero Runtime Overhead',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Pure Shadcn CSS and inline SVGs with zero icon-font requests.'
+				'default' => 'Pure Shadcn CSS and inline SVGs with zero icon-font requests.',
 			),
 			'linkUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'cardMode' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'animation' => array(
 				'type' => 'string',
-				'default' => 'none'
-			)
+				'default' => 'none',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'icon-list' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2770,51 +2844,47 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'icon' => 'check-circle',
 						'text' => 'Zero React runtime on public pages',
-						'subtext' => ''
-					),
-					array(
+						'subtext' => '',
+					), array(
 						'icon' => 'check-circle',
 						'text' => '6 official shadcn/ui structural styles',
-						'subtext' => ''
-					),
-					array(
+						'subtext' => '',
+					), array(
 						'icon' => 'check-circle',
 						'text' => 'Native LTR & RTL logical CSS',
-						'subtext' => ''
-					)
-				)
+						'subtext' => '',
+					)),
 			),
 			'columns' => array(
 				'type' => 'number',
-				'default' => 1
+				'default' => 1,
 			),
 			'iconColor' => array(
 				'type' => 'string',
-				'default' => 'primary'
-			)
+				'default' => 'primary',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'image-overlay' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2830,55 +2900,120 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'imageUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'eyebrow' => array(
 				'type' => 'string',
-				'default' => 'Featured'
+				'default' => 'Featured',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Design Systems at Scale'
+				'default' => 'Design Systems at Scale',
 			),
 			'subtitle' => array(
 				'type' => 'string',
-				'default' => 'Zero runtime CSS tokens synced across WordPress.'
+				'default' => 'Zero runtime CSS tokens synced across WordPress.',
 			),
 			'linkUrl' => array(
 				'type' => 'string',
-				'default' => '#'
+				'default' => '#',
 			),
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'gradient'
+				'default' => 'gradient',
 			),
 			'aspectRatio' => array(
 				'type' => 'string',
-				'default' => '4/3'
+				'default' => '4/3',
 			),
 			'isLcp' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+	),
+	'item' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/item',
+		'version' => '0.9.3',
+		'title' => 'Item / Action Row',
+		'category' => 'shadcn-blocks',
+		'icon' => 'list-view',
+		'description' => 'Zero-JS universal shadcn Item row with media/icon/avatar, title, description, badge, and trailing action.',
+		'keywords' => array('item', 'row', 'list', 'action', 'link', 'shadcn'),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+			'color' => array(
+				'background' => true,
+				'text' => true,
+				'link' => true,
+			),
+			'typography' => array(
+				'fontSize' => true,
+				'lineHeight' => true,
+			),
+		),
+		'attributes' => array(
+			'variant' => array(
+				'type' => 'string',
+				'default' => 'outline',
+			),
+			'size' => array(
+				'type' => 'string',
+				'default' => 'md',
+			),
+			'divided' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'items' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'icon' => 'layers',
+						'avatarUrl' => '',
+						'title' => 'Design System Tokens',
+						'description' => 'OKLCH color tokens and 8 shadcn structural styles synced across WordPress.',
+						'badge' => 'v0.9',
+						'actionLabel' => 'Open',
+						'url' => '#',
+					), array(
+						'icon' => 'zap',
+						'avatarUrl' => '',
+						'title' => 'Zero Frontend React',
+						'description' => 'Server-rendered HTML with modular per-block CSS and deferred vanilla JS.',
+						'badge' => '0 KB',
+						'actionLabel' => 'Read',
+						'url' => '#',
+					)),
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'kbd' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2894,31 +3029,31 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'keys' => array(
 				'type' => 'string',
-				'default' => 'Cmd + K'
+				'default' => 'Cmd + K',
 			),
 			'label' => array(
 				'type' => 'string',
-				'default' => 'Open search'
-			)
+				'default' => 'Open search',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'login-form' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2934,42 +3069,42 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Sign in to your account'
+				'default' => 'Sign in to your account',
 			),
 			'subtitle' => array(
 				'type' => 'string',
-				'default' => 'Enter your WordPress credentials below.'
+				'default' => 'Enter your WordPress credentials below.',
 			),
 			'submitLabel' => array(
 				'type' => 'string',
-				'default' => 'Sign In'
+				'default' => 'Sign In',
 			),
 			'redirectUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'showLostPassword' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'logo-cloud' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -2982,59 +3117,50 @@ return array(
 		'description' => 'Zero-JS client logo grid or pure-CSS infinite marquee respecting prefers-reduced-motion.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
-			)
+				'link' => true,
+			),
 		),
 		'attributes' => array(
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Trusted by engineering teams worldwide'
+				'default' => 'Trusted by engineering teams worldwide',
 			),
 			'mode' => array(
 				'type' => 'string',
-				'default' => 'grid'
+				'default' => 'grid',
 			),
 			'logos' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
-						'name' => 'Acme Corp',
-						'url' => ''
-					),
-					array(
+				'default' => array(array(
+						'name' => 'Company name',
+						'url' => '',
+					), array(
 						'name' => 'Shadcn UI',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'name' => 'CloudGrid',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'name' => 'Vertex Labs',
-						'url' => ''
-					),
-					array(
+						'url' => '',
+					), array(
 						'name' => 'NovaStack',
-						'url' => ''
-					)
-				)
-			)
+						'url' => '',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'map' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3050,42 +3176,42 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'provider' => array(
 				'type' => 'string',
-				'default' => 'osm'
+				'default' => 'osm',
 			),
 			'query' => array(
 				'type' => 'string',
-				'default' => 'San Francisco, CA'
+				'default' => 'San Francisco, CA',
 			),
 			'lat' => array(
 				'type' => 'string',
-				'default' => '37.7749'
+				'default' => '37.7749',
 			),
 			'lng' => array(
 				'type' => 'string',
-				'default' => '-122.4194'
+				'default' => '-122.4194',
 			),
 			'zoom' => array(
 				'type' => 'number',
-				'default' => 13
+				'default' => 13,
 			),
 			'height' => array(
 				'type' => 'number',
-				'default' => 360
+				'default' => 360,
 			),
 			'facade' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'menu-list' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3098,61 +3224,119 @@ return array(
 		'description' => 'Zero-JS restaurant or service price menu with item descriptions, badges, and dotted price leaders.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'sectionTitle' => array(
 				'type' => 'string',
-				'default' => 'Signature Menu'
+				'default' => 'Signature Menu',
 			),
 			'columns' => array(
 				'type' => 'number',
-				'default' => 2
+				'default' => 2,
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'name' => 'Artisan Espresso',
 						'price' => '$4.50',
 						'description' => 'Single-origin Ethiopian roast with velvety crema.',
-						'badge' => 'Popular'
-					),
-					array(
+						'badge' => 'Popular',
+					), array(
 						'name' => 'Matcha Oat Latte',
 						'price' => '$6.00',
 						'description' => 'Ceremonial-grade Uji matcha whisked over oat milk.',
-						'badge' => 'Vegan'
-					),
-					array(
+						'badge' => 'Vegan',
+					), array(
 						'name' => 'Avocado Sourdough',
 						'price' => '$12.00',
 						'description' => 'Heirloom tomato, flaky sea salt, and chili oil.',
-						'badge' => ''
-					)
-				)
-			)
+						'badge' => '',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+	),
+	'navigation-menu' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/navigation-menu',
+		'version' => '0.9.3',
+		'title' => 'Navigation Menu',
+		'category' => 'shadcn-blocks',
+		'icon' => 'menu',
+		'description' => 'Standalone shadcn Navigation Menu bar with rich multi-column dropdown panels, keyboard navigation, and logical alignment.',
+		'keywords' => array('navigation', 'menu', 'mega menu', 'navbar', 'dropdown', 'shadcn'),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array('wide', 'full'),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+		),
+		'attributes' => array(
+			'align' => array(
+				'type' => 'string',
+				'default' => 'start',
+			),
+			'ariaLabel' => array(
+				'type' => 'string',
+				'default' => 'Main navigation',
+			),
+			'items' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'label' => 'Getting Started',
+						'url' => '',
+						'children' => array(array(
+								'title' => 'Introduction',
+								'description' => 'Zero-React shadcn components built for WordPress.',
+								'url' => '#intro',
+							), array(
+								'title' => 'Installation',
+								'description' => 'Activate and switch between 8 structural styles.',
+								'url' => '#install',
+							)),
+					), array(
+						'label' => 'Components',
+						'url' => '',
+						'children' => array(array(
+								'title' => 'Form Builder',
+								'description' => 'Accessible fields, validation, and CPT storage.',
+								'url' => '#form',
+							), array(
+								'title' => 'Data Table',
+								'description' => 'Sortable, searchable tables with sticky headers.',
+								'url' => '#table',
+							)),
+					), array(
+						'label' => 'Documentation',
+						'url' => '#docs',
+						'children' => array(),
+					)),
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'pagination' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3168,39 +3352,97 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'align' => array(
 				'type' => 'string',
-				'default' => 'center'
+				'default' => 'center',
 			),
 			'prevLabel' => array(
 				'type' => 'string',
-				'default' => 'Previous'
+				'default' => 'Previous',
 			),
 			'nextLabel' => array(
 				'type' => 'string',
-				'default' => 'Next'
+				'default' => 'Next',
 			),
 			'midSize' => array(
 				'type' => 'number',
-				'default' => 2
-			)
+				'default' => 2,
+			),
+			'compact' => array(
+				'type' => 'boolean',
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+	),
+	'popover' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/popover',
+		'version' => '1.0.0',
+		'title' => 'Popover',
+		'category' => 'shadcn-blocks',
+		'icon' => 'admin-comments',
+		'description' => 'Accessible shadcn click-triggered floating popover panel supporting InnerBlocks, logical placements, and Escape/outside-click dismiss.',
+		'keywords' => array('popover', 'floating', 'overlay', 'panel', 'dropdown', 'details'),
+		'textdomain' => 'shadcn-blocks',
+		'attributes' => array(
+			'triggerLabel' => array(
+				'type' => 'string',
+				'default' => 'Open Popover',
+			),
+			'triggerVariant' => array(
+				'type' => 'string',
+				'default' => 'outline',
+				'enum' => array('default', 'outline', 'secondary', 'ghost'),
+			),
+			'title' => array(
+				'type' => 'string',
+				'default' => 'Dimensions',
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => 'Set the dimensions for the layer.',
+			),
+			'side' => array(
+				'type' => 'string',
+				'default' => 'bottom',
+				'enum' => array('bottom', 'top', 'start', 'end'),
+			),
+			'align' => array(
+				'type' => 'string',
+				'default' => 'start',
+				'enum' => array('start', 'center', 'end'),
+			),
+			'width' => array(
+				'type' => 'string',
+				'default' => '20rem',
+			),
+		),
+		'supports' => array(
+			'html' => false,
+			'spacing' => array(
+				'margin' => true,
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'popup' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3216,54 +3458,54 @@ return array(
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'triggerType' => array(
 				'type' => 'string',
-				'default' => 'click'
+				'default' => 'click',
 			),
 			'buttonLabel' => array(
 				'type' => 'string',
-				'default' => 'Open Offer'
+				'default' => 'Open Offer',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Special Announcement'
+				'default' => 'Special Announcement',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Subscribe or claim your offer below.'
+				'default' => 'Subscribe or claim your offer below.',
 			),
 			'delayMs' => array(
 				'type' => 'number',
-				'default' => 3000
+				'default' => 3000,
 			),
 			'scrollPct' => array(
 				'type' => 'number',
-				'default' => 50
+				'default' => 50,
 			),
 			'frequencyHours' => array(
 				'type' => 'number',
-				'default' => 24
+				'default' => 24,
 			),
 			'maxWidth' => array(
 				'type' => 'string',
-				'default' => '32rem'
-			)
+				'default' => '32rem',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'post-navigation' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3274,45 +3516,37 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'leftright',
 		'description' => 'Zero-JS dynamic single-post Previous & Next article cards with RTL-aware arrows and optional featured thumbnails.',
-		'keywords' => array(
-			'post navigation',
-			'previous post',
-			'next post',
-			'article nav',
-			'single'
-		),
+		'keywords' => array('post navigation', 'previous post', 'next post', 'article nav', 'single'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'prevLabel' => array(
 				'type' => 'string',
-				'default' => 'Previous Article'
+				'default' => 'Previous Article',
 			),
 			'nextLabel' => array(
 				'type' => 'string',
-				'default' => 'Next Article'
+				'default' => 'Next Article',
 			),
 			'showThumb' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'inSameTerm' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'pricing-table' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3323,56 +3557,46 @@ return array(
 		'category' => 'shadcn-blocks',
 		'icon' => 'money-alt',
 		'description' => 'SaaS pricing cards with optional Monthly/Annual billing toggle, highlighted tier badge, feature checkmarks, and CTA buttons.',
-		'keywords' => array(
-			'pricing',
-			'plans',
-			'saas',
-			'tiers',
-			'shadcn'
-		),
+		'keywords' => array('pricing', 'plans', 'saas', 'tiers', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'showBillingToggle' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'monthlyLabel' => array(
 				'type' => 'string',
-				'default' => 'Monthly'
+				'default' => 'Monthly',
 			),
 			'annualLabel' => array(
 				'type' => 'string',
-				'default' => 'Annual'
+				'default' => 'Annual',
 			),
 			'annualBadge' => array(
 				'type' => 'string',
-				'default' => 'Save 20%'
+				'default' => 'Save 20%',
 			),
 			'plans' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'name' => 'Starter',
 						'description' => 'For personal sites and quick launches.',
 						'monthlyPrice' => '$0',
@@ -3385,9 +3609,8 @@ return array(
 8 Shadcn structural styles
 Zero frontend React',
 						'ctaLabel' => 'Get Started',
-						'ctaUrl' => '#'
-					),
-					array(
+						'ctaUrl' => '#',
+					), array(
 						'name' => 'Pro',
 						'description' => 'For agencies and high-converting stores.',
 						'monthlyPrice' => '$29',
@@ -3400,9 +3623,8 @@ Zero frontend React',
 Dynamic data & ACF bindings
 Priority support & updates',
 						'ctaLabel' => 'Start Free Trial',
-						'ctaUrl' => '#'
-					),
-					array(
+						'ctaUrl' => '#',
+					), array(
 						'name' => 'Enterprise',
 						'description' => 'Custom SLAs and multi-site governance.',
 						'monthlyPrice' => '$99',
@@ -3415,14 +3637,13 @@ Priority support & updates',
 Role-based design lock
 Dedicated engineering channel',
 						'ctaLabel' => 'Contact Sales',
-						'ctaUrl' => '#'
-					)
-				)
-			)
+						'ctaUrl' => '#',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'progress-bar' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3433,51 +3654,41 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'chart-bar',
 		'description' => 'Zero-JS multi-item horizontal progress and skill bars with semantic color tokens and ARIA progressbar.',
-		'keywords' => array(
-			'progress',
-			'bar',
-			'skill',
-			'meter',
-			'percentage'
-		),
+		'keywords' => array('progress', 'bar', 'skill', 'meter', 'percentage'),
 		'supports' => array(
 			'html' => false,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'primary'
+				'default' => 'primary',
 			),
 			'showPercent' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'label' => 'Core Web Vitals (LCP / INP / CLS)',
-						'value' => 99
-					),
-					array(
+						'value' => 99,
+					), array(
 						'label' => 'Accessibility (WCAG 2.2 AA)',
-						'value' => 96
-					),
-					array(
+						'value' => 96,
+					), array(
 						'label' => 'Modular Zero-Payload Architecture',
-						'value' => 100
-					)
-				)
-			)
+						'value' => 100,
+					)),
+			),
 		),
 		'textdomain' => 'shadcn-blocks',
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'pros-cons' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3488,72 +3699,57 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'thumbs-up',
 		'description' => 'Zero-JS editorial Pros & Cons review verdict card with score pill, CTA button, and optional Review JSON-LD.',
-		'keywords' => array(
-			'pros',
-			'cons',
-			'review',
-			'verdict',
-			'comparison',
-			'schema'
-		),
+		'keywords' => array('pros', 'cons', 'review', 'verdict', 'comparison', 'schema'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide'
-			),
+			'align' => array('wide'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Editorial Verdict'
+				'default' => 'Editorial Verdict',
 			),
 			'verdict' => array(
 				'type' => 'string',
-				'default' => 'Fast, modular, and zero-bloat for production WordPress sites.'
+				'default' => 'Fast, modular, and zero-bloat for production WordPress sites.',
 			),
 			'score' => array(
 				'type' => 'number',
-				'default' => 9.4
+				'default' => 9.4,
 			),
 			'pros' => array(
 				'type' => 'array',
-				'default' => array(
-					'Zero frontend React or jQuery runtime',
-					'Full LTR & RTL logical CSS support',
-					'Modular per-block CSS/JS loading'
-				)
+				'default' => array('Zero frontend React or jQuery runtime', 'Full LTR & RTL logical CSS support', 'Modular per-block CSS/JS loading'),
 			),
 			'cons' => array(
 				'type' => 'array',
-				'default' => array(
-					'Requires WordPress 6.5+ for full manifest speed'
-				)
+				'default' => array('Requires WordPress 6.5+ for full manifest speed'),
 			),
 			'ctaLabel' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'ctaUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'enableSchema' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'itemName' => array(
 				'type' => 'string',
-				'default' => ''
-			)
+				'default' => '',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'query-grid' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3566,95 +3762,238 @@ Dedicated engineering channel',
 		'description' => 'Zero-JS static post/CPT grid with optional live REST taxonomy filters and Load More pagination.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'postType' => array(
 				'type' => 'string',
-				'default' => 'post'
+				'default' => 'post',
 			),
 			'taxonomy' => array(
 				'type' => 'string',
-				'default' => 'category'
+				'default' => 'category',
 			),
 			'taxonomy2' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'showTax2' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'postsPerPage' => array(
 				'type' => 'number',
-				'default' => 6
+				'default' => 6,
 			),
 			'columns' => array(
 				'type' => 'number',
-				'default' => 3
+				'default' => 3,
 			),
 			'layout' => array(
 				'type' => 'string',
-				'default' => 'grid'
+				'default' => 'grid',
 			),
 			'showFilters' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showSearch' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'showSort' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'showCount' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'showLoadMore' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showPriceRange' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'showExcerpt' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showMeta' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'noResultsText' => array(
 				'type' => 'string',
-				'default' => 'No matching posts found.'
-			)
+				'default' => 'No matching posts found.',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+	),
+	'questionnaire' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/questionnaire',
+		'version' => '0.9.3',
+		'title' => 'Questionnaire / Multi-Step Quiz',
+		'category' => 'shadcn-blocks',
+		'icon' => 'forms',
+		'description' => 'Multi-step shadcn Questionnaire with single-choice, multiple-choice, freeform, skippable steps, progress bar, and WP REST form submission.',
+		'keywords' => array('questionnaire', 'quiz', 'survey', 'multi-step', 'wizard', 'shadcn'),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+			'color' => array(
+				'background' => true,
+				'text' => true,
+			),
+		),
+		'attributes' => array(
+			'formId' => array(
+				'type' => 'string',
+				'default' => 'questionnaire-1',
+			),
+			'submitLabel' => array(
+				'type' => 'string',
+				'default' => 'Finish & Submit',
+			),
+			'successMessage' => array(
+				'type' => 'string',
+				'default' => 'Thanks! Your responses have been saved.',
+			),
+			'showProgress' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'steps' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'name' => 'goal',
+						'title' => 'What are you building with WordPress?',
+						'description' => 'Choose the closest fit so we can tailor recommendations.',
+						'type' => 'single',
+						'options' => 'Marketing & Landing Pages, WooCommerce Store, Documentation & LMS, Editorial / Blog',
+						'skippable' => false,
+					), array(
+						'name' => 'priorities',
+						'title' => 'Which priorities matter most?',
+						'description' => 'Select all that apply, or skip this step.',
+						'type' => 'multi',
+						'options' => 'Core Web Vitals (0 KB React), RTL / Multilingual, WooCommerce Conversion, Custom Design Tokens',
+						'skippable' => true,
+					), array(
+						'name' => 'email',
+						'title' => 'Where should we send your tailored plan?',
+						'description' => 'Optional — leave blank if you prefer not to share.',
+						'type' => 'text',
+						'placeholder' => 'you@company.com',
+						'skippable' => true,
+					)),
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
+	),
+	'range-slider' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/range-slider',
+		'version' => '1.0.0',
+		'title' => 'Range Slider',
+		'category' => 'shadcn-blocks',
+		'icon' => 'leftright',
+		'description' => 'Shadcn single or dual-thumb range slider with live value readout and optional WooCommerce price filter integration.',
+		'keywords' => array('slider', 'range', 'price', 'filter', 'input', 'min', 'max', 'woocommerce'),
+		'textdomain' => 'shadcn-blocks',
+		'attributes' => array(
+			'label' => array(
+				'type' => 'string',
+				'default' => 'Price Range',
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'mode' => array(
+				'type' => 'string',
+				'default' => 'single',
+				'enum' => array('single', 'range'),
+			),
+			'min' => array(
+				'type' => 'number',
+				'default' => 0,
+			),
+			'max' => array(
+				'type' => 'number',
+				'default' => 100,
+			),
+			'step' => array(
+				'type' => 'number',
+				'default' => 1,
+			),
+			'value' => array(
+				'type' => 'number',
+				'default' => 50,
+			),
+			'valueMax' => array(
+				'type' => 'number',
+				'default' => 80,
+			),
+			'prefix' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'suffix' => array(
+				'type' => 'string',
+				'default' => '',
+			),
+			'fieldName' => array(
+				'type' => 'string',
+				'default' => 'range_value',
+			),
+			'wcPriceFilter' => array(
+				'type' => 'boolean',
+				'default' => false,
+			),
+			'applyLabel' => array(
+				'type' => 'string',
+				'default' => 'Apply Filter',
+			),
+		),
+		'supports' => array(
+			'html' => false,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'reading-progress' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3665,30 +4004,24 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'minus',
 		'description' => 'Zero-JS scroll-driven reading progress bar using native CSS animation-timeline: scroll().',
-		'keywords' => array(
-			'reading',
-			'progress',
-			'scroll',
-			'bar',
-			'shadcn'
-		),
+		'keywords' => array('reading', 'progress', 'scroll', 'bar', 'shadcn'),
 		'supports' => array(
 			'html' => false,
-			'anchor' => true
+			'anchor' => true,
 		),
 		'attributes' => array(
 			'height' => array(
 				'type' => 'number',
-				'default' => 3
+				'default' => 3,
 			),
 			'position' => array(
 				'type' => 'string',
-				'default' => 'top'
-			)
+				'default' => 'top',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'reading-time' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3699,46 +4032,40 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'clock',
 		'description' => 'Zero-JS dynamic WordPress post metadata bar showing estimated reading time, word count, date, and primary category.',
-		'keywords' => array(
-			'reading time',
-			'post meta',
-			'word count',
-			'date',
-			'byline'
-		),
+		'keywords' => array('reading time', 'post meta', 'word count', 'date', 'byline'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'wpm' => array(
 				'type' => 'number',
-				'default' => 220
+				'default' => 220,
 			),
 			'showWords' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showDate' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showUpdated' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'showCategory' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'register-form' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3754,42 +4081,42 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Create an account'
+				'default' => 'Create an account',
 			),
 			'subtitle' => array(
 				'type' => 'string',
-				'default' => 'Enter your details below to register.'
+				'default' => 'Enter your details below to register.',
 			),
 			'submitLabel' => array(
 				'type' => 'string',
-				'default' => 'Create Account'
+				'default' => 'Create Account',
 			),
 			'autoLogin' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'redirectUrl' => array(
 				'type' => 'string',
-				'default' => ''
-			)
+				'default' => '',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'row' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3802,98 +4129,156 @@ Dedicated engineering channel',
 		'description' => 'Zero-JS responsive CSS Grid row with custom column ratios and mobile stacking order.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'ratio' => array(
 				'type' => 'string',
-				'default' => 'equal-2'
+				'default' => 'equal-2',
 			),
 			'tabletCols' => array(
 				'type' => 'number',
-				'default' => 2
+				'default' => 2,
 			),
 			'mobileCols' => array(
 				'type' => 'number',
-				'default' => 1
+				'default' => 1,
 			),
 			'gap' => array(
 				'type' => 'string',
-				'default' => '1.5rem'
+				'default' => '1.5rem',
 			),
 			'alignItems' => array(
 				'type' => 'string',
-				'default' => 'stretch'
+				'default' => 'stretch',
 			),
 			'reverseMobile' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
-	'search' => array(
+	'scroll-area' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
-		'name' => 'shadcn-blocks/search',
-		'version' => '0.3.0',
-		'title' => 'Command Search',
+		'name' => 'shadcn-blocks/scroll-area',
+		'version' => '0.9.3',
+		'title' => 'Scroll Area',
 		'category' => 'shadcn-blocks',
-		'icon' => 'search',
-		'description' => 'Inline live search or Cmd+K command palette modal querying WordPress REST search.',
+		'icon' => 'scroll',
+		'description' => 'Zero-JS styled vertical or horizontal scrollable container with thin Shadcn scrollbars and optional edge fade.',
+		'keywords' => array('scroll', 'scroll area', 'overflow', 'pane', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+			),
+		),
+		'attributes' => array(
+			'orientation' => array(
+				'type' => 'string',
+				'default' => 'vertical',
+			),
+			'maxHeight' => array(
+				'type' => 'number',
+				'default' => 320,
+			),
+			'bordered' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'edgeFade' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'label' => array(
+				'type' => 'string',
+				'default' => 'Scrollable content',
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
+	),
+	'search' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/search',
+		'version' => '0.4.0',
+		'title' => 'Command Search & Input Group',
+		'category' => 'shadcn-blocks',
+		'icon' => 'search',
+		'description' => 'Shadcn Input Group inline live search (with optional scope filter) or Cmd+K command palette querying WordPress REST search.',
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+			'color' => array(
+				'background' => true,
+				'text' => true,
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'mode' => array(
 				'type' => 'string',
-				'default' => 'command'
+				'default' => 'command',
 			),
 			'placeholder' => array(
 				'type' => 'string',
-				'default' => 'Search documentation, posts...'
+				'default' => 'Search documentation, posts...',
 			),
 			'buttonLabel' => array(
 				'type' => 'string',
-				'default' => 'Search...'
-			)
+				'default' => 'Search...',
+			),
+			'showScope' => array(
+				'type' => 'boolean',
+				'default' => false,
+			),
+			'showShortcut' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'submitLabel' => array(
+				'type' => 'string',
+				'default' => '',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
+		'style' => 'file:./style.css',
 	),
 	'section' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3906,63 +4291,60 @@ Dedicated engineering channel',
 		'description' => 'Zero-JS Shadcn container with max-width, semantic surface, sticky mode, background overlay, and clickable link.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'maxWidth' => array(
 				'type' => 'string',
-				'default' => 'wide'
+				'default' => 'wide',
 			),
 			'surface' => array(
 				'type' => 'string',
-				'default' => 'transparent'
+				'default' => 'transparent',
 			),
 			'padding' => array(
 				'type' => 'string',
-				'default' => 'md'
+				'default' => 'md',
 			),
 			'sticky' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'stickyOffset' => array(
 				'type' => 'number',
-				'default' => 0
+				'default' => 0,
 			),
 			'clickableUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'bgImage' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'overlayOpacity' => array(
 				'type' => 'number',
-				'default' => 50
-			)
+				'default' => 50,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'shape-divider' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -3975,45 +4357,42 @@ Dedicated engineering channel',
 		'description' => 'Zero-JS multi-layer SVG section transition divider with semantic token colors.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'shape' => array(
 				'type' => 'string',
-				'default' => 'wave'
+				'default' => 'wave',
 			),
 			'layers' => array(
 				'type' => 'number',
-				'default' => 2
+				'default' => 2,
 			),
 			'height' => array(
 				'type' => 'number',
-				'default' => 72
+				'default' => 72,
 			),
 			'colorToken' => array(
 				'type' => 'string',
-				'default' => 'muted'
+				'default' => 'muted',
 			),
 			'flipX' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'flipY' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'show-more' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4029,39 +4408,121 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'collapsedHeight' => array(
 				'type' => 'number',
-				'default' => 160
+				'default' => 160,
 			),
 			'moreLabel' => array(
 				'type' => 'string',
-				'default' => 'Show more'
+				'default' => 'Show more',
 			),
 			'lessLabel' => array(
 				'type' => 'string',
-				'default' => 'Show less'
+				'default' => 'Show less',
 			),
 			'fadeMask' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+	),
+	'sidebar' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/sidebar',
+		'version' => '0.9.3',
+		'title' => 'Sidebar Navigation',
+		'category' => 'shadcn-blocks',
+		'icon' => 'align-pull-left',
+		'description' => 'Collapsible shadcn Sidebar navigation for docs, LMS courses, and account hubs with sticky rail and mobile drawer.',
+		'keywords' => array('sidebar', 'docs', 'navigation', 'menu', 'lms', 'shadcn'),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array('wide', 'full'),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => true,
+			),
+		),
+		'attributes' => array(
+			'title' => array(
+				'type' => 'string',
+				'default' => 'Documentation',
+			),
+			'side' => array(
+				'type' => 'string',
+				'default' => 'start',
+			),
+			'collapsible' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'sticky' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'mobileLabel' => array(
+				'type' => 'string',
+				'default' => 'Menu',
+			),
+			'groups' => array(
+				'type' => 'array',
+				'default' => array(array(
+						'heading' => 'Getting Started',
+						'open' => true,
+						'links' => array(array(
+								'label' => 'Introduction',
+								'url' => '#intro',
+								'badge' => '',
+								'active' => true,
+							), array(
+								'label' => 'Installation',
+								'url' => '#install',
+								'badge' => 'New',
+								'active' => false,
+							), array(
+								'label' => 'Theming & Styles',
+								'url' => '#theming',
+								'badge' => '',
+								'active' => false,
+							)),
+					), array(
+						'heading' => 'Components',
+						'open' => true,
+						'links' => array(array(
+								'label' => 'Accordion',
+								'url' => '#accordion',
+								'badge' => '',
+								'active' => false,
+							), array(
+								'label' => 'Form Builder',
+								'url' => '#form',
+								'badge' => '',
+								'active' => false,
+							)),
+					)),
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'skeleton' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4077,83 +4538,97 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'card'
+				'default' => 'card',
 			),
 			'lines' => array(
 				'type' => 'number',
-				'default' => 3
-			)
+				'default' => 3,
+			),
+			'animation' => array(
+				'type' => 'string',
+				'default' => 'pulse',
+			),
+			'columns' => array(
+				'type' => 'number',
+				'default' => 1,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'slider' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'shadcn-blocks/slider',
 		'version' => '0.3.0',
-		'title' => 'Content Slider',
+		'title' => 'Carousel / Content Slider',
 		'category' => 'shadcn-blocks',
 		'icon' => 'slides',
 		'description' => 'Accessible InnerBlocks slider with responsive slides-per-view, RTL arrows, swipe, and autoplay.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'slidesPerView' => array(
 				'type' => 'number',
-				'default' => 1
+				'default' => 1,
 			),
 			'gap' => array(
 				'type' => 'string',
-				'default' => '1rem'
+				'default' => '1rem',
 			),
 			'loop' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'autoplayMs' => array(
 				'type' => 'number',
-				'default' => 0
+				'default' => 0,
 			),
 			'showDots' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showArrows' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
+			'showCounter' => array(
+				'type' => 'boolean',
+				'default' => false,
+			),
+			'arrowPosition' => array(
+				'type' => 'string',
+				'default' => 'bottom',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+		'keywords' => array('carousel', 'slider', 'slides'),
 	),
 	'social-links' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4164,84 +4639,68 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'share',
 		'description' => 'Zero-JS Global & Persian social profile SVG links (X, Telegram, WhatsApp, Instagram, Bale, Eitaa, Aparat, Rubika, Soroush+, Gap, iGap, Virgool, etc.) synced with Customizer + Google Preferred Sources.',
-		'keywords' => array(
-			'social',
-			'social icons',
-			'profiles',
-			'follow',
-			'links',
-			'bale',
-			'eitaa',
-			'aparat',
-			'rubika',
-			'telegram',
-			'google preferred'
-		),
+		'keywords' => array('social', 'social icons', 'profiles', 'follow', 'links', 'bale', 'eitaa', 'aparat', 'rubika', 'telegram', 'google preferred'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'useCustomizer' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'links' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'network' => 'x',
 						'label' => 'X',
-						'url' => 'https://x.com'
-					),
-					array(
+						'url' => 'https://x.com',
+					), array(
 						'network' => 'linkedin',
 						'label' => 'LinkedIn',
-						'url' => 'https://linkedin.com'
-					),
-					array(
+						'url' => 'https://linkedin.com',
+					), array(
 						'network' => 'github',
 						'label' => 'GitHub',
-						'url' => 'https://github.com'
-					)
-				)
+						'url' => 'https://github.com',
+					)),
 			),
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'outline'
+				'default' => 'outline',
 			),
 			'iconSize' => array(
 				'type' => 'number',
-				'default' => 18
+				'default' => 18,
 			),
 			'showLabels' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'align' => array(
 				'type' => 'string',
-				'default' => 'start'
+				'default' => 'start',
 			),
 			'showGooglePreferred' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'googlePreferredUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'googlePreferredLabel' => array(
 				'type' => 'string',
-				'default' => ''
-			)
+				'default' => '',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'social-share' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4252,86 +4711,77 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'share',
 		'description' => 'Zero-tracking native share bar with inline SVGs for Global & Persian networks (X, Telegram, WhatsApp, Bale, Eitaa, Rubika, Soroush+, LinkedIn, Facebook, Reddit, Email), Copy Link, and Google Preferred Sources.',
-		'keywords' => array(
-			'share',
-			'social share',
-			'telegram',
-			'bale',
-			'eitaa',
-			'rubika',
-			'whatsapp',
-			'google preferred'
-		),
+		'keywords' => array('share', 'social share', 'telegram', 'bale', 'eitaa', 'rubika', 'whatsapp', 'google preferred'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'label' => array(
 				'type' => 'string',
-				'default' => 'Share:'
+				'default' => 'Share:',
 			),
 			'networks' => array(
 				'type' => 'string',
-				'default' => 'x,telegram,whatsapp,bale,eitaa,linkedin,email'
+				'default' => 'x,telegram,whatsapp,bale,eitaa,linkedin,email',
 			),
 			'variant' => array(
 				'type' => 'string',
-				'default' => 'outline'
+				'default' => 'outline',
 			),
 			'iconSize' => array(
 				'type' => 'number',
-				'default' => 16
+				'default' => 16,
 			),
 			'showLabels' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'align' => array(
 				'type' => 'string',
-				'default' => 'start'
+				'default' => 'start',
 			),
 			'showCopy' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showGooglePreferred' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'googlePreferredUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'googlePreferredLabel' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'showNativeShare' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'showPrint' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'spacer' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4344,29 +4794,75 @@ Dedicated engineering channel',
 		'description' => 'Zero-JS per-device vertical spacing block with optional hairline divider.',
 		'supports' => array(
 			'html' => false,
-			'anchor' => true
+			'anchor' => true,
 		),
 		'attributes' => array(
 			'desktopHeight' => array(
 				'type' => 'number',
-				'default' => 48
+				'default' => 48,
 			),
 			'tabletHeight' => array(
 				'type' => 'number',
-				'default' => 36
+				'default' => 36,
 			),
 			'mobileHeight' => array(
 				'type' => 'number',
-				'default' => 24
+				'default' => 24,
 			),
 			'showDivider' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
+	),
+	'spinner' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'shadcn-blocks/spinner',
+		'version' => '1.0.0',
+		'title' => 'Spinner',
+		'category' => 'shadcn-blocks',
+		'icon' => 'update',
+		'description' => 'Zero-JS accessible shadcn loading spinner with size, label, and inline or badge layout variants.',
+		'keywords' => array('spinner', 'loading', 'loader', 'progress', 'status', 'indicator'),
+		'textdomain' => 'shadcn-blocks',
+		'attributes' => array(
+			'size' => array(
+				'type' => 'string',
+				'default' => 'md',
+				'enum' => array('sm', 'md', 'lg', 'xl'),
+			),
+			'label' => array(
+				'type' => 'string',
+				'default' => 'Loading...',
+			),
+			'showLabel' => array(
+				'type' => 'boolean',
+				'default' => true,
+			),
+			'variant' => array(
+				'type' => 'string',
+				'default' => 'inline',
+				'enum' => array('inline', 'badge', 'card'),
+			),
+			'align' => array(
+				'type' => 'string',
+				'default' => 'start',
+				'enum' => array('start', 'center', 'end'),
+			),
+		),
+		'supports' => array(
+			'html' => false,
+			'spacing' => array(
+				'margin' => true,
+			),
+		),
+		'editorScript' => 'shadcn-blocks-editor-bundle',
+		'style' => 'file:./style.css',
+		'render' => 'file:./render.php',
 	),
 	'split-content' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4379,55 +4875,52 @@ Dedicated engineering channel',
 		'description' => 'Zero-JS two-panel aligned media and nested content block.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'mediaPosition' => array(
 				'type' => 'string',
-				'default' => 'start'
+				'default' => 'start',
 			),
 			'mediaUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'mediaAlt' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'aspectRatio' => array(
 				'type' => 'string',
-				'default' => '4/3'
+				'default' => '4/3',
 			),
 			'mobileMediaFirst' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'isLcp' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'star-rating' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4438,59 +4931,49 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'star-filled',
 		'description' => 'Zero-JS fractional SVG star rating badge with review count and optional AggregateRating JSON-LD schema.',
-		'keywords' => array(
-			'rating',
-			'stars',
-			'review',
-			'score',
-			'trust'
-		),
+		'keywords' => array('rating', 'stars', 'review', 'score', 'trust'),
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'left',
-				'center',
-				'right'
-			),
+			'align' => array('left', 'center', 'right'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'rating' => array(
 				'type' => 'number',
-				'default' => 4.9
+				'default' => 4.9,
 			),
 			'maxStars' => array(
 				'type' => 'number',
-				'default' => 5
+				'default' => 5,
 			),
 			'reviewCount' => array(
 				'type' => 'number',
-				'default' => 248
+				'default' => 248,
 			),
 			'label' => array(
 				'type' => 'string',
-				'default' => 'Rated 4.9/5 from 248 verified reviews'
+				'default' => 'Rated 4.9/5 from 248 verified reviews',
 			),
 			'itemName' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'enableSchema' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'size' => array(
 				'type' => 'string',
-				'default' => 'md'
-			)
+				'default' => 'md',
+			),
 		),
 		'textdomain' => 'shadcn-blocks',
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'steps' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4503,58 +4986,51 @@ Dedicated engineering channel',
 		'description' => 'Zero-JS horizontal or vertical numbered process steps and onboarding stepper.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'layout' => array(
 				'type' => 'string',
-				'default' => 'horizontal'
+				'default' => 'horizontal',
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'number' => '01',
 						'badge' => 'Install',
 						'title' => 'Activate Plugin',
-						'description' => 'Works alongside Shadcn theme or any WordPress block theme.'
-					),
-					array(
+						'description' => 'Works alongside Shadcn theme or any WordPress block theme.',
+					), array(
 						'number' => '02',
 						'badge' => 'Style',
 						'title' => 'Pick Shadcn Style',
-						'description' => 'Choose Vega, Nova, Maia, Lyra, Mira, or Luma globally or per block.'
-					),
-					array(
+						'description' => 'Choose Vega, Nova, Maia, Lyra, Mira, or Luma globally or per block.',
+					), array(
 						'number' => '03',
 						'badge' => 'Ship',
 						'title' => 'Fast & Lightweight',
-						'description' => 'Zero React frontend runtime and deferred vanilla JS.'
-					)
-				)
-			)
+						'description' => 'Zero React frontend runtime and deferred vanilla JS.',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'table-of-contents' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4570,39 +5046,39 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'title' => array(
 				'type' => 'string',
-				'default' => 'On This Page'
+				'default' => 'On This Page',
 			),
 			'maxDepth' => array(
 				'type' => 'number',
-				'default' => 3
+				'default' => 3,
 			),
 			'defaultOpen' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'scrollspy' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'tabs' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4613,77 +5089,61 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'table-row-before',
 		'description' => 'Accessible shadcn/ui tabs with keyboard navigation, RTL arrow support, and optional URL hash sync.',
-		'keywords' => array(
-			'tabs',
-			'switcher',
-			'panels',
-			'shadcn'
-		),
+		'keywords' => array('tabs', 'switcher', 'panels', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Segmented Pill',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'underline',
-				'label' => 'Underline'
-			),
-			array(
+				'label' => 'Underline',
+			), array(
 				'name' => 'vertical',
-				'label' => 'Vertical'
-			)
-		),
+				'label' => 'Vertical',
+			)),
 		'attributes' => array(
 			'syncHash' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'label' => 'Overview',
 						'slug' => 'overview',
-						'content' => 'Clean server-rendered tabs styled with Shadcn WP tokens.'
-					),
-					array(
+						'content' => 'Clean server-rendered tabs styled with Shadcn WP tokens.',
+					), array(
 						'label' => 'Features',
 						'slug' => 'features',
-						'content' => 'Full keyboard navigation with ArrowLeft, ArrowRight, Home, and End.'
-					),
-					array(
+						'content' => 'Full keyboard navigation with ArrowLeft, ArrowRight, Home, and End.',
+					), array(
 						'label' => 'Specs',
 						'slug' => 'specs',
-						'content' => 'Zero React on the frontend and native RTL support.'
-					)
-				)
-			)
+						'content' => 'Zero React on the frontend and native RTL support.',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'team-member' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4699,78 +5159,78 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'authorMode' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'name' => array(
 				'type' => 'string',
-				'default' => 'Ali Bakhtiari'
+				'default' => 'Ali Bakhtiari',
 			),
 			'role' => array(
 				'type' => 'string',
-				'default' => 'Design Systems Lead'
+				'default' => 'Design Systems Lead',
 			),
 			'bio' => array(
 				'type' => 'string',
-				'default' => 'Building zero-bloat WordPress experiences with Shadcn and logical CSS.'
+				'default' => 'Building zero-bloat WordPress experiences with Shadcn and logical CSS.',
 			),
 			'avatarUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'githubUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'twitterUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'linkedinUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'telegramUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'instagramUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'baleUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'eitaaUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'websiteUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'emailUrl' => array(
 				'type' => 'string',
-				'default' => ''
-			)
+				'default' => '',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'testimonial' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4783,72 +5243,62 @@ Dedicated engineering channel',
 		'description' => 'Zero-JS customer reviews grid or scroller with inline SVG star ratings and avatars.',
 		'supports' => array(
 			'html' => false,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'quote' => 'Switching to Shadcn gave us 100/100 mobile Lighthouse scores overnight.',
 						'author' => 'Maya Lin',
 						'role' => 'CTO, Vercelio',
 						'avatarUrl' => '',
-						'rating' => 5
-					),
-					array(
+						'rating' => 5,
+					), array(
 						'quote' => 'The 6 shadcn styles let us pivot from dense admin UI to spacious landing pages in one click.',
 						'author' => 'David Park',
 						'role' => 'Lead Designer',
 						'avatarUrl' => '',
-						'rating' => 5
-					)
-				)
+						'rating' => 5,
+					)),
 			),
 			'layout' => array(
 				'type' => 'string',
-				'default' => 'grid'
+				'default' => 'grid',
 			),
 			'columns' => array(
 				'type' => 'number',
-				'default' => 2
-			)
+				'default' => 2,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Card Grid',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'editorial',
-				'label' => 'Editorial Quote'
-			),
-			array(
+				'label' => 'Editorial Quote',
+			), array(
 				'name' => 'compact',
-				'label' => 'Compact Strip'
-			)
-		)
+				'label' => 'Compact Strip',
+			)),
 	),
 	'timeline' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4865,40 +5315,37 @@ Dedicated engineering channel',
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'date' => 'v0.1.0',
 						'badge' => 'Foundation',
 						'title' => 'Core Engine & 6 Shadcn Styles',
-						'description' => 'Released Vega, Nova, Maia, Lyra, Mira, and Luma structural styles with JIT CSS.'
-					),
-					array(
+						'description' => 'Released Vega, Nova, Maia, Lyra, Mira, and Luma structural styles with JIT CSS.',
+					), array(
 						'date' => 'v0.4.0',
 						'badge' => 'Complete',
 						'title' => '30 Zero-React Blocks & Abilities API',
-						'description' => 'Full Gutenberg suite with WP 7.2 Abilities, MCP JSON-RPC, and WP-CLI.'
-					)
-				)
-			)
+						'description' => 'Full Gutenberg suite with WP 7.2 Abilities, MCP JSON-RPC, and WP-CLI.',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'toast' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4914,47 +5361,47 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'triggerLabel' => array(
 				'type' => 'string',
-				'default' => 'Show Toast'
+				'default' => 'Show Toast',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Saved to library'
+				'default' => 'Saved to library',
 			),
 			'description' => array(
 				'type' => 'string',
-				'default' => 'Your Shadcn component changes are live.'
+				'default' => 'Your Shadcn component changes are live.',
 			),
 			'position' => array(
 				'type' => 'string',
-				'default' => 'bottom-end'
+				'default' => 'bottom-end',
 			),
 			'durationMs' => array(
 				'type' => 'number',
-				'default' => 4500
+				'default' => 4500,
 			),
 			'autoShow' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'toggle-group' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -4970,47 +5417,43 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'multi' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'showPanels' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'items' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'label' => 'Monthly',
-						'content' => 'Billed monthly with instant cancellation.'
-					),
-					array(
+						'content' => 'Billed monthly with instant cancellation.',
+					), array(
 						'label' => 'Yearly',
-						'content' => 'Save 20% with annual billing.'
-					),
-					array(
+						'content' => 'Save 20% with annual billing.',
+					), array(
 						'label' => 'Lifetime',
-						'content' => 'One-time license with lifetime updates.'
-					)
-				)
-			)
+						'content' => 'One-time license with lifetime updates.',
+					)),
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'tooltip' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -5026,35 +5469,35 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'triggerText' => array(
 				'type' => 'string',
-				'default' => 'Hover for details'
+				'default' => 'Hover for details',
 			),
 			'tooltipText' => array(
 				'type' => 'string',
-				'default' => 'Ships 0 KB of frontend JavaScript.'
+				'default' => 'Ships 0 KB of frontend JavaScript.',
 			),
 			'placement' => array(
 				'type' => 'string',
-				'default' => 'top'
-			)
+				'default' => 'top',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'trust-badges' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -5065,96 +5508,72 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'shield',
 		'description' => 'Zero-JS lazy-loaded Persian & commerce trust badges (eNamad, Samandehi, ZarinPal, Torob, Emalls, Digikala, Snapp! Pay, Shaparak, Zibal, IDPay, Ecunion) + Google Preferred Sources.',
-		'keywords' => array(
-			'trust',
-			'badges',
-			'enamad',
-			'samandehi',
-			'zarinpal',
-			'torob',
-			'emalls',
-			'digikala',
-			'snapppay',
-			'shaparak',
-			'zibal',
-			'idpay',
-			'ecunion',
-			'google preferred',
-			'اینماد',
-			'ساماندهی',
-			'زرین‌پال',
-			'ترب'
-		),
+		'keywords' => array('trust', 'badges', 'enamad', 'samandehi', 'zarinpal', 'torob', 'emalls', 'digikala', 'snapppay', 'shaparak', 'zibal', 'idpay', 'ecunion', 'google preferred', 'اینماد', 'ساماندهی', 'زرین‌پال', 'ترب'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'useCustomizer' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'badges' => array(
 				'type' => 'array',
-				'default' => array(
-					array(
+				'default' => array(array(
 						'badge' => 'enamad',
 						'label' => '',
 						'sub' => '',
 						'url' => '',
-						'image' => ''
-					),
-					array(
+						'image' => '',
+					), array(
 						'badge' => 'samandehi',
 						'label' => '',
 						'sub' => '',
 						'url' => '',
-						'image' => ''
-					),
-					array(
+						'image' => '',
+					), array(
 						'badge' => 'zarinpal',
 						'label' => '',
 						'sub' => '',
 						'url' => '',
-						'image' => ''
-					),
-					array(
+						'image' => '',
+					), array(
 						'badge' => 'torob',
 						'label' => '',
 						'sub' => '',
 						'url' => '',
-						'image' => ''
-					)
-				)
+						'image' => '',
+					)),
 			),
 			'layout' => array(
 				'type' => 'string',
-				'default' => 'cards'
+				'default' => 'cards',
 			),
 			'align' => array(
 				'type' => 'string',
-				'default' => 'start'
+				'default' => 'start',
 			),
 			'grayscale' => array(
 				'type' => 'boolean',
-				'default' => false
+				'default' => false,
 			),
 			'showSub' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showGooglePreferred' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'video-popup' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -5170,43 +5589,43 @@ Dedicated engineering channel',
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
 		'attributes' => array(
 			'videoUrl' => array(
 				'type' => 'string',
-				'default' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+				'default' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
 			),
 			'posterUrl' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'aspectRatio' => array(
 				'type' => 'string',
-				'default' => '16/9'
+				'default' => '16/9',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Watch Product Demo'
+				'default' => 'Watch Product Demo',
 			),
 			'enableSchema' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'render' => 'file:./render.php',
-		'style' => 'file:./style.css'
+		'style' => 'file:./style.css',
 	),
 	'wc-category-showcase' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -5217,71 +5636,59 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'category',
 		'description' => 'Zero-JS responsive WooCommerce product categories grid with thumbnails, product counts, and Shadcn style variations.',
-		'keywords' => array(
-			'woocommerce',
-			'categories',
-			'taxonomy',
-			'shop',
-			'shadcn'
-		),
+		'keywords' => array('woocommerce', 'categories', 'taxonomy', 'shop', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Card Grid',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'pills',
-				'label' => 'Pill Strip'
-			)
-		),
+				'label' => 'Pill Strip',
+			)),
 		'attributes' => array(
 			'columns' => array(
 				'type' => 'number',
-				'default' => 4
+				'default' => 4,
 			),
 			'limit' => array(
 				'type' => 'number',
-				'default' => 8
+				'default' => 8,
 			),
 			'hideEmpty' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showCount' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'parentOnly' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'wc-free-shipping-bar' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -5292,42 +5699,36 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'awards',
 		'description' => 'Zero-JS WooCommerce free-shipping threshold progress bar computed from the live cart subtotal.',
-		'keywords' => array(
-			'woocommerce',
-			'shipping',
-			'progress',
-			'cart',
-			'shadcn'
-		),
+		'keywords' => array('woocommerce', 'shipping', 'progress', 'cart', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
-				'text' => true
-			)
+				'text' => true,
+			),
 		),
 		'attributes' => array(
 			'threshold' => array(
 				'type' => 'number',
-				'default' => 100
+				'default' => 100,
 			),
 			'remainingText' => array(
 				'type' => 'string',
-				'default' => 'Add {amount} more to unlock Free Shipping!'
+				'default' => 'Add {amount} more to unlock Free Shipping!',
 			),
 			'unlockedText' => array(
 				'type' => 'string',
-				'default' => 'You have unlocked Free Shipping!'
-			)
+				'default' => 'You have unlocked Free Shipping!',
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'wc-mini-cart' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -5338,47 +5739,41 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'cart',
 		'description' => 'Zero-React slide-over WooCommerce cart drawer powered by native dialog and Store API with free-shipping meter.',
-		'keywords' => array(
-			'woocommerce',
-			'cart',
-			'mini-cart',
-			'drawer',
-			'shadcn'
-		),
+		'keywords' => array('woocommerce', 'cart', 'mini-cart', 'drawer', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
+				'padding' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
-			)
+				'link' => true,
+			),
 		),
 		'attributes' => array(
 			'label' => array(
 				'type' => 'string',
-				'default' => 'Cart'
+				'default' => 'Cart',
 			),
 			'title' => array(
 				'type' => 'string',
-				'default' => 'Your Cart'
+				'default' => 'Your Cart',
 			),
 			'freeShippingThreshold' => array(
 				'type' => 'number',
-				'default' => 100
+				'default' => 100,
 			),
 			'autoOpenOnAdd' => array(
 				'type' => 'boolean',
-				'default' => true
-			)
+				'default' => true,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'wc-product-badges' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -5389,38 +5784,32 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'tag',
 		'description' => 'Zero-JS dynamic WooCommerce product badges (-XX% discount, Low Stock, New Arrival, Featured, Out of Stock).',
-		'keywords' => array(
-			'woocommerce',
-			'badge',
-			'sale',
-			'stock',
-			'shadcn'
-		),
+		'keywords' => array('woocommerce', 'badge', 'sale', 'stock', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
 			'spacing' => array(
 				'margin' => true,
-				'padding' => true
-			)
+				'padding' => true,
+			),
 		),
 		'attributes' => array(
 			'newDays' => array(
 				'type' => 'number',
-				'default' => 14
+				'default' => 14,
 			),
 			'lowStockThreshold' => array(
 				'type' => 'number',
-				'default' => 5
+				'default' => 5,
 			),
 			'maxBadges' => array(
 				'type' => 'number',
-				'default' => 3
-			)
+				'default' => 3,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
 	),
 	'wc-product-grid' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
@@ -5431,90 +5820,77 @@ Dedicated engineering channel',
 		'category' => 'shadcn-blocks',
 		'icon' => 'products',
 		'description' => 'Zero-React WooCommerce product grid with dynamic sale/stock/new badges, ratings, and optional Store API AJAX Add to Cart.',
-		'keywords' => array(
-			'woocommerce',
-			'products',
-			'shop',
-			'grid',
-			'shadcn'
-		),
+		'keywords' => array('woocommerce', 'products', 'shop', 'grid', 'shadcn'),
 		'supports' => array(
 			'html' => false,
 			'anchor' => true,
-			'align' => array(
-				'wide',
-				'full'
-			),
+			'align' => array('wide', 'full'),
 			'spacing' => array(
 				'margin' => true,
 				'padding' => true,
-				'blockGap' => true
+				'blockGap' => true,
 			),
 			'color' => array(
 				'background' => true,
 				'text' => true,
-				'link' => true
+				'link' => true,
 			),
 			'typography' => array(
 				'fontSize' => true,
-				'lineHeight' => true
-			)
+				'lineHeight' => true,
+			),
 		),
-		'styles' => array(
-			array(
+		'styles' => array(array(
 				'name' => 'default',
 				'label' => 'Card Grid',
-				'isDefault' => true
-			),
-			array(
+				'isDefault' => true,
+			), array(
 				'name' => 'minimal',
-				'label' => 'Minimal'
-			),
-			array(
+				'label' => 'Minimal',
+			), array(
 				'name' => 'compact',
-				'label' => 'Compact'
-			)
-		),
+				'label' => 'Compact',
+			)),
 		'attributes' => array(
 			'columns' => array(
 				'type' => 'number',
-				'default' => 3
+				'default' => 3,
 			),
 			'perPage' => array(
 				'type' => 'number',
-				'default' => 6
+				'default' => 6,
 			),
 			'source' => array(
 				'type' => 'string',
-				'default' => 'newest'
+				'default' => 'newest',
 			),
 			'category' => array(
 				'type' => 'string',
-				'default' => ''
+				'default' => '',
 			),
 			'showBadges' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showRating' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'showAddToCart' => array(
 				'type' => 'boolean',
-				'default' => true
+				'default' => true,
 			),
 			'aspectRatio' => array(
 				'type' => 'string',
-				'default' => '4/5'
+				'default' => '4/5',
 			),
 			'isLcp' => array(
 				'type' => 'boolean',
-				'default' => false
-			)
+				'default' => false,
+			),
 		),
 		'editorScript' => 'shadcn-blocks-editor-bundle',
 		'style' => 'file:./style.css',
-		'render' => 'file:./render.php'
-	)
+		'render' => 'file:./render.php',
+	),
 );

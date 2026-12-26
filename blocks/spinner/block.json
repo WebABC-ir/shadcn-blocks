@@ -1,0 +1,46 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/spinner",
+	"version": "1.0.0",
+	"title": "Spinner",
+	"category": "shadcn-blocks",
+	"icon": "update",
+	"description": "Zero-JS accessible shadcn loading spinner with size, label, and inline or badge layout variants.",
+	"keywords": [ "spinner", "loading", "loader", "progress", "status", "indicator" ],
+	"textdomain": "shadcn-blocks",
+	"attributes": {
+		"size": {
+			"type": "string",
+			"default": "md",
+			"enum": [ "sm", "md", "lg", "xl" ]
+		},
+		"label": {
+			"type": "string",
+			"default": "Loading..."
+		},
+		"showLabel": {
+			"type": "boolean",
+			"default": true
+		},
+		"variant": {
+			"type": "string",
+			"default": "inline",
+			"enum": [ "inline", "badge", "card" ]
+		},
+		"align": {
+			"type": "string",
+			"default": "start",
+			"enum": [ "start", "center", "end" ]
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

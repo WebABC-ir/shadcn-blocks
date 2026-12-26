@@ -1,0 +1,82 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/chart",
+	"version": "1.0.0",
+	"title": "Chart",
+	"category": "shadcn-blocks",
+	"icon": "chart-bar",
+	"description": "Server-rendered SVG bar, line, area, and donut charts styled with shadcn chart tokens and optional interactive tooltips.",
+	"keywords": [ "chart", "graph", "bar", "line", "area", "donut", "analytics", "data" ],
+	"textdomain": "shadcn-blocks",
+	"attributes": {
+		"chartType": {
+			"type": "string",
+			"default": "bar",
+			"enum": [ "bar", "line", "area", "donut" ]
+		},
+		"title": {
+			"type": "string",
+			"default": "Monthly Visitors"
+		},
+		"description": {
+			"type": "string",
+			"default": "January – June"
+		},
+		"unit": {
+			"type": "string",
+			"default": ""
+		},
+		"unitPosition": {
+			"type": "string",
+			"default": "suffix",
+			"enum": [ "prefix", "suffix" ]
+		},
+		"showLegend": {
+			"type": "boolean",
+			"default": true
+		},
+		"showGrid": {
+			"type": "boolean",
+			"default": true
+		},
+		"showValues": {
+			"type": "boolean",
+			"default": false
+		},
+		"height": {
+			"type": "number",
+			"default": 260
+		},
+		"data": {
+			"type": "array",
+			"default": [
+				{ "label": "Jan", "value": 186, "value2": 80 },
+				{ "label": "Feb", "value": 305, "value2": 200 },
+				{ "label": "Mar", "value": 237, "value2": 120 },
+				{ "label": "Apr", "value": 173, "value2": 190 },
+				{ "label": "May", "value": 209, "value2": 130 },
+				{ "label": "Jun", "value": 214, "value2": 140 }
+			]
+		},
+		"series1Label": {
+			"type": "string",
+			"default": "Desktop"
+		},
+		"series2Label": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

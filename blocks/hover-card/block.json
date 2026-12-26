@@ -2,11 +2,11 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "shadcn-blocks/hover-card",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "title": "Hover Card",
   "category": "shadcn-blocks",
   "icon": "id-alt",
-  "description": "Zero-JS pure-CSS floating profile/link preview card on hover or keyboard focus.",
+  "description": "Zero-JS pure-CSS floating profile, post author, or WooCommerce product preview card on hover or keyboard focus.",
   "supports": {
     "html": false,
     "anchor": true,
@@ -25,6 +25,14 @@
     }
   },
   "attributes": {
+    "source": {
+      "type": "string",
+      "default": "custom"
+    },
+    "triggerVariant": {
+      "type": "string",
+      "default": "link"
+    },
     "triggerLabel": {
       "type": "string",
       "default": "@shadcn-wp"
@@ -39,7 +47,7 @@
     },
     "badge": {
       "type": "string",
-      "default": "v0.7"
+      "default": "v0.9"
     },
     "description": {
       "type": "string",
@@ -47,7 +55,7 @@
     },
     "footerMeta": {
       "type": "string",
-      "default": "48 Blocks \u00b7 0 KB React"
+      "default": "101 Blocks · 0 KB React"
     },
     "avatarUrl": {
       "type": "string",
@@ -56,6 +64,10 @@
     "align": {
       "type": "string",
       "default": "start"
+    },
+    "side": {
+      "type": "string",
+      "default": "bottom"
     }
   },
   "editorScript": "shadcn-blocks-editor-bundle",

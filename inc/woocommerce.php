@@ -190,6 +190,24 @@ function shadcn_blocks_wc_enhance_core_blocks( string $block_content, array $blo
 add_filter( 'render_block', 'shadcn_blocks_wc_enhance_core_blocks', 15, 2 );
 
 /**
+ * Enqueue WC bridge CSS & lightweight Shadcn enhancements (single product tabs keyboard nav +
+ * searchable Country/State/City select) on WooCommerce single product, checkout & account pages.
+ */
+function shadcn_blocks_wc_enqueue_page_enhancements(): void {
+	if ( is_admin() ) {
+		return;
+	}
+	$is_product  = function_exists( 'is_product' ) && is_product();
+	$is_checkout = ( function_exists( 'is_checkout' ) && is_checkout() ) || ( function_exists( 'is_account_page' ) && is_account_page() );
+	if ( ! $is_product && ! $is_checkout ) {
+		return;
+	}
+	shadcn_blocks_wc_enqueue_bridge_css();
+	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-wc-enhancements' );
+}
+add_action( 'wp_enqueue_scripts', 'shadcn_blocks_wc_enqueue_page_enhancements', 30 );
+
+/**
  * Enqueue WC bridge CSS inside the block editor iframe when WooCommerce is active.
  */
 function shadcn_blocks_wc_editor_bridge_css(): void {

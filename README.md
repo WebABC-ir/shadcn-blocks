@@ -1,20 +1,22 @@
 # Shadcn WP Blocks (`shadcn-blocks`)
 
-A modern WordPress Gutenberg Block Suite plugin delivering the **shadcn/ui** design language and its **6 official structural styles** (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`) via **Shadcn** (Tailwind CSS + CSS Logical Properties + modular vanilla ES2022+ JavaScript) with **zero React runtime on the public frontend** and **zero jQuery dependencies**.
+A modern WordPress Gutenberg Block Suite plugin delivering the **shadcn/ui** design language and its **8 official structural styles** (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`, `Sera`, `Rhea`) via **Shadcn** (CSS Logical Properties + modular vanilla ES2022+ JavaScript) with **zero React runtime on the public frontend** and **zero jQuery dependencies**.
 
-Designed both as a **companion suite** extending the [Shadcn WP Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 88 plugin blocks = **113 total Shadcn blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
+Designed both as a **companion suite** extending the [Shadcn WP Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 97 plugin blocks = **122 total Shadcn blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
 
 ---
 
 ## Key Capabilities
 
-- **6 Official Shadcn Structural Styles (`[data-shadcn-style]`):** Switch globally or override **per block** between:
+- **8 Official Shadcn Structural Styles (`[data-shadcn-style]`):** Switch globally or override **per block** between:
   - **Vega** — Classic balanced shadcn/ui geometry (`0.5rem` radius, `2.5rem` controls)
   - **Nova** — Compact SaaS & workflow density (`0.425rem` radius, `2.125rem` controls)
   - **Maia** — Soft, spacious, pill-friendly consumer UI (`0.875rem` cards, `9999px` buttons, `2.75rem` controls)
   - **Lyra** — Sharp, boxy developer/technical UI (`0px` corners, crisp borders, monospace labels/badges)
   - **Mira** — Ultra-dense dashboard & data-heavy tool layout (`0.35rem` radius, `1.875rem` controls)
   - **Luma** — Breathable, rounded, softly elevated modern OS surfaces (`0.75rem` radius, layered elevation)
+  - **Sera** — Editorial serif-forward aesthetic with refined proportions
+  - **Rhea** — Warm, tactile surface styling with elevated contrast
 - **Zero React Frontend Architecture:**
   - Pages without `shadcn-blocks/*` blocks ship **0 B** of plugin CSS and **0 B** of plugin JS.
   - Static blocks render server-side (`render.php`) with **0 B** of frontend JS.
@@ -36,9 +38,9 @@ Designed both as a **companion suite** extending the [Shadcn WP Theme](https://g
 
 ---
 
-## Block Suite Catalog (88 Blocks)
+## Block Suite Catalog (97 Blocks)
 
-The table lists the original core set. The registered catalog is 88 blocks.
+The registered catalog contains 97 WordPress-native blocks (including `item`, `scroll-area`, `sidebar`, `navigation-menu`, `questionnaire`, `calendar`, `chart`, `combobox`, and `date-picker`).
 
 | Block Slug | Title | Category | Frontend JS | Purpose |
 | :--- | :--- | :--- | :--- | :--- |

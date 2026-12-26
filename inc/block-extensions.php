@@ -166,6 +166,13 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 		}
 	}
 
+	// Per-Block Text Direction (RTL / LTR override — shadcn Direction parity, 0 KB JS).
+	$direction = sanitize_key( (string) ( $attrs['bcxDirection'] ?? 'inherit' ) );
+	if ( in_array( $direction, array( 'ltr', 'rtl' ), true ) ) {
+		$extra_attrs['dir'] = $direction;
+		$extra_classes[]    = 'bcx-dir-' . $direction;
+	}
+
 	if ( shadcn_blocks_is_module_enabled( 'responsive-visibility' ) ) {
 		if ( ! empty( $attrs['bcxHideDesktop'] ) ) {
 			$extra_classes[] = 'bcx-hide-desktop';
@@ -237,6 +244,13 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 		$mw = preg_replace( '/[^a-zA-Z0-9.%()\- ]/', '', (string) $attrs['bcxMaxWidth'] );
 		if ( is_string( $mw ) && '' !== trim( $mw ) ) {
 			$jit_decls[] = 'max-inline-size:' . trim( $mw );
+		}
+	}
+	if ( ! empty( $attrs['bcxAspectRatio'] ) ) {
+		$ar = preg_replace( '/[^0-9\/\. ]/', '', (string) $attrs['bcxAspectRatio'] );
+		if ( is_string( $ar ) && '' !== trim( $ar ) ) {
+			$jit_decls[] = 'aspect-ratio:' . trim( $ar );
+			$jit_decls[] = 'overflow:hidden';
 		}
 	}
 

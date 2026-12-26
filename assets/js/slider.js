@@ -7,6 +7,7 @@
   document.querySelectorAll('.bcx-slider').forEach(function (slider) {
     var track = slider.querySelector('.bcx-slider__track');
     var dotsWrap = slider.querySelector('.bcx-slider__dots');
+    var counterEl = slider.querySelector('.bcx-slider__counter');
     if (!track) return;
     var slides = Array.prototype.slice.call(track.children);
     var total = slides.length;
@@ -27,6 +28,9 @@
         Array.prototype.slice.call(dotsWrap.children).forEach(function (d, i) {
           d.setAttribute('aria-current', i === index ? 'true' : 'false');
         });
+      }
+      if (counterEl) {
+        counterEl.textContent = (index + 1) + ' / ' + (maxIndex + 1);
       }
     }
 

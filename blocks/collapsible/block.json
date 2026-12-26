@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/collapsible",
+  "version": "0.1.0",
+  "title": "Collapsible",
+  "category": "shadcn-blocks",
+  "icon": "arrow-down-alt2",
+  "description": "Zero-JS expandable/collapsible disclosure panel built on native HTML details/summary with InnerBlocks support.",
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true
+    }
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "default": "Show additional options"
+    },
+    "badge": {
+      "type": "string",
+      "default": ""
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false
+    },
+    "variant": {
+      "type": "string",
+      "default": "card"
+    }
+  },
+  "editorScript": "shadcn-blocks-editor-bundle",
+  "render": "file:./render.php",
+  "style": "file:./style.css"
+}

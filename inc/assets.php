@@ -49,6 +49,16 @@ function shadcn_blocks_get_scripts_registry(): array {
 		'shadcn-blocks-announcement-bar' => array( 'path' => '/assets/js/announcement-bar.js', 'blocks' => array( 'announcement-bar' ) ),
 		'shadcn-blocks-back-to-top'      => array( 'path' => '/assets/js/back-to-top.js', 'blocks' => array( 'back-to-top' ) ),
 		'shadcn-blocks-content-toggle'   => array( 'path' => '/assets/js/content-toggle.js', 'blocks' => array( 'content-toggle' ) ),
+		'shadcn-blocks-sidebar'          => array( 'path' => '/assets/js/sidebar.js', 'blocks' => array( 'sidebar' ) ),
+		'shadcn-blocks-navigation-menu'  => array( 'path' => '/assets/js/navigation-menu.js', 'blocks' => array( 'navigation-menu' ) ),
+		'shadcn-blocks-questionnaire'    => array( 'path' => '/assets/js/questionnaire.js', 'blocks' => array( 'questionnaire' ) ),
+		'shadcn-blocks-calendar'         => array( 'path' => '/assets/js/calendar.js', 'blocks' => array( 'calendar' ) ),
+		'shadcn-blocks-chart'            => array( 'path' => '/assets/js/chart.js', 'blocks' => array( 'chart' ) ),
+		'shadcn-blocks-combobox'         => array( 'path' => '/assets/js/combobox.js', 'blocks' => array( 'combobox' ) ),
+		'shadcn-blocks-date-picker'      => array( 'path' => '/assets/js/date-picker.js', 'blocks' => array( 'date-picker' ) ),
+		'shadcn-blocks-range-slider'     => array( 'path' => '/assets/js/range-slider.js', 'blocks' => array( 'range-slider' ) ),
+		'shadcn-blocks-popover'          => array( 'path' => '/assets/js/popover.js', 'blocks' => array( 'popover' ) ),
+		'shadcn-blocks-wc-enhancements'  => array( 'path' => '/assets/js/wc-enhancements.js', 'blocks' => array( 'form' ), 'modules' => array( 'woocommerce' ) ),
 	);
 }
 

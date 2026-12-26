@@ -12,7 +12,9 @@ var panels = Array.prototype.slice.call(wrap.querySelectorAll('[data-bcx-tg-pane
 if (multi) {
 var pressed = btn.getAttribute('aria-pressed') === 'true';
 btn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+if (!btn.classList.contains('bcx-toggle')) {
 btn.className = pressed ? 'bcx-btn bcx-btn--outline bcx-btn--sm' : 'bcx-btn bcx-btn--sm';
+}
 } else {
 buttons.forEach(function (b) {
 var active = b === btn;

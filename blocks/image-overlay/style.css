@@ -1,4 +1,4 @@
-.bcx-img-overlay{position:relative;overflow:hidden;border-radius:var(--bcx-radius);border:1px solid var(--border);background-color:#09090b;color:#fafafa;display:flex;align-items:flex-end;}
+.bcx-img-overlay{position:relative;overflow:hidden;border-radius:var(--bcx-radius);border:1px solid var(--border);background-color:var(--bcx-media-bg,#09090b);color:var(--bcx-media-fg,#fafafa);display:flex;align-items:flex-end;}
 .bcx-img-overlay__bg{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;transition:transform 0.35s ease;}
 .bcx-img-overlay:hover .bcx-img-overlay__bg{transform:scale(1.04);}
 .bcx-img-overlay__scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(9,9,11,0.85) 10%,rgba(9,9,11,0.15) 75%);transition:opacity 0.25s ease;}

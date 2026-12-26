@@ -106,6 +106,17 @@ if ( ! is_admin() ) {
 	shadcn_blocks_require_module( '/inc/maintenance.php' );
 }
 
+// Lazy-load Shadcn Card styling exclusively on wp-login.php (0 KB public frontend overhead).
+add_action(
+	'login_init',
+	static function (): void {
+		if ( shadcn_blocks_is_module_enabled( 'wp-login-card' ) ) {
+			shadcn_blocks_require_module( '/inc/login-card.php' );
+		}
+	},
+	1
+);
+
 if ( ! is_admin() && get_option( 'shadcn_blocks_external_links_enabled', false ) ) {
 	shadcn_blocks_require_module( '/inc/external-links.php' );
 }

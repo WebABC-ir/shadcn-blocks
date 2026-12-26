@@ -37,7 +37,7 @@
       "type": "array",
       "default": [
         {
-          "name": "Acme Corp",
+          "name": "Company name",
           "url": ""
         },
         {

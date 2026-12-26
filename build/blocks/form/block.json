@@ -36,7 +36,7 @@
           "name": "name",
           "label": "Full Name",
           "type": "text",
-          "placeholder": "Jane Doe",
+          "placeholder": "Your name",
           "required": true,
           "width": "half",
           "options": ""

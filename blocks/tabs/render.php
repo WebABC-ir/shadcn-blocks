@@ -22,6 +22,8 @@ $wrapper = get_block_wrapper_attributes( array(
 			<?php
 			$label  = (string) ( $item['label'] ?? '' );
 			$slug   = sanitize_title( (string) ( $item['slug'] ?? $label ) );
+			$icon   = sanitize_key( (string) ( $item['icon'] ?? '' ) );
+			$badge  = sanitize_text_field( (string) ( $item['badge'] ?? '' ) );
 			$active = 0 === $idx;
 			?>
 			<button
@@ -33,7 +35,15 @@ $wrapper = get_block_wrapper_attributes( array(
 				aria-controls="<?php echo esc_attr( $uid . '-panel-' . $idx ); ?>"
 				tabindex="<?php echo $active ? '0' : '-1'; ?>"
 				data-tab-slug="<?php echo esc_attr( $slug ); ?>"
-			><?php echo esc_html( $label ); ?></button>
+			>
+				<?php if ( '' !== $icon && function_exists( 'shadcn_blocks_get_icon_svg' ) ) : ?>
+					<span class="bcx-tabs__icon" aria-hidden="true"><?php echo shadcn_blocks_get_icon_svg( $icon, 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				<?php endif; ?>
+				<span><?php echo esc_html( $label ); ?></span>
+				<?php if ( '' !== $badge ) : ?>
+					<span class="bcx-tabs__badge"><?php echo esc_html( $badge ); ?></span>
+				<?php endif; ?>
+			</button>
 		<?php endforeach; ?>
 	</div>
 	<?php foreach ( $items as $idx => $item ) : ?>

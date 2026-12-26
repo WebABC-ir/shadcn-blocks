@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/questionnaire",
+  "version": "0.9.3",
+  "title": "Questionnaire / Multi-Step Quiz",
+  "category": "shadcn-blocks",
+  "icon": "forms",
+  "description": "Multi-step shadcn Questionnaire with single-choice, multiple-choice, freeform, skippable steps, progress bar, and WP REST form submission.",
+  "keywords": ["questionnaire", "quiz", "survey", "multi-step", "wizard", "shadcn"],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": { "margin": true, "padding": true },
+    "color": { "background": true, "text": true }
+  },
+  "attributes": {
+    "formId": { "type": "string", "default": "questionnaire-1" },
+    "submitLabel": { "type": "string", "default": "Finish & Submit" },
+    "successMessage": { "type": "string", "default": "Thanks! Your responses have been saved." },
+    "showProgress": { "type": "boolean", "default": true },
+    "steps": {
+      "type": "array",
+      "default": [
+        {
+          "name": "goal",
+          "title": "What are you building with WordPress?",
+          "description": "Choose the closest fit so we can tailor recommendations.",
+          "type": "single",
+          "options": "Marketing & Landing Pages, WooCommerce Store, Documentation & LMS, Editorial / Blog",
+          "skippable": false
+        },
+        {
+          "name": "priorities",
+          "title": "Which priorities matter most?",
+          "description": "Select all that apply, or skip this step.",
+          "type": "multi",
+          "options": "Core Web Vitals (0 KB React), RTL / Multilingual, WooCommerce Conversion, Custom Design Tokens",
+          "skippable": true
+        },
+        {
+          "name": "email",
+          "title": "Where should we send your tailored plan?",
+          "description": "Optional — leave blank if you prefer not to share.",
+          "type": "text",
+          "placeholder": "you@company.com",
+          "skippable": true
+        }
+      ]
+    }
+  },
+  "editorScript": "shadcn-blocks-editor-bundle",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

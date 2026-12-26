@@ -1,0 +1,112 @@
+.bcx-rslider {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	inline-size: 100%;
+}
+
+.bcx-rslider__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.bcx-rslider__label {
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--foreground);
+}
+
+.bcx-rslider__output {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--muted-foreground);
+	font-variant-numeric: tabular-nums;
+}
+
+.bcx-rslider__track-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+	block-size: 1.5rem;
+	inline-size: 100%;
+}
+
+.bcx-rslider__track {
+	position: relative;
+	inline-size: 100%;
+	block-size: 0.375rem;
+	border-radius: 9999px;
+	background: var(--secondary, var(--muted));
+	overflow: hidden;
+}
+
+.bcx-rslider__fill {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: var(--bcx-rs-start, 0%);
+	inline-size: calc(var(--bcx-rs-end, 50%) - var(--bcx-rs-start, 0%));
+	background: var(--primary);
+	border-radius: 9999px;
+}
+
+.bcx-rslider__input {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	appearance: none;
+	-webkit-appearance: none;
+	background: transparent;
+	pointer-events: none;
+}
+
+.bcx-rslider__input::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	pointer-events: auto;
+	inline-size: 1.125rem;
+	block-size: 1.125rem;
+	border-radius: 9999px;
+	background: var(--background);
+	border: 2px solid var(--primary);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+	cursor: pointer;
+	transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.bcx-rslider__input::-moz-range-thumb {
+	pointer-events: auto;
+	inline-size: 1.125rem;
+	block-size: 1.125rem;
+	border-radius: 9999px;
+	background: var(--background);
+	border: 2px solid var(--primary);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+	cursor: pointer;
+	transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.bcx-rslider__input:focus-visible::-webkit-slider-thumb {
+	box-shadow: 0 0 0 4px color-mix(in oklab, var(--ring) 30%, transparent);
+}
+
+.bcx-rslider__input:focus-visible::-moz-range-thumb {
+	box-shadow: 0 0 0 4px color-mix(in oklab, var(--ring) 30%, transparent);
+}
+
+.bcx-rslider__bounds {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.75rem;
+	color: var(--muted-foreground);
+	font-variant-numeric: tabular-nums;
+}
+
+.bcx-rslider__actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-block-start: 0.25rem;
+}

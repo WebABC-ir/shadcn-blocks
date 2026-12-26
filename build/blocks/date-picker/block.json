@@ -1,0 +1,60 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/date-picker",
+	"version": "1.0.0",
+	"title": "Date Picker",
+	"category": "shadcn-blocks",
+	"icon": "calendar-alt",
+	"description": "Popover calendar single-date or date-range picker synced to an ISO form input with zero React.",
+	"keywords": [ "date", "picker", "calendar", "range", "input", "booking", "schedule" ],
+	"textdomain": "shadcn-blocks",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "Pick a date"
+		},
+		"placeholder": {
+			"type": "string",
+			"default": "Select a date"
+		},
+		"mode": {
+			"type": "string",
+			"default": "single",
+			"enum": [ "single", "range" ]
+		},
+		"fieldName": {
+			"type": "string",
+			"default": "selected_date"
+		},
+		"defaultValue": {
+			"type": "string",
+			"default": ""
+		},
+		"minDate": {
+			"type": "string",
+			"default": ""
+		},
+		"maxDate": {
+			"type": "string",
+			"default": ""
+		},
+		"weekStartsOn": {
+			"type": "number",
+			"default": 0
+		},
+		"helperText": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

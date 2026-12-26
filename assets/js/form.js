@@ -26,23 +26,86 @@
     });
   }
 
+  function clearFieldError(el) {
+    var wrap = el.closest('.bcx-form-field');
+    if (!wrap) return;
+    el.removeAttribute('aria-invalid');
+    var err = wrap.querySelector('[data-bcx-field-error]');
+    if (err) {
+      err.textContent = '';
+      err.hidden = true;
+    }
+  }
+
+  function validateForm(form) {
+    var valid = true;
+    var firstBad = null;
+    form.querySelectorAll('.bcx-form-field').forEach(function (wrap) {
+      if (wrap.style.display === 'none') return;
+      var ctrl = wrap.querySelector('input:not([type="hidden"]),select,textarea');
+      var err = wrap.querySelector('[data-bcx-field-error]');
+      if (!ctrl || ctrl.disabled) return;
+      if (!ctrl.checkValidity()) {
+        valid = false;
+        if (!firstBad) firstBad = ctrl;
+        ctrl.setAttribute('aria-invalid', 'true');
+        if (err) {
+          err.textContent = ctrl.validationMessage || 'This field is required.';
+          err.hidden = false;
+        }
+      } else {
+        ctrl.removeAttribute('aria-invalid');
+        if (err) {
+          err.textContent = '';
+          err.hidden = true;
+        }
+      }
+    });
+    if (firstBad && typeof firstBad.focus === 'function') firstBad.focus();
+    return valid;
+  }
+
   document.querySelectorAll('.bcx-form').forEach(evaluateConditions);
+
+  document.addEventListener('click', function (e) {
+    var sw = e.target.closest('[data-bcx-form-switch]');
+    if (!sw) return;
+    var next = sw.getAttribute('aria-checked') !== 'true';
+    sw.setAttribute('aria-checked', next ? 'true' : 'false');
+    var row = sw.closest('.bcx-form-switch-row');
+    var hidden = row && row.querySelector('[data-bcx-switch-val]');
+    if (hidden) hidden.value = next ? '1' : '0';
+    var f = sw.closest('.bcx-form');
+    if (f) evaluateConditions(f);
+  });
+
   document.addEventListener('input', function (e) {
     var f = e.target.closest('.bcx-form');
-    if (f) evaluateConditions(f);
+    if (!f) return;
+    clearFieldError(e.target);
+    if (e.target.type === 'range') {
+      var wrap = e.target.closest('.bcx-form-field');
+      var out = wrap && wrap.querySelector('[data-bcx-range-out]');
+      if (out) out.textContent = (e.target.getAttribute('data-prefix') || '') + e.target.value + (e.target.getAttribute('data-suffix') || '');
+    }
+    evaluateConditions(f);
   });
   document.addEventListener('change', function (e) {
     var f = e.target.closest('.bcx-form');
-    if (f) evaluateConditions(f);
+    if (!f) return;
+    clearFieldError(e.target);
+    evaluateConditions(f);
   });
 
   document.addEventListener('submit', function (e) {
     var form = e.target.closest('.bcx-form');
     if (!form) return;
     e.preventDefault();
+    if (!validateForm(form)) return;
 
     var statusEl = form.querySelector('[data-bcx-form-status]');
     var btn = form.querySelector('button[type="submit"]');
+    var spinner = form.querySelector('[data-bcx-form-spinner]');
     var endpoint = form.getAttribute('data-endpoint');
     var nonce = form.getAttribute('data-nonce') || '';
     if (!endpoint) return;
@@ -56,14 +119,16 @@
         captchaToken = String(val || '');
         return;
       }
+      var cleanVal = val && typeof val === 'object' && 'name' in val ? val.name : val;
       if (Object.prototype.hasOwnProperty.call(fields, key)) {
-        fields[key] = Array.isArray(fields[key]) ? fields[key].concat(val) : [fields[key], val];
+        fields[key] = Array.isArray(fields[key]) ? fields[key].concat(cleanVal) : [fields[key], cleanVal];
       } else {
-        fields[key] = val;
+        fields[key] = cleanVal;
       }
     });
 
     if (btn) btn.disabled = true;
+    if (spinner) spinner.hidden = false;
     if (statusEl) {
       statusEl.hidden = false;
       statusEl.textContent = form.getAttribute('data-sending-label') || 'Sending...';
@@ -89,6 +154,7 @@
       .then(function (res) {
         form.removeAttribute('aria-busy');
         if (btn) btn.disabled = false;
+        if (spinner) spinner.hidden = true;
         if (res && res.success) {
           form.dispatchEvent(new CustomEvent('bcx:form:submitted', { bubbles: true, detail: { formId: form.getAttribute('data-form-id') || '', fields: fields } }));
           var redirect = form.getAttribute('data-redirect') || '';
@@ -100,6 +166,7 @@
             statusEl.textContent = res.message || form.getAttribute('data-success-msg') || 'Submitted successfully.';
           }
           form.reset();
+          form.querySelectorAll('[data-bcx-form-switch]').forEach(function (sw) { sw.setAttribute('aria-checked', 'false'); });
           evaluateConditions(form);
         } else if (statusEl) {
           statusEl.textContent = (res && res.message) || 'Submission failed. Please try again.';
@@ -113,6 +180,7 @@
         if (ctrl) activeControllers.delete(ctrl);
         form.removeAttribute('aria-busy');
         if (btn) btn.disabled = false;
+        if (spinner) spinner.hidden = true;
       });
   });
 })();

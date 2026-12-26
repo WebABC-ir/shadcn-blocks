@@ -942,3 +942,785 @@ save:function(){return null;}
 });
 })(window.wp);
 if((!E||E["html-sitemap"]!==false)){(function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TG=wp.components.ToggleControl,RC=wp.components.RangeControl;wp.blocks.registerBlockType('shadcn-blocks/html-sitemap',{edit:function(p){var a=p.attributes,bp=ubp({className:'bcx-html-sitemap'});return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'HTML Sitemap',initialOpen:true},el(TG,{label:'Show Pages',checked:a.showPages!==false,onChange:function(v){p.setAttributes({showPages:v});}}),el(TG,{label:'Show Categories',checked:a.showCategories!==false,onChange:function(v){p.setAttributes({showCategories:v});}}),el(TG,{label:'Show Posts',checked:a.showPosts!==false,onChange:function(v){p.setAttributes({showPosts:v});}}),el(RC,{label:'Max Posts',value:a.maxPosts||50,min:1,max:200,onChange:function(v){p.setAttributes({maxPosts:v});}}))),el('nav',bp,el('strong',null,'HTML Sitemap'),el('p',{style:{margin:'0.5rem 0 0',opacity:0.75}},'Pages, categories, and recent posts render on the frontend.')));},save:function(){return null;}});})(window.wp);}
+(function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,BT=wp.components.Button;wp.blocks.registerBlockType('shadcn-blocks/item',{edit:function(p){var a=p.attributes,items=a.items||[],bp=ubp({className:'bcx-item-group bcx-item-group--'+(a.variant||'outline')+(a.divided?' bcx-item-group--divided':'')});function upd(i,k,v){p.setAttributes({items:items.map(function(it,idx){return idx===i?Object.assign({},it,(function(o){o[k]=v;return o;})({})):it;})});}return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'Item Group Settings',initialOpen:true},el(SC,{label:'Variant',value:a.variant||'outline',options:[{label:'Outline',value:'outline'},{label:'Default',value:'default'},{label:'Muted',value:'muted'}],onChange:function(v){p.setAttributes({variant:v});}}),el(SC,{label:'Size',value:a.size||'md',options:[{label:'Default',value:'md'},{label:'Compact (sm)',value:'sm'}],onChange:function(v){p.setAttributes({size:v});}}),el(TG,{label:'Grouped Divided Container',checked:!!a.divided,onChange:function(v){p.setAttributes({divided:v});}}),items.map(function(it,i){return el('div',{key:i,style:{borderTop:'1px solid #ddd',paddingTop:8,marginTop:8}},el(TC,{label:'Item '+(i+1)+' Title',value:it.title||'',onChange:function(v){upd(i,'title',v);}}),el(TC,{label:'Description',value:it.description||'',onChange:function(v){upd(i,'description',v);}}),el(TC,{label:'Icon slug',value:it.icon||'',onChange:function(v){upd(i,'icon',v);}}),el(TC,{label:'Badge',value:it.badge||'',onChange:function(v){upd(i,'badge',v);}}),el(TC,{label:'Action Label',value:it.actionLabel||'',onChange:function(v){upd(i,'actionLabel',v);}}),el(TC,{label:'Link URL',value:it.url||'',onChange:function(v){upd(i,'url',v);}}),el(BT,{isDestructive:true,variant:'link',onClick:function(){p.setAttributes({items:items.filter(function(_,idx){return idx!==i;})});}},'Remove'));}),el(BT,{variant:'secondary',onClick:function(){p.setAttributes({items:items.concat([{icon:'layers',avatarUrl:'',title:'New Item',description:'Supporting description text.',badge:'',actionLabel:'Open',url:'#'}])});}},'Add Item'))),el('div',bp,items.map(function(it,i){return el('div',{key:i,className:'bcx-item'},el('div',{className:'bcx-item__content'},el('div',{className:'bcx-item__title-row'},el('strong',{className:'bcx-item__title'},it.title),it.badge?el('span',{className:'bcx-badge bcx-badge--secondary'},it.badge):null),it.description?el('p',{className:'bcx-item__desc'},it.description):null),it.actionLabel?el('span',{className:'bcx-btn bcx-btn--outline bcx-btn--sm'},it.actionLabel):null);})));},save:function(){return null;}});})(window.wp);
+(function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,IB=wp.blockEditor.InnerBlocks,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,RC=wp.components.RangeControl,TG=wp.components.ToggleControl;wp.blocks.registerBlockType('shadcn-blocks/scroll-area',{edit:function(p){var a=p.attributes,bp=ubp({className:'bcx-scroll-area bcx-scroll-area--'+(a.orientation||'vertical')+(a.bordered?' bcx-scroll-area--bordered':''),style:{maxHeight:(a.maxHeight||320)+'px'}});return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'Scroll Area Settings',initialOpen:true},el(SC,{label:'Orientation',value:a.orientation||'vertical',options:[{label:'Vertical',value:'vertical'},{label:'Horizontal',value:'horizontal'}],onChange:function(v){p.setAttributes({orientation:v});}}),a.orientation!=='horizontal'?el(RC,{label:'Max Height (px)',value:a.maxHeight||320,min:120,max:900,step:20,onChange:function(v){p.setAttributes({maxHeight:v});}}):null,el(TG,{label:'Bordered Card Surface',checked:!!a.bordered,onChange:function(v){p.setAttributes({bordered:v});}}),el(TG,{label:'Scroll Edge Fade Mask',checked:!!a.edgeFade,onChange:function(v){p.setAttributes({edgeFade:v});}}),el(TC,{label:'Accessible Region Label',value:a.label||'Scrollable content',onChange:function(v){p.setAttributes({label:v});}}))),el('div',bp,el(IB,{template:[['core/paragraph',{placeholder:'Add scrollable content blocks here...'}]]})));},save:function(){return el(IB.Content,null);}});})(window.wp);
+(function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,BT=wp.components.Button;wp.blocks.registerBlockType('shadcn-blocks/sidebar',{edit:function(p){var a=p.attributes,groups=a.groups||[],bp=ubp({className:'bcx-sidebar'});function updGroup(gi,k,v){p.setAttributes({groups:groups.map(function(g,i){return i===gi?Object.assign({},g,(function(o){o[k]=v;return o;})({})):g;})});}return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'Sidebar Settings',initialOpen:true},el(TC,{label:'Title',value:a.title||'',onChange:function(v){p.setAttributes({title:v});}}),el(SC,{label:'Mobile Drawer Side',value:a.side||'start',options:[{label:'Inline Start',value:'start'},{label:'Inline End',value:'end'}],onChange:function(v){p.setAttributes({side:v});}}),el(TG,{label:'Collapsible Rail',checked:!!a.collapsible,onChange:function(v){p.setAttributes({collapsible:v});}}),el(TG,{label:'Sticky on Scroll',checked:!!a.sticky,onChange:function(v){p.setAttributes({sticky:v});}}),el(TC,{label:'Mobile Trigger Label',value:a.mobileLabel||'Menu',onChange:function(v){p.setAttributes({mobileLabel:v});}})),el(PB,{title:'Navigation Groups',initialOpen:false},groups.map(function(g,gi){return el('div',{key:gi,style:{borderTop:'1px solid #ddd',paddingTop:8,marginTop:8}},el(TC,{label:'Group '+(gi+1)+' Heading',value:g.heading||'',onChange:function(v){updGroup(gi,'heading',v);}}),el(BT,{variant:'secondary',isSmall:true,onClick:function(){updGroup(gi,'links',(g.links||[]).concat([{label:'New Link',url:'#',badge:'',active:false}]));}},'Add Link'));}),el(BT,{variant:'secondary',onClick:function(){p.setAttributes({groups:groups.concat([{heading:'New Section',open:true,links:[{label:'Overview',url:'#',badge:'',active:false}]}])});}},'Add Group'))),el('div',bp,el('div',{className:'bcx-sidebar__rail'},el('div',{className:'bcx-sidebar__head'},el('strong',{className:'bcx-sidebar__title'},a.title||'Sidebar')),groups.map(function(g,gi){return el('div',{key:gi,className:'bcx-sidebar__group'},el('div',{className:'bcx-sidebar__group-label'},g.heading),el('ul',{className:'bcx-sidebar__list'},(g.links||[]).map(function(l,li){return el('li',{key:li},el('span',{className:'bcx-sidebar__link'+(l.active?' is-active':'')},l.label));})));}))));},save:function(){return null;}});})(window.wp);
+(function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,BT=wp.components.Button;wp.blocks.registerBlockType('shadcn-blocks/navigation-menu',{edit:function(p){var a=p.attributes,items=a.items||[],bp=ubp({className:'bcx-navmenu bcx-navmenu--'+(a.align||'start')});function upd(i,k,v){p.setAttributes({items:items.map(function(it,idx){return idx===i?Object.assign({},it,(function(o){o[k]=v;return o;})({})):it;})});}return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'Navigation Menu Settings',initialOpen:true},el(SC,{label:'Alignment',value:a.align||'start',options:[{label:'Start',value:'start'},{label:'Center',value:'center'},{label:'End',value:'end'}],onChange:function(v){p.setAttributes({align:v});}}),el(TC,{label:'ARIA Label',value:a.ariaLabel||'Main navigation',onChange:function(v){p.setAttributes({ariaLabel:v});}}),items.map(function(it,i){return el('div',{key:i,style:{borderTop:'1px solid #ddd',paddingTop:8,marginTop:8}},el(TC,{label:'Item '+(i+1)+' Label',value:it.label||'',onChange:function(v){upd(i,'label',v);}}),el(TC,{label:'Direct URL (if no submenu)',value:it.url||'',onChange:function(v){upd(i,'url',v);}}),el(BT,{variant:'secondary',isSmall:true,onClick:function(){upd(i,'children',(it.children||[]).concat([{title:'Sub Link',description:'Short description.',url:'#'}]));}},'Add Submenu Link'));}),el(BT,{variant:'secondary',onClick:function(){p.setAttributes({items:items.concat([{label:'New Menu',url:'#',children:[]}])});}},'Add Top Item'))),el('nav',bp,el('ul',{className:'bcx-navmenu__list'},items.map(function(it,i){return el('li',{key:i,className:'bcx-navmenu__item'},el('span',{className:'bcx-navmenu__trigger'},it.label,it.children&&it.children.length?el('span',{className:'bcx-navmenu__caret'},' ▾'):null));}))));},save:function(){return null;}});})(window.wp);
+(function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,BT=wp.components.Button;wp.blocks.registerBlockType('shadcn-blocks/questionnaire',{edit:function(p){var a=p.attributes,steps=a.steps||[],bp=ubp({className:'bcx-card bcx-card__inner bcx-quest'});function upd(i,k,v){p.setAttributes({steps:steps.map(function(s,idx){return idx===i?Object.assign({},s,(function(o){o[k]=v;return o;})({})):s;})});}return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'Questionnaire Settings',initialOpen:true},el(TC,{label:'Form ID',value:a.formId||'questionnaire-1',onChange:function(v){p.setAttributes({formId:v});}}),el(TC,{label:'Submit Label',value:a.submitLabel||'Finish & Submit',onChange:function(v){p.setAttributes({submitLabel:v});}}),el(TC,{label:'Success Message',value:a.successMessage||'',onChange:function(v){p.setAttributes({successMessage:v});}}),el(TG,{label:'Show Progress Bar',checked:a.showProgress!==false,onChange:function(v){p.setAttributes({showProgress:v});}})),el(PB,{title:'Questions ('+steps.length+')',initialOpen:false},steps.map(function(s,i){return el('div',{key:i,style:{borderTop:'1px solid #ddd',paddingTop:8,marginTop:8}},el(TC,{label:'Step '+(i+1)+' Title',value:s.title||'',onChange:function(v){upd(i,'title',v);}}),el(TC,{label:'Description',value:s.description||'',onChange:function(v){upd(i,'description',v);}}),el(SC,{label:'Answer Type',value:s.type||'single',options:[{label:'Single Choice',value:'single'},{label:'Multiple Choice',value:'multi'},{label:'Freeform Text',value:'text'}],onChange:function(v){upd(i,'type',v);}}),s.type!=='text'?el(TC,{label:'Options (comma-separated)',value:s.options||'',onChange:function(v){upd(i,'options',v);}}):el(TC,{label:'Placeholder',value:s.placeholder||'',onChange:function(v){upd(i,'placeholder',v);}}),el(TG,{label:'Skippable',checked:!!s.skippable,onChange:function(v){upd(i,'skippable',v);}}),el(BT,{isDestructive:true,variant:'link',onClick:function(){p.setAttributes({steps:steps.filter(function(_,idx){return idx!==i;})});}},'Remove Step'));}),el(BT,{variant:'secondary',onClick:function(){p.setAttributes({steps:steps.concat([{name:'q_'+(steps.length+1),title:'New Question',description:'',type:'single',options:'Option A, Option B',skippable:false}])});}},'Add Question'))),el('div',bp,el('span',{className:'bcx-quest__counter'},'Question 1 of '+steps.length),steps[0]?el('div',null,el('h3',{className:'bcx-quest__title'},steps[0].title),el('p',{className:'bcx-quest__desc'},steps[0].description)):null));},save:function(){return null;}});})(window.wp);
+(function(wp){var el=wp.element.createElement,IC=wp.blockEditor.InspectorControls,ubp=wp.blockEditor.useBlockProps,PB=wp.components.PanelBody,TC=wp.components.TextControl,SC=wp.components.SelectControl,TG=wp.components.ToggleControl,BT=wp.components.Button;wp.blocks.registerBlockType('shadcn-blocks/calendar',{edit:function(p){var a=p.attributes,events=a.events||[],bp=ubp({className:'bcx-card bcx-cal'});function upd(i,k,v){p.setAttributes({events:events.map(function(ev,idx){return idx===i?Object.assign({},ev,(function(o){o[k]=v;return o;})({})):ev;})});}return el(wp.element.Fragment,null,el(IC,null,el(PB,{title:'Calendar Settings',initialOpen:true},el(TC,{label:'Initial Month (YYYY-MM, blank = current)',value:a.initialMonth||'',onChange:function(v){p.setAttributes({initialMonth:v});}}),el(SC,{label:'Week Starts On',value:String(a.weekStartsOn||0),options:[{label:'Sunday',value:'0'},{label:'Monday',value:'1'}],onChange:function(v){p.setAttributes({weekStartsOn:parseInt(v,10)||0});}}),el(TG,{label:'Interactive Month Navigation',checked:a.interactive!==false,onChange:function(v){p.setAttributes({interactive:v});}})),el(PB,{title:'Event Markers ('+events.length+')',initialOpen:false},events.map(function(ev,i){return el('div',{key:i,style:{borderTop:'1px solid #ddd',paddingTop:8,marginTop:8}},el(TC,{label:'Date (YYYY-MM-DD)',value:ev.date||'',onChange:function(v){upd(i,'date',v);}}),el(TC,{label:'Title',value:ev.title||'',onChange:function(v){upd(i,'title',v);}}),el(TC,{label:'URL (optional)',value:ev.url||'',onChange:function(v){upd(i,'url',v);}}),el(BT,{isDestructive:true,variant:'link',onClick:function(){p.setAttributes({events:events.filter(function(_,idx){return idx!==i;})});}},'Remove'));}),el(BT,{variant:'secondary',onClick:function(){p.setAttributes({events:events.concat([{date:'2027-01-20',title:'New Event',url:''}])});}},'Add Event'))),el('div',bp,el('div',{className:'bcx-cal__head'},el('strong',{className:'bcx-cal__label'},a.initialMonth||'Current Month Calendar')),el('p',{style:{fontSize:'0.8rem',color:'var(--muted-foreground)',margin:0}},events.length+' event marker(s) configured')));},save:function(){return null;}});})(window.wp);
+( function ( wp ) {
+'use strict';
+var el = wp.element.createElement;
+var registerBlockType = wp.blocks.registerBlockType;
+var useBlockProps = wp.blockEditor.useBlockProps;
+var InspectorControls = wp.blockEditor.InspectorControls;
+var PanelBody = wp.components.PanelBody;
+var SelectControl = wp.components.SelectControl;
+var TextControl = wp.components.TextControl;
+var ToggleControl = wp.components.ToggleControl;
+var RangeControl = wp.components.RangeControl;
+var Button = wp.components.Button;
+var __ = wp.i18n.__;
+registerBlockType( 'shadcn-blocks/chart', {
+edit: function ( props ) {
+var attrs = props.attributes;
+var setAttributes = props.setAttributes;
+var data = Array.isArray( attrs.data ) ? attrs.data : [];
+function updateRow( index, key, val ) {
+var next = data.map( function ( item, i ) {
+if ( i !== index ) {
+return item;
+}
+var copy = Object.assign( {}, item );
+copy[ key ] = key === 'label' ? val : Number( val || 0 );
+return copy;
+} );
+setAttributes( { data: next } );
+}
+function addRow() {
+setAttributes( {
+data: data.concat( [ { label: 'Item ' + ( data.length + 1 ), value: 100, value2: 60 } ] )
+} );
+}
+function removeRow( index ) {
+setAttributes( {
+data: data.filter( function ( _, i ) { return i !== index; } )
+} );
+}
+var maxVal = Math.max.apply( null, data.map( function ( d ) { return Math.max( Number( d.value ) || 0, Number( d.value2 ) || 0 ); } ).concat( [ 1 ] ) );
+return el(
+wp.element.Fragment,
+null,
+el(
+InspectorControls,
+null,
+el(
+PanelBody,
+{ title: __( 'Chart Settings', 'shadcn-blocks' ), initialOpen: true },
+el( SelectControl, {
+label: __( 'Chart Type', 'shadcn-blocks' ),
+value: attrs.chartType,
+options: [
+{ label: __( 'Bar', 'shadcn-blocks' ), value: 'bar' },
+{ label: __( 'Line', 'shadcn-blocks' ), value: 'line' },
+{ label: __( 'Area', 'shadcn-blocks' ), value: 'area' },
+{ label: __( 'Donut', 'shadcn-blocks' ), value: 'donut' }
+],
+onChange: function ( v ) { setAttributes( { chartType: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Title', 'shadcn-blocks' ),
+value: attrs.title,
+onChange: function ( v ) { setAttributes( { title: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Description', 'shadcn-blocks' ),
+value: attrs.description,
+onChange: function ( v ) { setAttributes( { description: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Unit (e.g. $, %, k)', 'shadcn-blocks' ),
+value: attrs.unit,
+onChange: function ( v ) { setAttributes( { unit: v } ); }
+} ),
+el( SelectControl, {
+label: __( 'Unit Position', 'shadcn-blocks' ),
+value: attrs.unitPosition,
+options: [
+{ label: __( 'Suffix (100%)', 'shadcn-blocks' ), value: 'suffix' },
+{ label: __( 'Prefix ($100)', 'shadcn-blocks' ), value: 'prefix' }
+],
+onChange: function ( v ) { setAttributes( { unitPosition: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Series 1 Label', 'shadcn-blocks' ),
+value: attrs.series1Label,
+onChange: function ( v ) { setAttributes( { series1Label: v } ); }
+} ),
+attrs.chartType !== 'donut' && el( TextControl, {
+label: __( 'Series 2 Label (optional)', 'shadcn-blocks' ),
+value: attrs.series2Label,
+onChange: function ( v ) { setAttributes( { series2Label: v } ); }
+} ),
+el( RangeControl, {
+label: __( 'Height (px)', 'shadcn-blocks' ),
+value: attrs.height,
+min: 180,
+max: 480,
+onChange: function ( v ) { setAttributes( { height: v } ); }
+} ),
+el( ToggleControl, {
+label: __( 'Show Legend', 'shadcn-blocks' ),
+checked: !! attrs.showLegend,
+onChange: function ( v ) { setAttributes( { showLegend: v } ); }
+} ),
+attrs.chartType !== 'donut' && el( ToggleControl, {
+label: __( 'Show Gridlines', 'shadcn-blocks' ),
+checked: !! attrs.showGrid,
+onChange: function ( v ) { setAttributes( { showGrid: v } ); }
+} ),
+attrs.chartType !== 'donut' && el( ToggleControl, {
+label: __( 'Show Value Labels', 'shadcn-blocks' ),
+checked: !! attrs.showValues,
+onChange: function ( v ) { setAttributes( { showValues: v } ); }
+} )
+),
+el(
+PanelBody,
+{ title: __( 'Data Points', 'shadcn-blocks' ), initialOpen: false },
+data.map( function ( item, i ) {
+return el(
+'div',
+{ key: i, style: { paddingBottom: '12px', marginBottom: '12px', borderBottom: '1px solid #e5e7eb' } },
+el( TextControl, {
+label: __( 'Label', 'shadcn-blocks' ),
+value: item.label || '',
+onChange: function ( v ) { updateRow( i, 'label', v ); }
+} ),
+el( TextControl, {
+label: __( 'Value', 'shadcn-blocks' ),
+type: 'number',
+value: item.value,
+onChange: function ( v ) { updateRow( i, 'value', v ); }
+} ),
+attrs.series2Label && attrs.chartType !== 'donut' && el( TextControl, {
+label: __( 'Value 2', 'shadcn-blocks' ),
+type: 'number',
+value: item.value2,
+onChange: function ( v ) { updateRow( i, 'value2', v ); }
+} ),
+el( Button, { isDestructive: true, isSmall: true, onClick: function () { removeRow( i ); } }, __( 'Remove', 'shadcn-blocks' ) )
+);
+} ),
+el( Button, { variant: 'secondary', onClick: addRow }, __( 'Add Data Point', 'shadcn-blocks' ) )
+)
+),
+el(
+'div',
+useBlockProps( { className: 'bcx-chart' } ),
+el( 'div', { className: 'bcx-chart__header' },
+attrs.title && el( 'div', { className: 'bcx-chart__title' }, attrs.title ),
+attrs.description && el( 'div', { className: 'bcx-chart__desc' }, attrs.description )
+),
+el(
+'div',
+{ style: { display: 'flex', alignItems: 'flex-end', gap: '8px', height: '140px', padding: '12px 0' } },
+data.map( function ( d, i ) {
+var pct = Math.max( 6, Math.round( ( ( Number( d.value ) || 0 ) / maxVal ) * 100 ) );
+return el(
+'div',
+{ key: i, style: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', height: '100%', justifyContent: 'flex-end' } },
+el( 'div', { style: { width: '100%', maxWidth: '36px', height: pct + '%', background: 'var(--chart-1, #e76e50)', borderRadius: '4px 4px 0 0' } } ),
+el( 'span', { style: { fontSize: '11px', color: 'var(--muted-foreground)' } }, d.label )
+);
+} )
+),
+el( 'div', { style: { fontSize: '12px', color: 'var(--muted-foreground)' } },
+__( 'Type: ', 'shadcn-blocks' ) + attrs.chartType.toUpperCase() + ' · ' + data.length + ' ' + __( 'points', 'shadcn-blocks' )
+)
+)
+);
+},
+save: function () { return null; }
+} );
+} )( window.wp );
+( function ( wp ) {
+'use strict';
+var el = wp.element.createElement;
+var registerBlockType = wp.blocks.registerBlockType;
+var useBlockProps = wp.blockEditor.useBlockProps;
+var InspectorControls = wp.blockEditor.InspectorControls;
+var PanelBody = wp.components.PanelBody;
+var SelectControl = wp.components.SelectControl;
+var TextControl = wp.components.TextControl;
+var ToggleControl = wp.components.ToggleControl;
+var Button = wp.components.Button;
+var __ = wp.i18n.__;
+registerBlockType( 'shadcn-blocks/combobox', {
+edit: function ( props ) {
+var attrs = props.attributes;
+var setAttributes = props.setAttributes;
+var items = Array.isArray( attrs.items ) ? attrs.items : [];
+function updateItem( index, key, val ) {
+setAttributes( {
+items: items.map( function ( item, i ) {
+if ( i !== index ) { return item; }
+var copy = Object.assign( {}, item );
+copy[ key ] = val;
+return copy;
+} )
+} );
+}
+return el(
+wp.element.Fragment,
+null,
+el(
+InspectorControls,
+null,
+el(
+PanelBody,
+{ title: __( 'Combobox Settings', 'shadcn-blocks' ), initialOpen: true },
+el( TextControl, {
+label: __( 'Label', 'shadcn-blocks' ),
+value: attrs.label,
+onChange: function ( v ) { setAttributes( { label: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Placeholder', 'shadcn-blocks' ),
+value: attrs.placeholder,
+onChange: function ( v ) { setAttributes( { placeholder: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Search Placeholder', 'shadcn-blocks' ),
+value: attrs.searchPlaceholder,
+onChange: function ( v ) { setAttributes( { searchPlaceholder: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Empty State Text', 'shadcn-blocks' ),
+value: attrs.emptyText,
+onChange: function ( v ) { setAttributes( { emptyText: v } ); }
+} ),
+el( SelectControl, {
+label: __( 'Options Source', 'shadcn-blocks' ),
+value: attrs.source,
+options: [
+{ label: __( 'Custom Items', 'shadcn-blocks' ), value: 'custom' },
+{ label: __( 'Post Categories', 'shadcn-blocks' ), value: 'category' },
+{ label: __( 'Post Tags', 'shadcn-blocks' ), value: 'post_tag' }
+],
+onChange: function ( v ) { setAttributes( { source: v } ); }
+} ),
+el( ToggleControl, {
+label: __( 'Navigate to URL on select', 'shadcn-blocks' ),
+checked: !! attrs.navigateOnSelect,
+onChange: function ( v ) { setAttributes( { navigateOnSelect: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Hidden Input Name (optional)', 'shadcn-blocks' ),
+value: attrs.fieldName,
+onChange: function ( v ) { setAttributes( { fieldName: v } ); }
+} )
+),
+attrs.source === 'custom' && el(
+PanelBody,
+{ title: __( 'Custom Options', 'shadcn-blocks' ), initialOpen: false },
+items.map( function ( item, i ) {
+return el(
+'div',
+{ key: i, style: { paddingBottom: '12px', marginBottom: '12px', borderBottom: '1px solid #e5e7eb' } },
+el( TextControl, {
+label: __( 'Label', 'shadcn-blocks' ),
+value: item.label || '',
+onChange: function ( v ) { updateItem( i, 'label', v ); }
+} ),
+el( TextControl, {
+label: __( 'Value', 'shadcn-blocks' ),
+value: item.value || '',
+onChange: function ( v ) { updateItem( i, 'value', v ); }
+} ),
+el( TextControl, {
+label: __( 'URL (optional)', 'shadcn-blocks' ),
+value: item.url || '',
+onChange: function ( v ) { updateItem( i, 'url', v ); }
+} ),
+el( Button, {
+isDestructive: true,
+isSmall: true,
+onClick: function () {
+setAttributes( { items: items.filter( function ( _, idx ) { return idx !== i; } ) } );
+}
+}, __( 'Remove', 'shadcn-blocks' ) )
+);
+} ),
+el( Button, {
+variant: 'secondary',
+onClick: function () {
+setAttributes( { items: items.concat( [ { label: 'Option ' + ( items.length + 1 ), value: 'option-' + ( items.length + 1 ), url: '' } ] ) } );
+}
+}, __( 'Add Option', 'shadcn-blocks' ) )
+)
+),
+el(
+'div',
+useBlockProps( { className: 'bcx-combobox' } ),
+attrs.label && el( 'span', { className: 'bcx-combobox__label' }, attrs.label ),
+el(
+'div',
+{ className: 'bcx-combobox__trigger' },
+el( 'span', { className: 'bcx-combobox__value' }, attrs.placeholder ),
+el( 'span', { style: { opacity: 0.55 } }, '↕' )
+)
+)
+);
+},
+save: function () { return null; }
+} );
+} )( window.wp );
+( function ( wp ) {
+'use strict';
+var el = wp.element.createElement;
+var registerBlockType = wp.blocks.registerBlockType;
+var useBlockProps = wp.blockEditor.useBlockProps;
+var InspectorControls = wp.blockEditor.InspectorControls;
+var PanelBody = wp.components.PanelBody;
+var SelectControl = wp.components.SelectControl;
+var TextControl = wp.components.TextControl;
+var __ = wp.i18n.__;
+registerBlockType( 'shadcn-blocks/date-picker', {
+edit: function ( props ) {
+var attrs = props.attributes;
+var setAttributes = props.setAttributes;
+return el(
+wp.element.Fragment,
+null,
+el(
+InspectorControls,
+null,
+el(
+PanelBody,
+{ title: __( 'Date Picker Settings', 'shadcn-blocks' ), initialOpen: true },
+el( TextControl, {
+label: __( 'Label', 'shadcn-blocks' ),
+value: attrs.label,
+onChange: function ( v ) { setAttributes( { label: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Placeholder', 'shadcn-blocks' ),
+value: attrs.placeholder,
+onChange: function ( v ) { setAttributes( { placeholder: v } ); }
+} ),
+el( SelectControl, {
+label: __( 'Selection Mode', 'shadcn-blocks' ),
+value: attrs.mode,
+options: [
+{ label: __( 'Single Date', 'shadcn-blocks' ), value: 'single' },
+{ label: __( 'Date Range', 'shadcn-blocks' ), value: 'range' }
+],
+onChange: function ( v ) { setAttributes( { mode: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Form Field Name', 'shadcn-blocks' ),
+value: attrs.fieldName,
+onChange: function ( v ) { setAttributes( { fieldName: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Default Value (YYYY-MM-DD)', 'shadcn-blocks' ),
+value: attrs.defaultValue,
+onChange: function ( v ) { setAttributes( { defaultValue: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Minimum Date (YYYY-MM-DD)', 'shadcn-blocks' ),
+value: attrs.minDate,
+onChange: function ( v ) { setAttributes( { minDate: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Maximum Date (YYYY-MM-DD)', 'shadcn-blocks' ),
+value: attrs.maxDate,
+onChange: function ( v ) { setAttributes( { maxDate: v } ); }
+} ),
+el( SelectControl, {
+label: __( 'Week Starts On', 'shadcn-blocks' ),
+value: String( attrs.weekStartsOn || 0 ),
+options: [
+{ label: __( 'Sunday', 'shadcn-blocks' ), value: '0' },
+{ label: __( 'Monday', 'shadcn-blocks' ), value: '1' },
+{ label: __( 'Saturday', 'shadcn-blocks' ), value: '6' }
+],
+onChange: function ( v ) { setAttributes( { weekStartsOn: Number( v ) } ); }
+} ),
+el( TextControl, {
+label: __( 'Helper Text', 'shadcn-blocks' ),
+value: attrs.helperText,
+onChange: function ( v ) { setAttributes( { helperText: v } ); }
+} )
+)
+),
+el(
+'div',
+useBlockProps( { className: 'bcx-datepicker' } ),
+attrs.label && el( 'span', { className: 'bcx-datepicker__label' }, attrs.label ),
+el(
+'div',
+{ className: 'bcx-datepicker__trigger' },
+el( 'span', { style: { opacity: 0.6 } }, '📅' ),
+el( 'span', { className: 'bcx-datepicker__display' + ( attrs.defaultValue ? '' : ' is-placeholder' ) }, attrs.defaultValue || attrs.placeholder )
+),
+attrs.helperText && el( 'p', { className: 'bcx-field-desc' }, attrs.helperText )
+)
+);
+},
+save: function () { return null; }
+} );
+} )( window.wp );
+( function ( wp ) {
+'use strict';
+var el = wp.element.createElement;
+var registerBlockType = wp.blocks.registerBlockType;
+var useBlockProps = wp.blockEditor.useBlockProps;
+var InspectorControls = wp.blockEditor.InspectorControls;
+var PanelBody = wp.components.PanelBody;
+var SelectControl = wp.components.SelectControl;
+var TextControl = wp.components.TextControl;
+var ToggleControl = wp.components.ToggleControl;
+var __ = wp.i18n.__;
+registerBlockType( 'shadcn-blocks/range-slider', {
+edit: function ( props ) {
+var attrs = props.attributes;
+var setAttributes = props.setAttributes;
+var min = Number( attrs.min || 0 );
+var max = Math.max( min + 1, Number( attrs.max || 100 ) );
+var v1 = Math.max( min, Math.min( max, Number( attrs.value || 0 ) ) );
+var v2 = Math.max( v1, Math.min( max, Number( attrs.valueMax || max ) ) );
+var startPct = attrs.mode === 'range' ? ( ( v1 - min ) / ( max - min ) ) * 100 : 0;
+var endPct = attrs.mode === 'range' ? ( ( v2 - min ) / ( max - min ) ) * 100 : ( ( v1 - min ) / ( max - min ) ) * 100;
+return el(
+wp.element.Fragment,
+null,
+el(
+InspectorControls,
+null,
+el(
+PanelBody,
+{ title: __( 'Slider Settings', 'shadcn-blocks' ), initialOpen: true },
+el( TextControl, { label: __( 'Label', 'shadcn-blocks' ), value: attrs.label, onChange: function ( v ) { setAttributes( { label: v } ); } } ),
+el( TextControl, { label: __( 'Description', 'shadcn-blocks' ), value: attrs.description, onChange: function ( v ) { setAttributes( { description: v } ); } } ),
+el( SelectControl, {
+label: __( 'Mode', 'shadcn-blocks' ),
+value: attrs.mode,
+options: [
+{ label: __( 'Single Value', 'shadcn-blocks' ), value: 'single' },
+{ label: __( 'Dual Range (Min / Max)', 'shadcn-blocks' ), value: 'range' }
+],
+onChange: function ( v ) { setAttributes( { mode: v } ); }
+} ),
+el( TextControl, { label: __( 'Min', 'shadcn-blocks' ), type: 'number', value: attrs.min, onChange: function ( v ) { setAttributes( { min: Number( v ) } ); } } ),
+el( TextControl, { label: __( 'Max', 'shadcn-blocks' ), type: 'number', value: attrs.max, onChange: function ( v ) { setAttributes( { max: Number( v ) } ); } } ),
+el( TextControl, { label: __( 'Step', 'shadcn-blocks' ), type: 'number', value: attrs.step, onChange: function ( v ) { setAttributes( { step: Number( v ) || 1 } ); } } ),
+el( TextControl, { label: __( 'Default Value', 'shadcn-blocks' ), type: 'number', value: attrs.value, onChange: function ( v ) { setAttributes( { value: Number( v ) } ); } } ),
+attrs.mode === 'range' && el( TextControl, { label: __( 'Default Max Value', 'shadcn-blocks' ), type: 'number', value: attrs.valueMax, onChange: function ( v ) { setAttributes( { valueMax: Number( v ) } ); } } ),
+el( TextControl, { label: __( 'Prefix (e.g. $)', 'shadcn-blocks' ), value: attrs.prefix, onChange: function ( v ) { setAttributes( { prefix: v } ); } } ),
+el( TextControl, { label: __( 'Suffix (e.g. %, km)', 'shadcn-blocks' ), value: attrs.suffix, onChange: function ( v ) { setAttributes( { suffix: v } ); } } ),
+el( ToggleControl, {
+label: __( 'WooCommerce Price Filter Mode', 'shadcn-blocks' ),
+help: __( 'Submits ?min_price & ?max_price to filter WooCommerce shop archives.', 'shadcn-blocks' ),
+checked: !! attrs.wcPriceFilter,
+onChange: function ( v ) { setAttributes( { wcPriceFilter: v, mode: v ? 'range' : attrs.mode } ); }
+} )
+)
+),
+el(
+'div',
+useBlockProps( { className: 'bcx-rslider', style: { '--bcx-rs-start': startPct + '%', '--bcx-rs-end': endPct + '%' } } ),
+el( 'div', { className: 'bcx-rslider__header' },
+el( 'span', { className: 'bcx-rslider__label' }, attrs.label ),
+el( 'span', { className: 'bcx-rslider__output' },
+attrs.mode === 'range'
+? ( attrs.prefix + v1 + attrs.suffix + ' – ' + attrs.prefix + v2 + attrs.suffix )
+: ( attrs.prefix + v1 + attrs.suffix )
+)
+),
+el( 'div', { className: 'bcx-rslider__track-wrap' },
+el( 'div', { className: 'bcx-rslider__track' },
+el( 'div', { className: 'bcx-rslider__fill' } )
+)
+)
+)
+);
+},
+save: function () { return null; }
+} );
+} )( window.wp );
+( function ( wp ) {
+'use strict';
+var el = wp.element.createElement;
+var registerBlockType = wp.blocks.registerBlockType;
+var useBlockProps = wp.blockEditor.useBlockProps;
+var InspectorControls = wp.blockEditor.InspectorControls;
+var PanelBody = wp.components.PanelBody;
+var SelectControl = wp.components.SelectControl;
+var TextControl = wp.components.TextControl;
+var ToggleControl = wp.components.ToggleControl;
+var __ = wp.i18n.__;
+registerBlockType( 'shadcn-blocks/spinner', {
+edit: function ( props ) {
+var attrs = props.attributes;
+var setAttributes = props.setAttributes;
+return el(
+wp.element.Fragment,
+null,
+el(
+InspectorControls,
+null,
+el(
+PanelBody,
+{ title: __( 'Spinner Settings', 'shadcn-blocks' ), initialOpen: true },
+el( SelectControl, {
+label: __( 'Size', 'shadcn-blocks' ),
+value: attrs.size,
+options: [
+{ label: 'SM', value: 'sm' },
+{ label: 'MD', value: 'md' },
+{ label: 'LG', value: 'lg' },
+{ label: 'XL', value: 'xl' }
+],
+onChange: function ( v ) { setAttributes( { size: v } ); }
+} ),
+el( SelectControl, {
+label: __( 'Variant', 'shadcn-blocks' ),
+value: attrs.variant,
+options: [
+{ label: __( 'Inline', 'shadcn-blocks' ), value: 'inline' },
+{ label: __( 'Badge Pill', 'shadcn-blocks' ), value: 'badge' },
+{ label: __( 'Card', 'shadcn-blocks' ), value: 'card' }
+],
+onChange: function ( v ) { setAttributes( { variant: v } ); }
+} ),
+el( SelectControl, {
+label: __( 'Alignment', 'shadcn-blocks' ),
+value: attrs.align,
+options: [
+{ label: __( 'Start', 'shadcn-blocks' ), value: 'start' },
+{ label: __( 'Center', 'shadcn-blocks' ), value: 'center' },
+{ label: __( 'End', 'shadcn-blocks' ), value: 'end' }
+],
+onChange: function ( v ) { setAttributes( { align: v } ); }
+} ),
+el( ToggleControl, {
+label: __( 'Show Label', 'shadcn-blocks' ),
+checked: !! attrs.showLabel,
+onChange: function ( v ) { setAttributes( { showLabel: v } ); }
+} ),
+el( TextControl, {
+label: __( 'Label / Screen Reader Text', 'shadcn-blocks' ),
+value: attrs.label,
+onChange: function ( v ) { setAttributes( { label: v } ); }
+} )
+)
+),
+el(
+'div',
+useBlockProps( { className: 'bcx-spinner-block bcx-spinner-block--' + attrs.variant + ' bcx-spinner-block--align-' + attrs.align } ),
+el( 'span', { className: 'bcx-spinner-block__inner' },
+el( 'span', { className: 'bcx-spinner' } ),
+attrs.showLabel && attrs.label && el( 'span', { className: 'bcx-spinner-block__label' }, attrs.label )
+)
+)
+);
+},
+save: function () { return null; }
+} );
+} )( window.wp );
+( function ( wp ) {
+'use strict';
+var el = wp.element.createElement;
+var registerBlockType = wp.blocks.registerBlockType;
+var useBlockProps = wp.blockEditor.useBlockProps;
+var InnerBlocks = wp.blockEditor.InnerBlocks;
+var InspectorControls = wp.blockEditor.InspectorControls;
+var PanelBody = wp.components.PanelBody;
+var SelectControl = wp.components.SelectControl;
+var TextControl = wp.components.TextControl;
+var __ = wp.i18n.__;
+registerBlockType( 'shadcn-blocks/popover', {
+edit: function ( props ) {
+var attrs = props.attributes;
+var setAttributes = props.setAttributes;
+return el(
+wp.element.Fragment,
+null,
+el(
+InspectorControls,
+null,
+el(
+PanelBody,
+{ title: __( 'Popover Settings', 'shadcn-blocks' ), initialOpen: true },
+el( TextControl, { label: __( 'Trigger Label', 'shadcn-blocks' ), value: attrs.triggerLabel, onChange: function ( v ) { setAttributes( { triggerLabel: v } ); } } ),
+el( SelectControl, {
+label: __( 'Trigger Style', 'shadcn-blocks' ),
+value: attrs.triggerVariant,
+options: [
+{ label: __( 'Outline', 'shadcn-blocks' ), value: 'outline' },
+{ label: __( 'Primary', 'shadcn-blocks' ), value: 'default' },
+{ label: __( 'Secondary', 'shadcn-blocks' ), value: 'secondary' },
+{ label: __( 'Ghost', 'shadcn-blocks' ), value: 'ghost' }
+],
+onChange: function ( v ) { setAttributes( { triggerVariant: v } ); }
+} ),
+el( TextControl, { label: __( 'Header Title', 'shadcn-blocks' ), value: attrs.title, onChange: function ( v ) { setAttributes( { title: v } ); } } ),
+el( TextControl, { label: __( 'Header Description', 'shadcn-blocks' ), value: attrs.description, onChange: function ( v ) { setAttributes( { description: v } ); } } ),
+el( SelectControl, {
+label: __( 'Placement Side', 'shadcn-blocks' ),
+value: attrs.side,
+options: [
+{ label: __( 'Bottom', 'shadcn-blocks' ), value: 'bottom' },
+{ label: __( 'Top', 'shadcn-blocks' ), value: 'top' },
+{ label: __( 'Inline Start', 'shadcn-blocks' ), value: 'start' },
+{ label: __( 'Inline End', 'shadcn-blocks' ), value: 'end' }
+],
+onChange: function ( v ) { setAttributes( { side: v } ); }
+} ),
+el( SelectControl, {
+label: __( 'Alignment', 'shadcn-blocks' ),
+value: attrs.align,
+options: [
+{ label: __( 'Start', 'shadcn-blocks' ), value: 'start' },
+{ label: __( 'Center', 'shadcn-blocks' ), value: 'center' },
+{ label: __( 'End', 'shadcn-blocks' ), value: 'end' }
+],
+onChange: function ( v ) { setAttributes( { align: v } ); }
+} ),
+el( TextControl, { label: __( 'Panel Width (e.g. 20rem)', 'shadcn-blocks' ), value: attrs.width, onChange: function ( v ) { setAttributes( { width: v } ); } } )
+)
+),
+el(
+'div',
+useBlockProps( { className: 'bcx-popover', style: { display: 'block' } } ),
+el( 'span', { className: 'bcx-btn bcx-btn--outline bcx-btn--sm', style: { marginBottom: '0.5rem' } }, attrs.triggerLabel ),
+el(
+'div',
+{ style: { border: '1px solid var(--border)', borderRadius: '0.75rem', padding: '0.875rem', background: 'var(--card)', maxWidth: attrs.width || '20rem' } },
+attrs.title && el( 'div', { className: 'bcx-popover__title' }, attrs.title ),
+attrs.description && el( 'p', { className: 'bcx-popover__desc', style: { marginBottom: '0.5rem' } }, attrs.description ),
+el( InnerBlocks, { templateLock: false } )
+)
+)
+);
+},
+save: function () {
+return wp.element.createElement( wp.blockEditor.InnerBlocks.Content );
+}
+} );
+} )( window.wp );
+
+(function () {
+	var wp = window.wp || {};
+	if (!wp.blocks || !wp.element || !wp.blockEditor || !wp.components) return;
+	var el = wp.element.createElement;
+	var __ = wp.i18n ? wp.i18n.__ : function (s) { return s; };
+	var useBlockProps = wp.blockEditor.useBlockProps;
+	var InnerBlocks = wp.blockEditor.InnerBlocks;
+	var InspectorControls = wp.blockEditor.InspectorControls;
+	var PanelBody = wp.components.PanelBody;
+	var TextControl = wp.components.TextControl;
+	var ToggleControl = wp.components.ToggleControl;
+	var SelectControl = wp.components.SelectControl;
+
+	wp.blocks.registerBlockType('shadcn-blocks/collapsible', {
+		edit: function (props) {
+			var a = props.attributes;
+			var set = props.setAttributes;
+			return el(
+				wp.element.Fragment,
+				null,
+				el(
+					InspectorControls,
+					null,
+					el(
+						PanelBody,
+						{ title: __('Collapsible Settings', 'shadcn-blocks'), initialOpen: true },
+						el(TextControl, {
+							label: __('Trigger Title', 'shadcn-blocks'),
+							value: a.title || '',
+							onChange: function (v) { set({ title: v }); },
+						}),
+						el(TextControl, {
+							label: __('Optional Badge', 'shadcn-blocks'),
+							value: a.badge || '',
+							onChange: function (v) { set({ badge: v }); },
+						}),
+						el(SelectControl, {
+							label: __('Variant', 'shadcn-blocks'),
+							value: a.variant || 'card',
+							options: [
+								{ label: __('Card', 'shadcn-blocks'), value: 'card' },
+								{ label: __('Bordered', 'shadcn-blocks'), value: 'bordered' },
+								{ label: __('Ghost', 'shadcn-blocks'), value: 'ghost' },
+							],
+							onChange: function (v) { set({ variant: v }); },
+						}),
+						el(ToggleControl, {
+							label: __('Open by Default', 'shadcn-blocks'),
+							checked: !!a.defaultOpen,
+							onChange: function (v) { set({ defaultOpen: v }); },
+						})
+					)
+				),
+				el(
+					'div',
+					useBlockProps({ className: 'bcx-collapsible bcx-collapsible--' + (a.variant || 'card') }),
+					el(
+						'div',
+						{ className: 'bcx-collapsible__trigger' },
+						el('span', { className: 'bcx-collapsible__title-wrap' },
+							el('strong', null, a.title || __('Show additional options', 'shadcn-blocks')),
+							a.badge ? el('span', { className: 'bcx-badge bcx-badge--secondary' }, a.badge) : null
+						),
+						el('span', { className: 'bcx-collapsible__chevron' }, '⌄')
+					),
+					el(
+						'div',
+						{ className: 'bcx-collapsible__content' },
+						el(InnerBlocks, { template: [['core/paragraph', { placeholder: __('Add collapsible content (shipping details, coupon code, specs)...', 'shadcn-blocks') }]] })
+					)
+				)
+			);
+		},
+		save: function () {
+			return el(InnerBlocks.Content);
+		},
+	});
+})();
+
+(function () {
+	var wp = window.wp || {};
+	if (!wp.hooks || !wp.compose || !wp.element || !wp.blockEditor || !wp.components) return;
+	var el = wp.element.createElement;
+	var __ = wp.i18n ? wp.i18n.__ : function (s) { return s; };
+	wp.hooks.addFilter('blocks.registerBlockType', 'shadcn-blocks/extend-direction-attr', function (settings) {
+		if (!settings || !settings.attributes || settings.attributes.bcxDirection) return settings;
+		return Object.assign({}, settings, {
+			attributes: Object.assign({}, settings.attributes, {
+				bcxDirection: { type: 'string', default: 'inherit' }
+			})
+		});
+	});
+	var withDirControl = wp.compose.createHigherOrderComponent(function (BlockEdit) {
+		return function (props) {
+			var a = props.attributes || {};
+			return el(
+				wp.element.Fragment,
+				null,
+				el(BlockEdit, props),
+				props.isSelected ? el(
+					wp.blockEditor.InspectorControls,
+					null,
+					el(
+						wp.components.PanelBody,
+						{ title: __('Text Direction (LTR / RTL)', 'shadcn-blocks'), initialOpen: false },
+						el(wp.components.SelectControl, {
+							label: __('Block Direction', 'shadcn-blocks'),
+							value: a.bcxDirection || 'inherit',
+							options: [
+								{ label: __('Inherit Page Direction', 'shadcn-blocks'), value: 'inherit' },
+								{ label: __('Left to Right (LTR)', 'shadcn-blocks'), value: 'ltr' },
+								{ label: __('Right to Left (RTL)', 'shadcn-blocks'), value: 'rtl' }
+							],
+							onChange: function (val) { props.setAttributes({ bcxDirection: val }); }
+						})
+					)
+				) : null
+			);
+		};
+	}, 'withShadcnDirectionControl');
+	wp.hooks.addFilter('editor.BlockEdit', 'shadcn-blocks/with-direction-control', withDirControl);
+	var withDirPreview = wp.compose.createHigherOrderComponent(function (BlockListBlock) {
+		return function (props) {
+			var dir = props.attributes && props.attributes.bcxDirection;
+			if (dir !== 'ltr' && dir !== 'rtl') return el(BlockListBlock, props);
+			var wpProps = Object.assign({}, props.wrapperProps || {}, { dir: dir });
+			wpProps.className = [wpProps.className || '', 'bcx-dir-' + dir].filter(Boolean).join(' ');
+			return el(BlockListBlock, Object.assign({}, props, { wrapperProps: wpProps }));
+		};
+	}, 'withShadcnDirectionPreview');
+	wp.hooks.addFilter('editor.BlockListBlock', 'shadcn-blocks/with-direction-preview', withDirPreview);
+})();

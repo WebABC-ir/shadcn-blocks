@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/item",
+  "version": "0.9.3",
+  "title": "Item / Action Row",
+  "category": "shadcn-blocks",
+  "icon": "list-view",
+  "description": "Zero-JS universal shadcn Item row with media/icon/avatar, title, description, badge, and trailing action.",
+  "keywords": ["item", "row", "list", "action", "link", "shadcn"],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": { "margin": true, "padding": true },
+    "color": { "background": true, "text": true, "link": true },
+    "typography": { "fontSize": true, "lineHeight": true }
+  },
+  "attributes": {
+    "variant": { "type": "string", "default": "outline" },
+    "size": { "type": "string", "default": "md" },
+    "divided": { "type": "boolean", "default": true },
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "icon": "layers",
+          "avatarUrl": "",
+          "title": "Design System Tokens",
+          "description": "OKLCH color tokens and 8 shadcn structural styles synced across WordPress.",
+          "badge": "v0.9",
+          "actionLabel": "Open",
+          "url": "#"
+        },
+        {
+          "icon": "zap",
+          "avatarUrl": "",
+          "title": "Zero Frontend React",
+          "description": "Server-rendered HTML with modular per-block CSS and deferred vanilla JS.",
+          "badge": "0 KB",
+          "actionLabel": "Read",
+          "url": "#"
+        }
+      ]
+    }
+  },
+  "editorScript": "shadcn-blocks-editor-bundle",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

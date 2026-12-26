@@ -6,7 +6,7 @@ import { PanelBody, SelectControl, ToggleControl, TextControl, TextareaControl, 
 
 const STYLE_CLIPBOARD_KEY = 'shadcn_blocks_copied_style';
 const BCX_EXT_KEYS = [
-  'bcxStylePreset', 'bcxSurface', 'bcxHideDesktop', 'bcxHideTablet', 'bcxHideMobile',
+  'bcxStylePreset', 'bcxSurface', 'bcxDirection', 'bcxHideDesktop', 'bcxHideTablet', 'bcxHideMobile',
   'bcxAnimation', 'bcxAnimDelay', 'bcxHoverEffect', 'bcxPosition', 'bcxTop',
   'bcxInlineStart', 'bcxOverflow', 'bcxZIndex', 'bcxMaxWidth', 'bcxCustomCss'
 ];
@@ -22,6 +22,7 @@ addFilter(
         ...settings.attributes,
         bcxStylePreset: { type: 'string', default: 'inherit' },
         bcxSurface: { type: 'string', default: 'none' },
+        bcxDirection: { type: 'string', default: 'inherit' },
         bcxHideDesktop: { type: 'boolean', default: false },
         bcxHideTablet: { type: 'boolean', default: false },
         bcxHideMobile: { type: 'boolean', default: false },
@@ -133,6 +134,16 @@ const withShadcnExtensions = createHigherOrderComponent((BlockEdit) => {
                     { label: __('Subtle Glass', 'shadcn-blocks'), value: 'glass' }
                   ]}
                   onChange={(val) => setAttributes({ bcxSurface: val })}
+                />
+                <SelectControl
+                  label={__('Text Direction (LTR / RTL)', 'shadcn-blocks')}
+                  value={attributes.bcxDirection || 'inherit'}
+                  options={[
+                    { label: __('Inherit Page Direction', 'shadcn-blocks'), value: 'inherit' },
+                    { label: __('Left to Right (LTR)', 'shadcn-blocks'), value: 'ltr' },
+                    { label: __('Right to Left (RTL)', 'shadcn-blocks'), value: 'rtl' }
+                  ]}
+                  onChange={(val) => setAttributes({ bcxDirection: val })}
                 />
                 {mods['scroll-animations'] !== false && (
                   <>
@@ -277,8 +288,13 @@ const withEditorPreviewWrapper = createHigherOrderComponent((BlockListBlock) => 
     if (preset && preset !== 'inherit') {
       wrapperProps['data-shadcn-style'] = preset;
     }
+    const dir = attributes && attributes.bcxDirection;
+    if (dir === 'ltr' || dir === 'rtl') {
+      wrapperProps.dir = dir;
+    }
     const extraClasses = [
       attributes && attributes.bcxSurface && attributes.bcxSurface !== 'none' ? `bcx-surface-${attributes.bcxSurface}` : '',
+      dir === 'ltr' || dir === 'rtl' ? `bcx-dir-${dir}` : '',
       attributes && attributes.bcxHideDesktop ? 'bcx-hide-desktop' : '',
       attributes && attributes.bcxHideTablet ? 'bcx-hide-tablet' : '',
       attributes && attributes.bcxHideMobile ? 'bcx-hide-mobile' : ''

@@ -1,0 +1,61 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/combobox",
+	"version": "1.0.0",
+	"title": "Combobox",
+	"category": "shadcn-blocks",
+	"icon": "search",
+	"description": "Searchable ARIA combobox and listbox for jump-to links, WordPress taxonomy terms, or custom filterable options.",
+	"keywords": [ "combobox", "autocomplete", "select", "search", "picker", "taxonomy" ],
+	"textdomain": "shadcn-blocks",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "Select an option"
+		},
+		"placeholder": {
+			"type": "string",
+			"default": "Choose..."
+		},
+		"searchPlaceholder": {
+			"type": "string",
+			"default": "Search options..."
+		},
+		"emptyText": {
+			"type": "string",
+			"default": "No results found."
+		},
+		"source": {
+			"type": "string",
+			"default": "custom",
+			"enum": [ "custom", "category", "post_tag" ]
+		},
+		"navigateOnSelect": {
+			"type": "boolean",
+			"default": true
+		},
+		"fieldName": {
+			"type": "string",
+			"default": ""
+		},
+		"items": {
+			"type": "array",
+			"default": [
+				{ "label": "Documentation", "value": "docs", "url": "#docs" },
+				{ "label": "Components", "value": "components", "url": "#components" },
+				{ "label": "Themes", "value": "themes", "url": "#themes" },
+				{ "label": "Examples", "value": "examples", "url": "#examples" }
+			]
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

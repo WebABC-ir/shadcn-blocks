@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/navigation-menu",
+  "version": "0.9.3",
+  "title": "Navigation Menu",
+  "category": "shadcn-blocks",
+  "icon": "menu",
+  "description": "Standalone shadcn Navigation Menu bar with rich multi-column dropdown panels, keyboard navigation, and logical alignment.",
+  "keywords": ["navigation", "menu", "mega menu", "navbar", "dropdown", "shadcn"],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": ["wide", "full"],
+    "spacing": { "margin": true, "padding": true }
+  },
+  "attributes": {
+    "align": { "type": "string", "default": "start" },
+    "ariaLabel": { "type": "string", "default": "Main navigation" },
+    "items": {
+      "type": "array",
+      "default": [
+        {
+          "label": "Getting Started",
+          "url": "",
+          "children": [
+            { "title": "Introduction", "description": "Zero-React shadcn components built for WordPress.", "url": "#intro" },
+            { "title": "Installation", "description": "Activate and switch between 8 structural styles.", "url": "#install" }
+          ]
+        },
+        {
+          "label": "Components",
+          "url": "",
+          "children": [
+            { "title": "Form Builder", "description": "Accessible fields, validation, and CPT storage.", "url": "#form" },
+            { "title": "Data Table", "description": "Sortable, searchable tables with sticky headers.", "url": "#table" }
+          ]
+        },
+        {
+          "label": "Documentation",
+          "url": "#docs",
+          "children": []
+        }
+      ]
+    }
+  },
+  "editorScript": "shadcn-blocks-editor-bundle",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

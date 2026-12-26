@@ -545,6 +545,84 @@ function shadcn_blocks_get_block_catalog(): array {
 			'js_budget'   => '0 KB',
 			'description' => __( 'Zero-JS pure-CSS accessible vertical bar chart with value labels, unit suffix, and semantic color tokens.', 'shadcn-blocks' ),
 		),
+		'item'                 => array(
+			'title'       => __( 'Item List Row', 'shadcn-blocks' ),
+			'category'    => 'layout',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS shadcn Item row with leading media/icon, title, description, and trailing action or chevron.', 'shadcn-blocks' ),
+		),
+		'scroll-area'          => array(
+			'title'       => __( 'Scroll Area', 'shadcn-blocks' ),
+			'category'    => 'layout',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS styled custom scrollbar container with vertical/horizontal orientation and optional edge fade mask.', 'shadcn-blocks' ),
+		),
+		'sidebar'              => array(
+			'title'       => __( 'Sidebar Layout', 'shadcn-blocks' ),
+			'category'    => 'navigation',
+			'js_budget'   => '< 0.8 KB',
+			'description' => __( 'Collapsible docs/portal sidebar with grouped navigation items, mobile drawer trigger, and logical RTL rail.', 'shadcn-blocks' ),
+		),
+		'navigation-menu'      => array(
+			'title'       => __( 'Navigation Menu', 'shadcn-blocks' ),
+			'category'    => 'navigation',
+			'js_budget'   => '< 1.2 KB',
+			'description' => __( 'Shadcn desktop mega-menu with dropdown panels, featured cards, keyboard navigation, and hover/click triggers.', 'shadcn-blocks' ),
+		),
+		'questionnaire'        => array(
+			'title'       => __( 'Questionnaire / Multi-Step Quiz', 'shadcn-blocks' ),
+			'category'    => 'forms',
+			'js_budget'   => '< 1.2 KB',
+			'description' => __( 'Interactive multi-step questionnaire or onboarding quiz with progress bar, single/multi choice, and summary.', 'shadcn-blocks' ),
+		),
+		'calendar'             => array(
+			'title'       => __( 'Calendar', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '< 1.4 KB',
+			'description' => __( 'Interactive monthly calendar grid with month navigation, highlighted event dates, and optional selection.', 'shadcn-blocks' ),
+		),
+		'chart'                => array(
+			'title'       => __( 'Chart (SVG)', 'shadcn-blocks' ),
+			'category'    => 'dynamic',
+			'js_budget'   => '< 0.9 KB',
+			'description' => __( 'Server-rendered inline SVG bar, line, area, and donut charts styled with shadcn chart tokens and tooltips.', 'shadcn-blocks' ),
+		),
+		'combobox'             => array(
+			'title'       => __( 'Combobox', 'shadcn-blocks' ),
+			'category'    => 'forms',
+			'js_budget'   => '< 1.1 KB',
+			'description' => __( 'Searchable ARIA combobox and listbox for custom jump-to links or WordPress categories and tags.', 'shadcn-blocks' ),
+		),
+		'date-picker'          => array(
+			'title'       => __( 'Date Picker', 'shadcn-blocks' ),
+			'category'    => 'forms',
+			'js_budget'   => '< 1.4 KB',
+			'description' => __( 'Popover calendar single-date or date-range picker synced to a hidden ISO input for forms and bookings.', 'shadcn-blocks' ),
+		),
+		'range-slider'         => array(
+			'title'       => __( 'Range Slider', 'shadcn-blocks' ),
+			'category'    => 'forms',
+			'js_budget'   => '< 1.0 KB',
+			'description' => __( 'Shadcn single or dual-thumb range slider with live readout and optional WooCommerce price filter mode.', 'shadcn-blocks' ),
+		),
+		'spinner'              => array(
+			'title'       => __( 'Spinner', 'shadcn-blocks' ),
+			'category'    => 'utility',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS accessible shadcn loading spinner with size, label, and inline, badge, or card variants.', 'shadcn-blocks' ),
+		),
+		'popover'              => array(
+			'title'       => __( 'Popover', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '< 0.8 KB',
+			'description' => __( 'Click-triggered floating shadcn popover supporting InnerBlocks, logical placements, and Escape dismiss.', 'shadcn-blocks' ),
+		),
+		'collapsible'          => array(
+			'title'       => __( 'Collapsible', 'shadcn-blocks' ),
+			'category'    => 'interactive',
+			'js_budget'   => '0 KB',
+			'description' => __( 'Zero-JS expandable disclosure panel using native details/summary and InnerBlocks.', 'shadcn-blocks' ),
+		),
 	);
 }
 
@@ -673,6 +751,11 @@ function shadcn_blocks_get_module_catalog(): array {
 			'label'       => __( 'Role-Based Design Lock', 'shadcn-blocks' ),
 			'category'    => 'design-ux',
 			'description' => __( 'Restrict block style/layout inspector controls for non-administrator roles.', 'shadcn-blocks' ),
+		),
+		'wp-login-card'         => array(
+			'label'       => __( 'Shadcn Card for wp-login.php', 'shadcn-blocks' ),
+			'category'    => 'design-ux',
+			'description' => __( 'Style the native WordPress login, registration, and lost-password screens as a Shadcn Card (0 KB frontend cost).', 'shadcn-blocks' ),
 		),
 		'dynamic-data'          => array(
 			'label'       => __( 'Dynamic Content Binding', 'shadcn-blocks' ),

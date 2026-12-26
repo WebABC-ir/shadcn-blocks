@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/sidebar",
+  "version": "0.9.3",
+  "title": "Sidebar Navigation",
+  "category": "shadcn-blocks",
+  "icon": "align-pull-left",
+  "description": "Collapsible shadcn Sidebar navigation for docs, LMS courses, and account hubs with sticky rail and mobile drawer.",
+  "keywords": ["sidebar", "docs", "navigation", "menu", "lms", "shadcn"],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": ["wide", "full"],
+    "spacing": { "margin": true, "padding": true }
+  },
+  "attributes": {
+    "title": { "type": "string", "default": "Documentation" },
+    "side": { "type": "string", "default": "start" },
+    "collapsible": { "type": "boolean", "default": true },
+    "sticky": { "type": "boolean", "default": true },
+    "mobileLabel": { "type": "string", "default": "Menu" },
+    "groups": {
+      "type": "array",
+      "default": [
+        {
+          "heading": "Getting Started",
+          "open": true,
+          "links": [
+            { "label": "Introduction", "url": "#intro", "badge": "", "active": true },
+            { "label": "Installation", "url": "#install", "badge": "New", "active": false },
+            { "label": "Theming & Styles", "url": "#theming", "badge": "", "active": false }
+          ]
+        },
+        {
+          "heading": "Components",
+          "open": true,
+          "links": [
+            { "label": "Accordion", "url": "#accordion", "badge": "", "active": false },
+            { "label": "Form Builder", "url": "#form", "badge": "", "active": false }
+          ]
+        }
+      ]
+    }
+  },
+  "editorScript": "shadcn-blocks-editor-bundle",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

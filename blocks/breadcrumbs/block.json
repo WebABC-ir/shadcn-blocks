@@ -1,55 +1,59 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "shadcn-blocks/breadcrumbs",
-  "version": "0.9.0",
-  "title": "Breadcrumbs",
-  "category": "shadcn-blocks",
-  "icon": "ellipsis",
-  "description": "Dynamic WordPress hierarchy breadcrumb trail with BreadcrumbList JSON-LD schema and RTL-safe separators.",
-  "keywords": [
-    "breadcrumbs",
-    "navigation",
-    "seo",
-    "schema",
-    "shadcn"
-  ],
-  "supports": {
-    "html": false,
-    "anchor": true,
-    "spacing": {
-      "margin": true,
-      "padding": true
-    },
-    "color": {
-      "background": true,
-      "text": true,
-      "link": true
-    },
-    "typography": {
-      "fontSize": true,
-      "lineHeight": true
-    }
-  },
-  "attributes": {
-    "homeLabel": {
-      "type": "string",
-      "default": "Home"
-    },
-    "separator": {
-      "type": "string",
-      "default": "/"
-    },
-    "showCurrent": {
-      "type": "boolean",
-      "default": true
-    },
-    "outputSchema": {
-      "type": "boolean",
-      "default": false
-    }
-  },
-  "editorScript": "shadcn-blocks-editor-bundle",
-  "render": "file:./render.php",
-  "style": "file:./style.css"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/breadcrumbs",
+	"version": "0.9.0",
+	"title": "Breadcrumbs",
+	"category": "shadcn-blocks",
+	"icon": "ellipsis",
+	"description": "Dynamic WordPress hierarchy breadcrumb trail with BreadcrumbList JSON-LD schema and RTL-safe separators.",
+	"keywords": [
+		"breadcrumbs",
+		"navigation",
+		"seo",
+		"schema",
+		"shadcn"
+	],
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		}
+	},
+	"attributes": {
+		"homeLabel": {
+			"type": "string",
+			"default": "Home"
+		},
+		"separator": {
+			"type": "string",
+			"default": "chevron"
+		},
+		"showCurrent": {
+			"type": "boolean",
+			"default": true
+		},
+		"outputSchema": {
+			"type": "boolean",
+			"default": false
+		},
+		"collapseAfter": {
+			"type": "number",
+			"default": 4
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
 }

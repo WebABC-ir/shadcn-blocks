@@ -1,31 +1,39 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "shadcn-blocks/skeleton",
-  "version": "0.8.0",
-  "title": "Skeleton",
-  "category": "shadcn-blocks",
-  "icon": "editor-removeformatting",
-  "description": "Accessible loading placeholder primitive (text, card, avatar, or table rows).",
-  "supports": {
-    "html": false,
-    "anchor": true,
-    "spacing": {
-      "margin": true,
-      "padding": true
-    }
-  },
-  "attributes": {
-    "variant": {
-      "type": "string",
-      "default": "card"
-    },
-    "lines": {
-      "type": "number",
-      "default": 3
-    }
-  },
-  "editorScript": "shadcn-blocks-editor-bundle",
-  "render": "file:./render.php",
-  "style": "file:./style.css"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/skeleton",
+	"version": "0.8.0",
+	"title": "Skeleton",
+	"category": "shadcn-blocks",
+	"icon": "editor-removeformatting",
+	"description": "Accessible loading placeholder primitive (text, card, avatar, or table rows).",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"attributes": {
+		"variant": {
+			"type": "string",
+			"default": "card"
+		},
+		"lines": {
+			"type": "number",
+			"default": 3
+		},
+		"animation": {
+			"type": "string",
+			"default": "pulse"
+		},
+		"columns": {
+			"type": "number",
+			"default": 1
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
 }

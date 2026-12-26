@@ -2,11 +2,11 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "shadcn-blocks/search",
-  "version": "0.3.0",
-  "title": "Command Search",
+  "version": "0.4.0",
+  "title": "Command Search & Input Group",
   "category": "shadcn-blocks",
   "icon": "search",
-  "description": "Inline live search or Cmd+K command palette modal querying WordPress REST search.",
+  "description": "Shadcn Input Group inline live search (with optional scope filter) or Cmd+K command palette querying WordPress REST search.",
   "supports": {
     "html": false,
     "anchor": true,
@@ -36,8 +36,21 @@
     "buttonLabel": {
       "type": "string",
       "default": "Search..."
+    },
+    "showScope": {
+      "type": "boolean",
+      "default": false
+    },
+    "showShortcut": {
+      "type": "boolean",
+      "default": true
+    },
+    "submitLabel": {
+      "type": "string",
+      "default": ""
     }
   },
   "editorScript": "shadcn-blocks-editor-bundle",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "style": "file:./style.css"
 }

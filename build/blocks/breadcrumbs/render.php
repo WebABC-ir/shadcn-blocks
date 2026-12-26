@@ -1,12 +1,21 @@
 <?php
+/**
+ * Breadcrumbs block render callback.
+ * Supports WordPress hierarchy, WooCommerce product/category trails, RTL SVG separators,
+ * zero-JS shadcn BreadcrumbEllipsis dropdown collapsing, and BreadcrumbList JSON-LD.
+ *
+ * @package ShadcnBlocks
+ */
+
 defined( 'ABSPATH' ) || exit;
 
 shadcn_blocks_enqueue_block_assets();
 
-$home_label    = (string) ( $attributes['homeLabel'] ?? __( 'Home', 'shadcn-blocks' ) );
-$separator     = (string) ( $attributes['separator'] ?? '/' );
-$show_current  = ! empty( $attributes['showCurrent'] );
-$output_schema = ! empty( $attributes['outputSchema'] );
+$home_label     = (string) ( $attributes['homeLabel'] ?? __( 'Home', 'shadcn-blocks' ) );
+$separator      = (string) ( $attributes['separator'] ?? 'chevron' );
+$show_current   = ! empty( $attributes['showCurrent'] );
+$output_schema  = ! empty( $attributes['outputSchema'] );
+$collapse_after = max( 0, min( 10, (int) ( $attributes['collapseAfter'] ?? 4 ) ) );
 
 $trail = array(
 	array(
@@ -15,7 +24,70 @@ $trail = array(
 	),
 );
 
-if ( is_singular() ) {
+$is_wc_product = function_exists( 'is_product' ) && is_product();
+$is_wc_tax     = function_exists( 'is_product_taxonomy' ) && is_product_taxonomy();
+
+if ( $is_wc_product ) {
+	$shop_id = function_exists( 'wc_get_page_id' ) ? (int) wc_get_page_id( 'shop' ) : 0;
+	if ( $shop_id > 0 ) {
+		$trail[] = array(
+			'name' => get_the_title( $shop_id ),
+			'url'  => (string) get_permalink( $shop_id ),
+		);
+	}
+	$post_id = get_queried_object_id();
+	$terms   = wc_get_product_terms( $post_id, 'product_cat', array( 'orderby' => 'parent', 'order' => 'DESC' ) );
+	if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+		$main_term = $terms[0];
+		$ancestors = array_reverse( get_ancestors( $main_term->term_id, 'product_cat' ) );
+		foreach ( $ancestors as $anc_id ) {
+			$anc = get_term( $anc_id, 'product_cat' );
+			if ( $anc instanceof WP_Term && ! is_wp_error( $anc ) ) {
+				$trail[] = array(
+					'name' => $anc->name,
+					'url'  => (string) get_term_link( $anc ),
+				);
+			}
+		}
+		$trail[] = array(
+			'name' => $main_term->name,
+			'url'  => (string) get_term_link( $main_term ),
+		);
+	}
+	if ( $show_current ) {
+		$trail[] = array(
+			'name' => get_the_title( $post_id ),
+			'url'  => '',
+		);
+	}
+} elseif ( $is_wc_tax ) {
+	$shop_id = function_exists( 'wc_get_page_id' ) ? (int) wc_get_page_id( 'shop' ) : 0;
+	if ( $shop_id > 0 ) {
+		$trail[] = array(
+			'name' => get_the_title( $shop_id ),
+			'url'  => (string) get_permalink( $shop_id ),
+		);
+	}
+	$term = get_queried_object();
+	if ( $term instanceof WP_Term ) {
+		$ancestors = array_reverse( get_ancestors( $term->term_id, $term->taxonomy ) );
+		foreach ( $ancestors as $anc_id ) {
+			$anc = get_term( $anc_id, $term->taxonomy );
+			if ( $anc instanceof WP_Term && ! is_wp_error( $anc ) ) {
+				$trail[] = array(
+					'name' => $anc->name,
+					'url'  => (string) get_term_link( $anc ),
+				);
+			}
+		}
+		if ( $show_current ) {
+			$trail[] = array(
+				'name' => $term->name,
+				'url'  => '',
+			);
+		}
+	}
+} elseif ( is_singular() ) {
 	$post_id = get_queried_object_id();
 	$pt      = get_post_type( $post_id );
 	if ( 'post' === $pt ) {
@@ -35,6 +107,16 @@ if ( is_singular() ) {
 			$primary = ! empty( $cats ) ? $cats[0] : null;
 		}
 		if ( $primary instanceof WP_Term ) {
+			$ancestors = array_reverse( get_ancestors( $primary->term_id, 'category' ) );
+			foreach ( $ancestors as $anc_id ) {
+				$anc = get_term( $anc_id, 'category' );
+				if ( $anc instanceof WP_Term && ! is_wp_error( $anc ) ) {
+					$trail[] = array(
+						'name' => $anc->name,
+						'url'  => (string) get_category_link( $anc->term_id ),
+					);
+				}
+			}
 			$trail[] = array(
 				'name' => $primary->name,
 				'url'  => (string) get_category_link( $primary->term_id ),
@@ -86,35 +168,74 @@ if ( is_singular() ) {
 	);
 }
 
+$sep_html = match ( $separator ) {
+	'chevron' => '<svg class="bcx-rtl-flip" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>',
+	'arrow'   => '<svg class="bcx-rtl-flip" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>',
+	'dot'     => '&middot;',
+	default   => esc_html( $separator ),
+};
+
 $wrapper = get_block_wrapper_attributes( array(
 	'class'      => 'bcx-breadcrumbs',
 	'aria-label' => __( 'Breadcrumb', 'shadcn-blocks' ),
 ) );
-$total = count( $trail );
+$total        = count( $trail );
 $schema_items = array();
+foreach ( $trail as $i => $crumb ) {
+	$schema_items[] = array_filter( array(
+		'@type'    => 'ListItem',
+		'position' => $i + 1,
+		'name'     => wp_strip_all_tags( (string) $crumb['name'] ),
+		'item'     => ! empty( $crumb['url'] ) ? esc_url_raw( (string) $crumb['url'] ) : null,
+	) );
+}
+
+// Collapse middle items into a zero-JS shadcn BreadcrumbEllipsis dropdown when trail exceeds threshold.
+$collapsed_middle = array();
+$visible_trail    = $trail;
+if ( $collapse_after >= 3 && $total > $collapse_after ) {
+	$collapsed_middle = array_slice( $trail, 1, $total - 3 );
+	$visible_trail    = array_merge(
+		array( $trail[0] ),
+		array( array( '__ellipsis' => true ) ),
+		array_slice( $trail, -2 )
+	);
+}
+$vis_total = count( $visible_trail );
 ?>
 <nav <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<ol class="bcx-breadcrumbs__list">
-		<?php foreach ( $trail as $i => $crumb ) : ?>
-			<?php
-			$is_last = ( $i === $total - 1 );
-			$schema_items[] = array_filter( array(
-				'@type'    => 'ListItem',
-				'position' => $i + 1,
-				'name'     => wp_strip_all_tags( (string) $crumb['name'] ),
-				'item'     => ! empty( $crumb['url'] ) ? esc_url_raw( (string) $crumb['url'] ) : null,
-			) );
-			?>
+		<?php foreach ( $visible_trail as $i => $crumb ) : ?>
+			<?php $is_last = ( $i === $vis_total - 1 ); ?>
 			<?php if ( $i > 0 ) : ?>
-				<li class="bcx-breadcrumbs__sep" aria-hidden="true"><?php echo esc_html( $separator ); ?></li>
+				<li class="bcx-breadcrumbs__sep" aria-hidden="true"><?php echo $sep_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></li>
 			<?php endif; ?>
-			<li<?php echo $is_last ? ' class="is-current" aria-current="page"' : ''; ?>>
-				<?php if ( ! $is_last && ! empty( $crumb['url'] ) ) : ?>
-					<a href="<?php echo esc_url( (string) $crumb['url'] ); ?>"><?php echo esc_html( (string) $crumb['name'] ); ?></a>
-				<?php else : ?>
-					<span><?php echo esc_html( (string) $crumb['name'] ); ?></span>
-				<?php endif; ?>
-			</li>
+			<?php if ( ! empty( $crumb['__ellipsis'] ) ) : ?>
+				<li class="bcx-breadcrumbs__ellipsis">
+					<details class="bcx-breadcrumbs__menu">
+						<summary aria-label="<?php esc_attr_e( 'Show hidden breadcrumb levels', 'shadcn-blocks' ); ?>">&hellip;</summary>
+						<ul class="bcx-breadcrumbs__dropdown">
+							<?php foreach ( $collapsed_middle as $hidden_crumb ) : ?>
+								<li>
+									<?php if ( ! empty( $hidden_crumb['url'] ) ) : ?>
+										<a href="<?php echo esc_url( (string) $hidden_crumb['url'] ); ?>"><?php echo esc_html( (string) $hidden_crumb['name'] ); ?></a>
+									<?php else : ?>
+										<span><?php echo esc_html( (string) $hidden_crumb['name'] ); ?></span>
+									<?php endif; ?>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</details>
+				</li>
+			<?php else : ?>
+				<li<?php echo $is_last ? ' class="is-current" aria-current="page"' : ''; ?>>
+					<?php if ( ! $is_last && ! empty( $crumb['url'] ) ) : ?>
+						<a href="<?php echo esc_url( (string) $crumb['url'] ); ?>"><?php echo esc_html( (string) $crumb['name'] ); ?></a>
+					<?php else : ?>
+						<span><?php echo esc_html( (string) $crumb['name'] ); ?></span>
+					<?php endif; ?>
+				</li>
+			<?php endif; ?>
 		<?php endforeach; ?>
 	</ol>
 </nav>

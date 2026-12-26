@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shadcn-blocks/calendar",
+  "version": "0.9.3",
+  "title": "Calendar Grid",
+  "category": "shadcn-blocks",
+  "icon": "calendar-alt",
+  "description": "Server-rendered shadcn Calendar month grid with prev/next month navigation, selectable dates, and event markers.",
+  "keywords": ["calendar", "month", "events", "schedule", "availability", "shadcn"],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": { "margin": true, "padding": true },
+    "color": { "background": true, "text": true }
+  },
+  "attributes": {
+    "initialMonth": { "type": "string", "default": "" },
+    "weekStartsOn": { "type": "number", "default": 0 },
+    "interactive": { "type": "boolean", "default": true },
+    "events": {
+      "type": "array",
+      "default": [
+        { "date": "2026-12-28", "title": "Release Webinar", "url": "#" },
+        { "date": "2027-01-15", "title": "WordPress Meetup", "url": "#" }
+      ]
+    }
+  },
+  "editorScript": "shadcn-blocks-editor-bundle",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

@@ -66,6 +66,7 @@
         controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var opts = controller ? { signal: controller.signal } : {};
         listEl.setAttribute('aria-busy', 'true');
+        listEl.innerHTML = '<div style="padding:0.75rem;display:flex;align-items:center;gap:0.5rem;font-size:0.875rem;color:var(--muted-foreground);"><span class="bcx-spinner" aria-hidden="true"></span><span>Searching...</span></div>';
         fetch(endpoint + '?search=' + encodeURIComponent(q) + '&per_page=8', opts)
           .then(function (r) { return r.json(); })
           .then(function (data) { renderResults(listEl, Array.isArray(data) ? data : []); })

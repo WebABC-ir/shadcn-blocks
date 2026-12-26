@@ -1,48 +1,52 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "shadcn-blocks/pagination",
-  "version": "0.6.0",
-  "title": "Shadcn Pagination",
-  "category": "shadcn-blocks",
-  "icon": "leftright",
-  "description": "Zero-JS semantic archive/query pagination styled with Shadcn buttons and RTL-mirrored arrows.",
-  "supports": {
-    "html": false,
-    "anchor": true,
-    "spacing": {
-      "margin": true,
-      "padding": true
-    },
-    "color": {
-      "background": true,
-      "text": true,
-      "link": true
-    },
-    "typography": {
-      "fontSize": true,
-      "lineHeight": true
-    }
-  },
-  "attributes": {
-    "align": {
-      "type": "string",
-      "default": "center"
-    },
-    "prevLabel": {
-      "type": "string",
-      "default": "Previous"
-    },
-    "nextLabel": {
-      "type": "string",
-      "default": "Next"
-    },
-    "midSize": {
-      "type": "number",
-      "default": 2
-    }
-  },
-  "editorScript": "shadcn-blocks-editor-bundle",
-  "render": "file:./render.php",
-  "style": "file:./style.css"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shadcn-blocks/pagination",
+	"version": "0.6.0",
+	"title": "Shadcn Pagination",
+	"category": "shadcn-blocks",
+	"icon": "leftright",
+	"description": "Zero-JS semantic archive/query pagination styled with Shadcn buttons and RTL-mirrored arrows.",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		}
+	},
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "center"
+		},
+		"prevLabel": {
+			"type": "string",
+			"default": "Previous"
+		},
+		"nextLabel": {
+			"type": "string",
+			"default": "Next"
+		},
+		"midSize": {
+			"type": "number",
+			"default": 2
+		},
+		"compact": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"editorScript": "shadcn-blocks-editor-bundle",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
 }

@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 $show_toggle = ! empty( $attributes['showBillingToggle'] );
 if ( $show_toggle ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-pricing' );
+	shadcn_blocks_enqueue_web_component( 'pricing-toggle' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }
@@ -18,21 +18,21 @@ if ( empty( $plans ) ) {
 }
 
 $wrapper = get_block_wrapper_attributes( array(
-	'class'        => 'bcx-pricing',
-	'data-billing' => 'monthly',
+	'class' => 'bcx-pricing',
 ) );
 ?>
 <div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php if ( $show_toggle ) : ?>
-		<div class="bcx-pricing__toggle" role="group" aria-label="<?php esc_attr_e( 'Billing cycle', 'shadcn-blocks' ); ?>">
-			<button type="button" class="bcx-pricing__toggle-btn is-active" data-bcx-billing-toggle="monthly" aria-pressed="true"><?php echo esc_html( $monthly_label ); ?></button>
-			<button type="button" class="bcx-pricing__toggle-btn" data-bcx-billing-toggle="annual" aria-pressed="false">
-				<?php echo esc_html( $annual_label ); ?>
-				<?php if ( '' !== $annual_badge ) : ?>
-					<span class="bcx-badge bcx-badge--secondary"><?php echo esc_html( $annual_badge ); ?></span>
-				<?php endif; ?>
-			</button>
-		</div>
+		<sc-pricing-toggle period="monthly" class="bcx-pricing__scope">
+			<div class="bcx-pricing__toggle" role="group" aria-label="<?php esc_attr_e( 'Billing cycle', 'shadcn-blocks' ); ?>">
+				<button type="button" class="bcx-pricing__toggle-btn is-active" data-period-trigger="monthly" aria-pressed="true" data-active><?php echo esc_html( $monthly_label ); ?></button>
+				<button type="button" class="bcx-pricing__toggle-btn" data-period-trigger="annual" aria-pressed="false">
+					<?php echo esc_html( $annual_label ); ?>
+					<?php if ( '' !== $annual_badge ) : ?>
+						<span class="bcx-badge bcx-badge--secondary"><?php echo esc_html( $annual_badge ); ?></span>
+					<?php endif; ?>
+				</button>
+			</div>
 	<?php endif; ?>
 
 	<div class="bcx-pricing__grid">
@@ -40,10 +40,13 @@ $wrapper = get_block_wrapper_attributes( array(
 			<?php
 			$featured  = ! empty( $plan['featured'] );
 			$badge     = trim( (string) ( $plan['badge'] ?? '' ) );
-			$features  = array_filter( array_map( 'trim', explode( "
-", (string) ( $plan['features'] ?? '' ) ) ) );
+			$features  = array_filter( array_map( 'trim', explode( "\n", (string) ( $plan['features'] ?? '' ) ) ) );
 			$cta_label = (string) ( $plan['ctaLabel'] ?? __( 'Get Started', 'shadcn-blocks' ) );
 			$cta_url   = (string) ( $plan['ctaUrl'] ?? '#' );
+			$m_price   = (string) ( $plan['monthlyPrice'] ?? '' );
+			$a_price   = (string) ( $plan['annualPrice'] ?? '' );
+			$m_period  = (string) ( $plan['monthlyPeriod'] ?? '/mo' );
+			$a_period  = (string) ( $plan['annualPeriod'] ?? '/yr' );
 			?>
 			<article class="bcx-card bcx-pricing__card<?php echo $featured ? ' is-featured' : ''; ?>">
 				<div class="bcx-card__inner bcx-pricing__inner">
@@ -57,8 +60,8 @@ $wrapper = get_block_wrapper_attributes( array(
 						<p class="bcx-pricing__desc"><?php echo esc_html( (string) $plan['description'] ); ?></p>
 					<?php endif; ?>
 					<div class="bcx-pricing__price-row">
-						<span class="bcx-pricing__price" data-price-monthly="<?php echo esc_attr( (string) ( $plan['monthlyPrice'] ?? '' ) ); ?>" data-price-annual="<?php echo esc_attr( (string) ( $plan['annualPrice'] ?? '' ) ); ?>"><?php echo esc_html( (string) ( $plan['monthlyPrice'] ?? '' ) ); ?></span>
-						<span class="bcx-pricing__period" data-period-monthly="<?php echo esc_attr( (string) ( $plan['monthlyPeriod'] ?? '/mo' ) ); ?>" data-period-annual="<?php echo esc_attr( (string) ( $plan['annualPeriod'] ?? '/yr' ) ); ?>"><?php echo esc_html( (string) ( $plan['monthlyPeriod'] ?? '/mo' ) ); ?></span>
+						<span class="bcx-pricing__price" data-price-monthly="<?php echo esc_attr( $m_price ); ?>" data-price-annual="<?php echo esc_attr( $a_price ); ?>"><?php echo esc_html( $m_price ); ?></span>
+						<span class="bcx-pricing__period" data-price-monthly="<?php echo esc_attr( $m_period ); ?>" data-price-annual="<?php echo esc_attr( $a_period ); ?>"><?php echo esc_html( $m_period ); ?></span>
 					</div>
 					<?php if ( ! empty( $features ) ) : ?>
 						<ul class="bcx-pricing__features">
@@ -74,4 +77,8 @@ $wrapper = get_block_wrapper_attributes( array(
 			</article>
 		<?php endforeach; ?>
 	</div>
+
+	<?php if ( $show_toggle ) : ?>
+		</sc-pricing-toggle>
+	<?php endif; ?>
 </div>

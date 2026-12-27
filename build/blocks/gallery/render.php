@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 $lightbox = ! empty( $attributes['enableLightbox'] );
 if ( $lightbox ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-lightbox' );
+	shadcn_blocks_enqueue_web_component( 'lightbox' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }
@@ -19,10 +19,10 @@ $wrap_attrs = array(
 	'class' => $cls,
 	'style' => '--bcx-gal-cols:' . $cols . ';',
 );
-if ( $lightbox ) {
-	$wrap_attrs['data-bcx-lightbox'] = '1';
-}
 ?>
+<?php if ( $lightbox ) : ?>
+<sc-lightbox class="bcx-gallery-lightbox">
+<?php endif; ?>
 <div <?php echo get_block_wrapper_attributes( $wrap_attrs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php foreach ( $images as $img ) : ?>
 		<?php
@@ -49,9 +49,9 @@ if ( $lightbox ) {
 					<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 			<?php elseif ( $lightbox && '' !== $url ) : ?>
-				<a href="<?php echo esc_url( $url ); ?>" data-bcx-lightbox-trigger data-alt="<?php echo esc_attr( $alt ); ?>" data-caption="<?php echo esc_attr( $cap ); ?>">
+				<button type="button" class="bcx-gallery__trigger" data-lightbox-src="<?php echo esc_url( $url ); ?>" data-lightbox-alt="<?php echo esc_attr( $alt ); ?>" data-lightbox-caption="<?php echo esc_attr( $cap ); ?>" aria-label="<?php echo esc_attr( '' !== $alt ? $alt : __( 'View image', 'shadcn-blocks' ) ); ?>">
 					<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				</a>
+				</button>
 			<?php else : ?>
 				<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php endif; ?>
@@ -61,3 +61,20 @@ if ( $lightbox ) {
 		</figure>
 	<?php endforeach; ?>
 </div>
+<?php if ( $lightbox ) : ?>
+	<dialog class="bcx-sc-lightbox__dialog" aria-label="<?php esc_attr_e( 'Image preview', 'shadcn-blocks' ); ?>">
+		<div class="bcx-sc-lightbox__inner">
+			<img data-lightbox-image src="" alt="" class="bcx-sc-lightbox__img" />
+			<div class="bcx-sc-lightbox__meta">
+				<span data-lightbox-caption-text class="bcx-sc-lightbox__caption"></span>
+				<span data-lightbox-counter class="bcx-sc-lightbox__counter"></span>
+			</div>
+			<div class="bcx-sc-lightbox__actions">
+				<button type="button" data-lightbox-prev class="bcx-btn bcx-btn--outline bcx-btn--sm" aria-label="<?php esc_attr_e( 'Previous image', 'shadcn-blocks' ); ?>">&lsaquo;</button>
+				<button type="button" data-lightbox-next class="bcx-btn bcx-btn--outline bcx-btn--sm" aria-label="<?php esc_attr_e( 'Next image', 'shadcn-blocks' ); ?>">&rsaquo;</button>
+				<button type="button" data-lightbox-close class="bcx-btn bcx-btn--sm" aria-label="<?php esc_attr_e( 'Close', 'shadcn-blocks' ); ?>">&times;</button>
+			</div>
+		</div>
+	</dialog>
+</sc-lightbox>
+<?php endif; ?>

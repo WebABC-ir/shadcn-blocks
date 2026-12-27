@@ -31,6 +31,9 @@ const ENTRY_SLUGS = [
   "copy-button",
   "countdown",
   "counter",
+  "pricing-toggle",
+  "toc",
+  "lightbox",
 ];
 
 const entrypoints = [

@@ -365,6 +365,9 @@ function shadcn_blocks_register_web_components(): void {
 		'copy-button',
 		'countdown',
 		'counter',
+		'pricing-toggle',
+		'toc',
+		'lightbox',
 		'agent',
 	);
 

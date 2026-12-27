@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 $scrollspy = ! empty( $attributes['scrollspy'] );
 if ( $scrollspy ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-toc' );
+	shadcn_blocks_enqueue_web_component( 'toc' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }
@@ -60,6 +60,9 @@ if ( empty( $headings ) ) {
 <nav <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-card bcx-card__inner', 'aria-label' => $title ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<details<?php echo $open ? ' open' : ''; ?>>
 		<summary style="cursor:pointer;font-weight:600;font-size:0.9375rem;"><?php echo esc_html( $title ); ?></summary>
+		<?php if ( $scrollspy ) : ?>
+			<sc-toc>
+		<?php endif; ?>
 		<ul class="bcx-toc__list">
 			<?php foreach ( $headings as $h ) : ?>
 				<li class="bcx-toc__item--h<?php echo esc_attr( (string) $h['level'] ); ?>">
@@ -67,5 +70,8 @@ if ( empty( $headings ) ) {
 				</li>
 			<?php endforeach; ?>
 		</ul>
+		<?php if ( $scrollspy ) : ?>
+			</sc-toc>
+		<?php endif; ?>
 	</details>
 </nav>

@@ -2,4 +2,4 @@
 .bcx-toc__item--h3{padding-inline-start:1rem;}
 .bcx-toc__item--h4{padding-inline-start:2rem;}
 .bcx-toc__link{color:var(--muted-foreground);text-decoration:none;}
-.bcx-toc__link:hover,.bcx-toc__link.is-active{color:var(--foreground);font-weight:500;}
+.bcx-toc__link:hover,.bcx-toc__link.is-active,.bcx-toc__link[data-active]{color:var(--foreground);font-weight:500;}

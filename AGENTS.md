@@ -1,4 +1,4 @@
-# AGENTS.md — Shadcn WP Blocks (`shadcn-blocks` v0.10.1)
+# AGENTS.md — Shadcn WP Blocks (`shadcn-blocks` v0.10.2)
 
 Authoritative guide for AI coding agents working inside `wp-content/plugins/shadcn-blocks`.
 

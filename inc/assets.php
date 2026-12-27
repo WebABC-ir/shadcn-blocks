@@ -19,45 +19,30 @@ function shadcn_blocks_get_scripts_registry(): array {
 		'shadcn-blocks-tilt'             => array( 'path' => '/assets/js/tilt.js', 'modules' => array( 'scroll-animations' ) ),
 		'shadcn-blocks-scroller'         => array( 'path' => '/assets/js/scroller.js', 'blocks' => array( 'horizontal-scroller' ) ),
 		'shadcn-blocks-typed'            => array( 'path' => '/assets/js/typed.js', 'blocks' => array( 'heading' ) ),
-		'shadcn-blocks-lightbox'         => array( 'path' => '/assets/js/lightbox.js', 'blocks' => array( 'gallery', 'advanced-image' ) ),
+		'shadcn-blocks-lightbox'         => array( 'path' => '/assets/js/lightbox.js', 'blocks' => array( 'advanced-image' ) ),
 		'shadcn-blocks-video-popup'      => array( 'path' => '/assets/js/video-popup.js', 'blocks' => array( 'video-popup' ) ),
 		'shadcn-blocks-slider'           => array( 'path' => '/assets/js/slider.js', 'blocks' => array( 'slider' ) ),
-		'shadcn-blocks-show-more'        => array( 'path' => '/assets/js/show-more.js', 'blocks' => array( 'show-more' ) ),
 		'shadcn-blocks-toast'            => array( 'path' => '/assets/js/toast.js', 'blocks' => array( 'toast' ) ),
-		'shadcn-blocks-toc'              => array( 'path' => '/assets/js/toc.js', 'blocks' => array( 'table-of-contents' ) ),
 		'shadcn-blocks-command-search'   => array( 'path' => '/assets/js/command-search.js', 'blocks' => array( 'search' ) ),
-		'shadcn-blocks-countdown'        => array( 'path' => '/assets/js/countdown.js', 'blocks' => array( 'countdown' ) ),
-		'shadcn-blocks-counter'          => array( 'path' => '/assets/js/counter.js', 'blocks' => array( 'counter' ) ),
 		'shadcn-blocks-copy-link'        => array( 'path' => '/assets/js/copy-link.js', 'blocks' => array( 'social-share' ) ),
 		'shadcn-blocks-query-grid'       => array( 'path' => '/assets/js/query-grid.js', 'blocks' => array( 'query-grid' ) ),
 		'shadcn-blocks-form'             => array( 'path' => '/assets/js/form.js', 'blocks' => array( 'form' ) ),
 		'shadcn-blocks-map'              => array( 'path' => '/assets/js/map.js', 'blocks' => array( 'map' ) ),
-		'shadcn-blocks-alert-dialog'     => array( 'path' => '/assets/js/alert-dialog.js', 'blocks' => array( 'alert-dialog' ) ),
 		'shadcn-blocks-data-table'       => array( 'path' => '/assets/js/data-table.js', 'blocks' => array( 'data-table' ) ),
-		'shadcn-blocks-toggle-group'     => array( 'path' => '/assets/js/toggle-group.js', 'blocks' => array( 'toggle-group' ) ),
-		'shadcn-blocks-code-copy'        => array( 'path' => '/assets/js/code-copy.js', 'blocks' => array( 'code-block', 'coupon-card' ) ),
+		'shadcn-blocks-code-copy'        => array( 'path' => '/assets/js/code-copy.js', 'blocks' => array( 'coupon-card' ) ),
 		'shadcn-blocks-popup'            => array( 'path' => '/assets/js/popup.js', 'blocks' => array( 'popup' ) ),
 		'shadcn-blocks-register-form'    => array( 'path' => '/assets/js/register-form.js', 'blocks' => array( 'register-form' ) ),
 		'shadcn-blocks-embed-lite'       => array( 'path' => '/assets/js/embed-lite.js', 'blocks' => array( 'embed-lite' ) ),
-		'shadcn-blocks-before-after'     => array( 'path' => '/assets/js/before-after.js', 'blocks' => array( 'before-after' ) ),
-		'shadcn-blocks-tabs'             => array( 'path' => '/assets/js/tabs.js', 'blocks' => array( 'tabs' ) ),
-		'shadcn-blocks-pricing'          => array( 'path' => '/assets/js/pricing.js', 'blocks' => array( 'pricing-table' ) ),
-		'shadcn-blocks-drawer'           => array( 'path' => '/assets/js/drawer.js', 'blocks' => array( 'drawer' ) ),
 		'shadcn-blocks-wc-add-to-cart'   => array( 'path' => '/assets/js/wc-add-to-cart.js', 'blocks' => array( 'wc-product-grid' ), 'requires_wc' => true ),
 		'shadcn-blocks-wc-mini-cart'     => array( 'path' => '/assets/js/wc-mini-cart.js', 'blocks' => array( 'wc-mini-cart' ), 'requires_wc' => true ),
 		'shadcn-blocks-hotspot'          => array( 'path' => '/assets/js/hotspot.js', 'blocks' => array( 'hotspot' ) ),
-		'shadcn-blocks-announcement-bar' => array( 'path' => '/assets/js/announcement-bar.js', 'blocks' => array( 'announcement-bar' ) ),
-		'shadcn-blocks-back-to-top'      => array( 'path' => '/assets/js/back-to-top.js', 'blocks' => array( 'back-to-top' ) ),
 		'shadcn-blocks-content-toggle'   => array( 'path' => '/assets/js/content-toggle.js', 'blocks' => array( 'content-toggle' ) ),
 		'shadcn-blocks-sidebar'          => array( 'path' => '/assets/js/sidebar.js', 'blocks' => array( 'sidebar' ) ),
-		'shadcn-blocks-navigation-menu'  => array( 'path' => '/assets/js/navigation-menu.js', 'blocks' => array( 'navigation-menu' ) ),
 		'shadcn-blocks-questionnaire'    => array( 'path' => '/assets/js/questionnaire.js', 'blocks' => array( 'questionnaire' ) ),
 		'shadcn-blocks-calendar'         => array( 'path' => '/assets/js/calendar.js', 'blocks' => array( 'calendar' ) ),
 		'shadcn-blocks-chart'            => array( 'path' => '/assets/js/chart.js', 'blocks' => array( 'chart' ) ),
-		'shadcn-blocks-combobox'         => array( 'path' => '/assets/js/combobox.js', 'blocks' => array( 'combobox' ) ),
 		'shadcn-blocks-date-picker'      => array( 'path' => '/assets/js/date-picker.js', 'blocks' => array( 'date-picker' ) ),
 		'shadcn-blocks-range-slider'     => array( 'path' => '/assets/js/range-slider.js', 'blocks' => array( 'range-slider' ) ),
-		'shadcn-blocks-popover'          => array( 'path' => '/assets/js/popover.js', 'blocks' => array( 'popover' ) ),
 		'shadcn-blocks-wc-enhancements'  => array( 'path' => '/assets/js/wc-enhancements.js', 'blocks' => array( 'form' ), 'modules' => array( 'woocommerce' ) ),
 	);
 }
@@ -371,7 +356,14 @@ function shadcn_blocks_register_web_components(): void {
 		'agent',
 	);
 
+	$theme_owned = shadcn_blocks_is_theme_active()
+		? array( 'tabs', 'dialog', 'drawer', 'popover', 'menu', 'pricing-toggle', 'agent' )
+		: array();
+
 	foreach ( $modules as $slug ) {
+		if ( in_array( $slug, $theme_owned, true ) ) {
+			continue;
+		}
 		if ( file_exists( $vendor_dir . '/' . $slug . '.js' ) ) {
 			wp_register_script_module(
 				'shadcn-web-' . $slug,
@@ -976,6 +968,9 @@ function shadcn_blocks_ucss_safelist( array $list ): array {
 		'.is-open',
 		'.is-inview',
 		'.is-active',
+		'[data-open]',
+		'[data-active]',
+		'[data-expanded]',
 	);
 	if ( shadcn_blocks_is_module_enabled( 'scroll-animations' ) ) {
 		$selectors[] = '.bcx-animate';
@@ -985,6 +980,7 @@ function shadcn_blocks_ucss_safelist( array $list ): array {
 	}
 	if ( shadcn_blocks_is_block_enabled( 'gallery' ) || shadcn_blocks_is_block_enabled( 'advanced-image' ) ) {
 		$selectors[] = '.bcx-lightbox';
+		$selectors[] = '.bcx-sc-lightbox__dialog';
 	}
 	if ( shadcn_blocks_is_block_enabled( 'search' ) ) {
 		$selectors[] = '.bcx-cmdk';

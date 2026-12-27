@@ -17,7 +17,6 @@ function shadcn_blocks_get_scripts_registry(): array {
 	return array(
 		'shadcn-blocks-animate'          => array( 'path' => '/assets/js/animate.js', 'modules' => array( 'scroll-animations' ) ),
 		'shadcn-blocks-tilt'             => array( 'path' => '/assets/js/tilt.js', 'modules' => array( 'scroll-animations' ) ),
-		'shadcn-blocks-scroller'         => array( 'path' => '/assets/js/scroller.js', 'blocks' => array( 'horizontal-scroller' ) ),
 		'shadcn-blocks-typed'            => array( 'path' => '/assets/js/typed.js', 'blocks' => array( 'heading' ) ),
 		'shadcn-blocks-video-popup'      => array( 'path' => '/assets/js/video-popup.js', 'blocks' => array( 'video-popup' ) ),
 		'shadcn-blocks-slider'           => array( 'path' => '/assets/js/slider.js', 'blocks' => array( 'slider' ) ),
@@ -26,7 +25,6 @@ function shadcn_blocks_get_scripts_registry(): array {
 		'shadcn-blocks-query-grid'       => array( 'path' => '/assets/js/query-grid.js', 'blocks' => array( 'query-grid' ) ),
 		'shadcn-blocks-form'             => array( 'path' => '/assets/js/form.js', 'blocks' => array( 'form' ) ),
 		'shadcn-blocks-map'              => array( 'path' => '/assets/js/map.js', 'blocks' => array( 'map' ) ),
-		'shadcn-blocks-data-table'       => array( 'path' => '/assets/js/data-table.js', 'blocks' => array( 'data-table' ) ),
 		'shadcn-blocks-popup'            => array( 'path' => '/assets/js/popup.js', 'blocks' => array( 'popup' ) ),
 		'shadcn-blocks-register-form'    => array( 'path' => '/assets/js/register-form.js', 'blocks' => array( 'register-form' ) ),
 		'shadcn-blocks-embed-lite'       => array( 'path' => '/assets/js/embed-lite.js', 'blocks' => array( 'embed-lite' ) ),
@@ -34,7 +32,6 @@ function shadcn_blocks_get_scripts_registry(): array {
 		'shadcn-blocks-wc-mini-cart'     => array( 'path' => '/assets/js/wc-mini-cart.js', 'blocks' => array( 'wc-mini-cart' ), 'requires_wc' => true ),
 		'shadcn-blocks-hotspot'          => array( 'path' => '/assets/js/hotspot.js', 'blocks' => array( 'hotspot' ) ),
 		'shadcn-blocks-content-toggle'   => array( 'path' => '/assets/js/content-toggle.js', 'blocks' => array( 'content-toggle' ) ),
-		'shadcn-blocks-sidebar'          => array( 'path' => '/assets/js/sidebar.js', 'blocks' => array( 'sidebar' ) ),
 		'shadcn-blocks-questionnaire'    => array( 'path' => '/assets/js/questionnaire.js', 'blocks' => array( 'questionnaire' ) ),
 		'shadcn-blocks-calendar'         => array( 'path' => '/assets/js/calendar.js', 'blocks' => array( 'calendar' ) ),
 		'shadcn-blocks-chart'            => array( 'path' => '/assets/js/chart.js', 'blocks' => array( 'chart' ) ),
@@ -350,6 +347,9 @@ function shadcn_blocks_register_web_components(): void {
 		'pricing-toggle',
 		'toc',
 		'lightbox',
+		'data-table',
+		'sidebar',
+		'snap-carousel',
 		'agent',
 	);
 
@@ -968,6 +968,8 @@ function shadcn_blocks_ucss_safelist( array $list ): array {
 		'[data-open]',
 		'[data-active]',
 		'[data-expanded]',
+		'[data-collapsed]',
+		'[data-mobile-open]',
 	);
 	if ( shadcn_blocks_is_module_enabled( 'scroll-animations' ) ) {
 		$selectors[] = '.bcx-animate';

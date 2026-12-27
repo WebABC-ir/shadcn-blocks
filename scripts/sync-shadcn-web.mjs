@@ -34,6 +34,9 @@ const ENTRY_SLUGS = [
   "pricing-toggle",
   "toc",
   "lightbox",
+  "data-table",
+  "sidebar",
+  "snap-carousel",
 ];
 
 const entrypoints = [

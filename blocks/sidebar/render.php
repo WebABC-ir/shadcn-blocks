@@ -1,6 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
-shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-sidebar' );
+shadcn_blocks_enqueue_web_component( 'sidebar' );
 
 $title        = (string) ( $attributes['title'] ?? __( 'Navigation', 'shadcn-blocks' ) );
 $side         = 'end' === ( $attributes['side'] ?? 'start' ) ? 'end' : 'start';
@@ -17,14 +17,13 @@ if ( $sticky ) {
 
 $wrapper = get_block_wrapper_attributes(
 	array(
-		'class'            => implode( ' ', $classes ),
-		'data-bcx-sidebar' => '1',
+		'class' => implode( ' ', $classes ),
 	)
 );
 ?>
-<div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<sc-sidebar <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<div class="bcx-sidebar__mobile-bar">
-		<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-bcx-sb-mobile-open aria-controls="<?php echo esc_attr( $uid ); ?>">
+		<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-sidebar-mobile-open aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>">
 			<span>&#9776;</span>
 			<span><?php echo esc_html( $mobile_label ); ?></span>
 		</button>
@@ -40,9 +39,9 @@ $wrapper = get_block_wrapper_attributes(
 			<?php endif; ?>
 			<div class="bcx-sidebar__head-btns">
 				<?php if ( $collapsible ) : ?>
-					<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm bcx-sidebar__collapse-btn" data-bcx-sb-collapse aria-expanded="true" aria-label="<?php esc_attr_e( 'Toggle sidebar', 'shadcn-blocks' ); ?>">&laquo;</button>
+					<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm bcx-sidebar__collapse-btn" data-sidebar-toggle aria-expanded="true" aria-label="<?php esc_attr_e( 'Toggle sidebar', 'shadcn-blocks' ); ?>">&laquo;</button>
 				<?php endif; ?>
-				<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm bcx-sidebar__close-btn" data-bcx-sb-mobile-close aria-label="<?php esc_attr_e( 'Close navigation', 'shadcn-blocks' ); ?>">&times;</button>
+				<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm bcx-sidebar__close-btn" data-sidebar-mobile-close aria-label="<?php esc_attr_e( 'Close navigation', 'shadcn-blocks' ); ?>">&times;</button>
 			</div>
 		</div>
 		<nav class="bcx-sidebar__nav">
@@ -76,4 +75,4 @@ $wrapper = get_block_wrapper_attributes(
 			<?php endforeach; ?>
 		</nav>
 	</aside>
-</div>
+</sc-sidebar>

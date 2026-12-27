@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/WebABC-ir/shadcn-web",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "entries": [
     "tabs",
     "popover",
@@ -19,6 +19,9 @@
     "pricing-toggle",
     "toc",
     "lightbox",
+    "data-table",
+    "sidebar",
+    "snap-carousel",
     "agent"
   ]
 }

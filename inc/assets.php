@@ -15,7 +15,6 @@ defined( 'ABSPATH' ) || exit;
  */
 function shadcn_blocks_get_scripts_registry(): array {
 	return array(
-		'shadcn-blocks-slider'           => array( 'path' => '/assets/js/slider.js', 'blocks' => array( 'slider' ) ),
 		'shadcn-blocks-command-search'   => array( 'path' => '/assets/js/command-search.js', 'blocks' => array( 'search' ) ),
 		'shadcn-blocks-query-grid'       => array( 'path' => '/assets/js/query-grid.js', 'blocks' => array( 'query-grid' ) ),
 		'shadcn-blocks-form'             => array( 'path' => '/assets/js/form.js', 'blocks' => array( 'form' ) ),
@@ -24,9 +23,7 @@ function shadcn_blocks_get_scripts_registry(): array {
 		'shadcn-blocks-wc-add-to-cart'   => array( 'path' => '/assets/js/wc-add-to-cart.js', 'blocks' => array( 'wc-product-grid' ), 'requires_wc' => true ),
 		'shadcn-blocks-wc-mini-cart'     => array( 'path' => '/assets/js/wc-mini-cart.js', 'blocks' => array( 'wc-mini-cart' ), 'requires_wc' => true ),
 		'shadcn-blocks-questionnaire'    => array( 'path' => '/assets/js/questionnaire.js', 'blocks' => array( 'questionnaire' ) ),
-		'shadcn-blocks-calendar'         => array( 'path' => '/assets/js/calendar.js', 'blocks' => array( 'calendar' ) ),
 		'shadcn-blocks-chart'            => array( 'path' => '/assets/js/chart.js', 'blocks' => array( 'chart' ) ),
-		'shadcn-blocks-date-picker'      => array( 'path' => '/assets/js/date-picker.js', 'blocks' => array( 'date-picker' ) ),
 		'shadcn-blocks-wc-enhancements'  => array( 'path' => '/assets/js/wc-enhancements.js', 'blocks' => array( 'form' ), 'modules' => array( 'woocommerce' ) ),
 	);
 }
@@ -349,6 +346,9 @@ function shadcn_blocks_register_web_components(): void {
 		'popup',
 		'range-slider',
 		'toast-trigger',
+		'content-slider',
+		'event-calendar',
+		'date-popover',
 		'agent',
 	);
 

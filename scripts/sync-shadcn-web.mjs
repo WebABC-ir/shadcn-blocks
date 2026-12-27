@@ -46,6 +46,9 @@ const ENTRY_SLUGS = [
   "popup",
   "range-slider",
   "toast-trigger",
+  "content-slider",
+  "event-calendar",
+  "date-popover",
 ];
 
 const entrypoints = [

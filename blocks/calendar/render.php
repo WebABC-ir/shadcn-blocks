@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 $interactive = ! array_key_exists( 'interactive', $attributes ) || ! empty( $attributes['interactive'] );
 if ( $interactive ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-calendar' );
+	shadcn_blocks_enqueue_web_component( 'event-calendar' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }
@@ -56,14 +56,14 @@ $wrapper = get_block_wrapper_attributes(
 	)
 );
 ?>
-<div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<sc-event-calendar <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<div class="bcx-cal__head">
 		<?php if ( $interactive ) : ?>
-			<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm bcx-cal__nav" data-bcx-cal-prev aria-label="<?php esc_attr_e( 'Previous month', 'shadcn-blocks' ); ?>">&lsaquo;</button>
+			<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm bcx-cal__nav" data-cal-prev data-bcx-cal-prev aria-label="<?php esc_attr_e( 'Previous month', 'shadcn-blocks' ); ?>">&lsaquo;</button>
 		<?php endif; ?>
-		<div class="bcx-cal__label" data-bcx-cal-label><?php echo esc_html( wp_date( 'F Y', $base->getTimestamp(), $tz ) ); ?></div>
+		<div class="bcx-cal__label" data-cal-label data-bcx-cal-label><?php echo esc_html( wp_date( 'F Y', $base->getTimestamp(), $tz ) ); ?></div>
 		<?php if ( $interactive ) : ?>
-			<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm bcx-cal__nav" data-bcx-cal-next aria-label="<?php esc_attr_e( 'Next month', 'shadcn-blocks' ); ?>">&rsaquo;</button>
+			<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm bcx-cal__nav" data-cal-next data-bcx-cal-next aria-label="<?php esc_attr_e( 'Next month', 'shadcn-blocks' ); ?>">&rsaquo;</button>
 		<?php endif; ?>
 	</div>
 	<div class="bcx-cal__grid" role="grid" aria-label="<?php echo esc_attr( wp_date( 'F Y', $base->getTimestamp(), $tz ) ); ?>">
@@ -72,7 +72,7 @@ $wrapper = get_block_wrapper_attributes(
 				<span class="bcx-cal__wd" role="columnheader"><?php echo esc_html( $wd ); ?></span>
 			<?php endforeach; ?>
 		</div>
-		<div class="bcx-cal__days" data-bcx-cal-days>
+		<div class="bcx-cal__days" data-cal-days data-bcx-cal-days>
 			<?php for ( $i = 0; $i < $offset; $i++ ) : ?>
 				<span class="bcx-cal__empty" aria-hidden="true"></span>
 			<?php endfor; ?>
@@ -81,12 +81,12 @@ $wrapper = get_block_wrapper_attributes(
 				$is_today = ( $iso === $today );
 				$has_ev   = ! empty( $event_map[ $iso ] );
 				?>
-				<button type="button" class="bcx-cal__day<?php echo $is_today ? ' is-today' : ''; ?><?php echo $has_ev ? ' has-event' : ''; ?>" data-date="<?php echo esc_attr( $iso ); ?>" aria-pressed="false">
+				<button type="button" class="bcx-cal__day<?php echo $is_today ? ' is-today' : ''; ?><?php echo $has_ev ? ' has-event' : ''; ?>" data-cal-day data-date="<?php echo esc_attr( $iso ); ?>" aria-pressed="false">
 					<span><?php echo (int) $d; ?></span>
 					<?php if ( $has_ev ) : ?><span class="bcx-cal__dot" aria-hidden="true"></span><?php endif; ?>
 				</button>
 			<?php endfor; ?>
 		</div>
 	</div>
-	<div class="bcx-cal__events" data-bcx-cal-events hidden></div>
-</div>
+	<div class="bcx-cal__events" data-cal-events data-bcx-cal-events hidden></div>
+</sc-event-calendar>

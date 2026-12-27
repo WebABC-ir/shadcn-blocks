@@ -21,22 +21,22 @@ $helper_text   = sanitize_text_field( (string) ( $attributes['helperText'] ?? ''
 $uid        = wp_unique_id( 'bcx-datepicker-' );
 $popover_id = $uid . '-popover';
 
-shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-date-picker' );
+shadcn_blocks_enqueue_web_component( 'date-popover' );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
-		'class'              => 'bcx-datepicker',
+		'class'               => 'bcx-datepicker',
 		'data-bcx-datepicker' => '1',
-		'data-mode'          => $mode,
-		'data-min'           => $min_date,
-		'data-max'           => $max_date,
-		'data-week-start'    => (string) $week_starts,
-		'data-placeholder'   => $placeholder,
-		'data-locale'        => str_replace( '_', '-', get_locale() ),
+		'data-mode'           => $mode,
+		'data-min'            => $min_date,
+		'data-max'            => $max_date,
+		'data-week-start'     => (string) $week_starts,
+		'data-placeholder'    => $placeholder,
+		'data-locale'         => str_replace( '_', '-', get_locale() ),
 	)
 );
 ?>
-<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<sc-date-popover <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php if ( '' !== $label ) : ?>
 		<label class="bcx-datepicker__label" for="<?php echo esc_attr( $uid ); ?>"><?php echo esc_html( $label ); ?></label>
 	<?php endif; ?>
@@ -94,4 +94,4 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	<?php if ( '' !== $helper_text ) : ?>
 		<p class="bcx-field-desc"><?php echo esc_html( $helper_text ); ?></p>
 	<?php endif; ?>
-</div>
+</sc-date-popover>

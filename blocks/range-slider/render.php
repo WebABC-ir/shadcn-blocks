@@ -40,7 +40,7 @@ $pct_min = ( 'range' === $mode ) ? ( ( $val_min - $min ) / $span ) * 100 : 0;
 $pct_max = ( 'range' === $mode ) ? ( ( $val_max - $min ) / $span ) * 100 : ( ( $val_min - $min ) / $span ) * 100;
 
 $uid = wp_unique_id( 'bcx-rslider-' );
-shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-range-slider' );
+shadcn_blocks_enqueue_web_component( 'range-slider' );
 
 $fmt = static function ( float $n ) use ( $prefix, $suffix ): string {
 	$s = ( floor( $n ) === $n ) ? (string) (int) $n : rtrim( rtrim( number_format( $n, 2, '.', '' ), '0' ), '.' );
@@ -49,24 +49,23 @@ $fmt = static function ( float $n ) use ( $prefix, $suffix ): string {
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
-		'class'                => 'bcx-rslider bcx-rslider--' . $mode,
-		'data-bcx-rslider'     => $mode,
-		'data-min'             => (string) $min,
-		'data-max'             => (string) $max,
-		'data-step'            => (string) $step,
-		'data-prefix'          => $prefix,
-		'data-suffix'          => $suffix,
-		'data-wc-price-filter' => $wc_price_filter ? '1' : '0',
-		'style'                => sprintf( '--bcx-rs-start:%.2f%%;--bcx-rs-end:%.2f%%;', $pct_min, $pct_max ),
+		'class'  => 'bcx-rslider bcx-rslider--' . $mode,
+		'mode'   => $mode,
+		'min'    => (string) $min,
+		'max'    => (string) $max,
+		'step'   => (string) $step,
+		'prefix' => $prefix,
+		'suffix' => $suffix,
+		'style'  => sprintf( '--bcx-rs-start:%.2f%%;--bcx-rs-end:%.2f%%;', $pct_min, $pct_max ),
 	)
 );
 ?>
-<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<sc-range-slider <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<div class="bcx-rslider__header">
 		<?php if ( '' !== $label ) : ?>
 			<label class="bcx-rslider__label" for="<?php echo esc_attr( $uid . '-min' ); ?>"><?php echo esc_html( $label ); ?></label>
 		<?php endif; ?>
-		<output class="bcx-rslider__output" for="<?php echo esc_attr( $uid . '-min' . ( 'range' === $mode ? ' ' . $uid . '-max' : '' ) ); ?>">
+		<output class="bcx-rslider__output" data-range-output for="<?php echo esc_attr( $uid . '-min' . ( 'range' === $mode ? ' ' . $uid . '-max' : '' ) ); ?>">
 			<?php
 			if ( 'range' === $mode ) {
 				echo esc_html( $fmt( $val_min ) . ' – ' . $fmt( $val_max ) );
@@ -85,6 +84,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			type="range"
 			id="<?php echo esc_attr( $uid . '-min' ); ?>"
 			class="bcx-rslider__input bcx-rslider__input--min"
+			data-range-min
 			name="<?php echo esc_attr( $wc_price_filter ? 'min_price' : ( 'range' === $mode ? $field_name . '_min' : $field_name ) ); ?>"
 			min="<?php echo esc_attr( (string) $min ); ?>"
 			max="<?php echo esc_attr( (string) $max ); ?>"
@@ -97,6 +97,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 				type="range"
 				id="<?php echo esc_attr( $uid . '-max' ); ?>"
 				class="bcx-rslider__input bcx-rslider__input--max"
+				data-range-max
 				name="<?php echo esc_attr( $wc_price_filter ? 'max_price' : $field_name . '_max' ); ?>"
 				min="<?php echo esc_attr( (string) $min ); ?>"
 				max="<?php echo esc_attr( (string) $max ); ?>"
@@ -118,7 +119,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 
 	<?php if ( $wc_price_filter ) : ?>
 		<div class="bcx-rslider__actions">
-			<button type="button" class="bcx-btn bcx-btn--sm" data-bcx-rs-apply><?php echo esc_html( $apply_label ); ?></button>
+			<button type="button" class="bcx-btn bcx-btn--sm" data-range-apply><?php echo esc_html( $apply_label ); ?></button>
 		</div>
 	<?php endif; ?>
-</div>
+</sc-range-slider>

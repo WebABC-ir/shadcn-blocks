@@ -43,6 +43,9 @@ const ENTRY_SLUGS = [
   "typed",
   "tilt",
   "reveal",
+  "popup",
+  "range-slider",
+  "toast-trigger",
 ];
 
 const entrypoints = [

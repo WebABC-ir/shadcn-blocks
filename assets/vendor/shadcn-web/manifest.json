@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/WebABC-ir/shadcn-web",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "entries": [
     "tabs",
     "popover",
@@ -28,6 +28,9 @@
     "typed",
     "tilt",
     "reveal",
+    "popup",
+    "range-slider",
+    "toast-trigger",
     "agent"
   ]
 }

@@ -24,7 +24,7 @@ Part of the **WebABC Shadcn Suite**: [`shadcn-web`](https://github.com/WebABC-ir
   - Remaining specialized blocks load tiny deferred vanilla ES2022+ modules only when rendered.
 - **Native LTR & RTL Support:** Pure CSS Logical Properties (`margin-inline-*`, `padding-inline-*`, `inset-inline-*`, `border-inline-*`, `text-align: start/end`) — zero separate `rtl.css` needed.
 - **Global Extensions Across All Blocks:**
-  - Per-block **Shadcn Style Override** (`inherit|vega|nova|maia|lyra|mira|luma`)
+  - Per-block **Shadcn Style Override** (`inherit|vega|nova|maia|lyra|mira|luma|sera|rhea`)
   - **Responsive Visibility** (`Hide on Desktop / Tablet / Mobile`)
   - **Server-Side Conditional Display** (`logged_in`, `logged_out`, `user_role`, `date_range`, `query_param`, `post_type`, `cookie_exists`, `dynamic_field`)
   - **Custom Positioning & Overflow** (`relative`, `sticky`, `absolute`, top/inline-start offsets, `z-index`, `max-width`)
@@ -102,7 +102,7 @@ The registered catalog contains 97 WordPress-native blocks (including `item`, `s
 wp plugin activate shadcn-blocks
 ```
 
-Configure blocks, switch between **Vega / Nova / Maia / Lyra / Mira / Luma**, edit Global Custom CSS or Editor Canvas Width, toggle Maintenance Mode, import `ui.shadcn.com` CSS variables, and view form entries under **WP Admin → Shadcn Blocks**.
+Configure blocks, switch between **Vega / Nova / Maia / Lyra / Mira / Luma / Sera / Rhea**, edit Global Custom CSS or Editor Canvas Width, toggle Maintenance Mode, import `ui.shadcn.com` CSS variables, and view form entries under **WP Admin → Shadcn Blocks**.
 
 ---
 

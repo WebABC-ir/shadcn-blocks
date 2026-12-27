@@ -37,6 +37,10 @@ const ENTRY_SLUGS = [
   "data-table",
   "sidebar",
   "snap-carousel",
+  "embed-lite",
+  "content-toggle",
+  "hotspot",
+  "typed",
 ];
 
 const entrypoints = [

@@ -17,7 +17,6 @@ function shadcn_blocks_get_scripts_registry(): array {
 	return array(
 		'shadcn-blocks-animate'          => array( 'path' => '/assets/js/animate.js', 'modules' => array( 'scroll-animations' ) ),
 		'shadcn-blocks-tilt'             => array( 'path' => '/assets/js/tilt.js', 'modules' => array( 'scroll-animations' ) ),
-		'shadcn-blocks-typed'            => array( 'path' => '/assets/js/typed.js', 'blocks' => array( 'heading' ) ),
 		'shadcn-blocks-video-popup'      => array( 'path' => '/assets/js/video-popup.js', 'blocks' => array( 'video-popup' ) ),
 		'shadcn-blocks-slider'           => array( 'path' => '/assets/js/slider.js', 'blocks' => array( 'slider' ) ),
 		'shadcn-blocks-toast'            => array( 'path' => '/assets/js/toast.js', 'blocks' => array( 'toast' ) ),
@@ -27,11 +26,8 @@ function shadcn_blocks_get_scripts_registry(): array {
 		'shadcn-blocks-map'              => array( 'path' => '/assets/js/map.js', 'blocks' => array( 'map' ) ),
 		'shadcn-blocks-popup'            => array( 'path' => '/assets/js/popup.js', 'blocks' => array( 'popup' ) ),
 		'shadcn-blocks-register-form'    => array( 'path' => '/assets/js/register-form.js', 'blocks' => array( 'register-form' ) ),
-		'shadcn-blocks-embed-lite'       => array( 'path' => '/assets/js/embed-lite.js', 'blocks' => array( 'embed-lite' ) ),
 		'shadcn-blocks-wc-add-to-cart'   => array( 'path' => '/assets/js/wc-add-to-cart.js', 'blocks' => array( 'wc-product-grid' ), 'requires_wc' => true ),
 		'shadcn-blocks-wc-mini-cart'     => array( 'path' => '/assets/js/wc-mini-cart.js', 'blocks' => array( 'wc-mini-cart' ), 'requires_wc' => true ),
-		'shadcn-blocks-hotspot'          => array( 'path' => '/assets/js/hotspot.js', 'blocks' => array( 'hotspot' ) ),
-		'shadcn-blocks-content-toggle'   => array( 'path' => '/assets/js/content-toggle.js', 'blocks' => array( 'content-toggle' ) ),
 		'shadcn-blocks-questionnaire'    => array( 'path' => '/assets/js/questionnaire.js', 'blocks' => array( 'questionnaire' ) ),
 		'shadcn-blocks-calendar'         => array( 'path' => '/assets/js/calendar.js', 'blocks' => array( 'calendar' ) ),
 		'shadcn-blocks-chart'            => array( 'path' => '/assets/js/chart.js', 'blocks' => array( 'chart' ) ),
@@ -350,6 +346,10 @@ function shadcn_blocks_register_web_components(): void {
 		'data-table',
 		'sidebar',
 		'snap-carousel',
+		'embed-lite',
+		'content-toggle',
+		'hotspot',
+		'typed',
 		'agent',
 	);
 

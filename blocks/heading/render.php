@@ -5,7 +5,7 @@ $typed_raw = trim( (string) ( $attributes['typedWords'] ?? '' ) );
 $words     = '' !== $typed_raw ? array_values( array_filter( array_map( 'trim', explode( ',', $typed_raw ) ) ) ) : array();
 
 if ( count( $words ) > 1 ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-typed' );
+	shadcn_blocks_enqueue_web_component( 'typed' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }
@@ -24,7 +24,7 @@ if ( ! empty( $attributes['dynamicSource'] ) && 'none' !== $attributes['dynamicS
 	}
 }
 
-$h_cls = 'bcx-heading bcx-heading--' . $size . ( ! empty( $attributes['gradient'] ) ? ' bcx-heading--gradient' : '' );
+$h_cls       = 'bcx-heading bcx-heading--' . $size . ( ! empty( $attributes['gradient'] ) ? ' bcx-heading--gradient' : '' );
 $align_items = 'center' === $align ? 'center' : ( 'end' === $align ? 'flex-end' : 'flex-start' );
 $wrap_style  = sprintf( 'text-align:%s;align-items:%s;', esc_attr( $align ), esc_attr( $align_items ) );
 ?>
@@ -35,7 +35,7 @@ $wrap_style  = sprintf( 'text-align:%s;align-items:%s;', esc_attr( $align ), esc
 	<<?php echo tag_escape( $tag ); ?> class="<?php echo esc_attr( $h_cls ); ?>">
 		<?php echo wp_kses_post( $text ); ?>
 		<?php if ( count( $words ) > 1 ) : ?>
-			<span data-bcx-typed="<?php echo esc_attr( (string) wp_json_encode( $words ) ); ?>"><?php echo esc_html( $words[0] ); ?></span><span class="bcx-typed-cursor" aria-hidden="true"></span>
+			<sc-typed words="<?php echo esc_attr( (string) wp_json_encode( $words ) ); ?>"><?php echo esc_html( $words[0] ); ?></sc-typed><span class="bcx-typed-cursor" aria-hidden="true"></span>
 		<?php endif; ?>
 	</<?php echo tag_escape( $tag ); ?>>
 </div>

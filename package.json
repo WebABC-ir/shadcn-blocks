@@ -1,10 +1,27 @@
 {
   "name": "shadcn-blocks",
-  "version": "0.9.2",
-  "description": "Shadcn WP Blocks \u2014 Modern WordPress Gutenberg Block Suite delivering shadcn/ui styles (Vega, Nova, Maia, Lyra, Mira, Luma, Sera, Rhea) via Shadcn with zero frontend React runtime.",
+  "version": "0.10.0",
+  "description": "Shadcn WP Blocks — WordPress Gutenberg Block Suite powered by shadcn-web Light DOM Web Components (@ui-sdk/web), 8 official shadcn structural styles, RTL-first CSS logical properties, and zero frontend React runtime.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WebABC-ir/shadcn-blocks"
+  },
+  "keywords": [
+    "wordpress",
+    "gutenberg",
+    "blocks",
+    "shadcn",
+    "shadcn-ui",
+    "web-components",
+    "ui-sdk",
+    "rtl",
+    "woocommerce",
+    "webmcp"
+  ],
   "license": "GPL-2.0-or-later",
   "private": true,
   "scripts": {
+    "sync:wc": "bun scripts/sync-shadcn-web.mjs",
     "build:blocks": "wp-scripts build --webpack-src-dir=blocks --output-path=build/blocks",
     "build:extensions": "wp-scripts build src/extensions/index.js --output-path=build/extensions",
     "build:css": "node scripts/build-css.mjs",

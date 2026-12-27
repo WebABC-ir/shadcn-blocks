@@ -1,10 +1,10 @@
-# AGENTS.md — Shadcn WP Blocks (`shadcn-blocks` v0.9.2)
+# AGENTS.md — Shadcn WP Blocks (`shadcn-blocks` v0.10.0)
 
 Authoritative guide for AI coding agents working inside `wp-content/plugins/shadcn-blocks`.
 
 ## 1. Architecture & Core Principles
 
-- **Zero Frontend React Runtime**: Public pages never load React, `@wordpress/element`, or jQuery. All **88 Gutenberg blocks** use `block.json` (`apiVersion: 3`) with server-rendered `render.php` and optional deferred vanilla ES2022+ scripts (`assets/js/*.js` → `build/js/*.js`).
+- **Zero Frontend React & Zero Lit Runtime (`shadcn-web` Powered)**: Public pages never load React, `@wordpress/element`, Lit, or jQuery. Blocks use `block.json` (`apiVersion: 3`) with server-rendered `render.php`. Core interactive blocks (`tabs`, `popover`, `drawer`, `alert-dialog`, `announcement-bar`, `show-more`, `back-to-top`) progressively enhance via self-hosted `shadcn-web` Light DOM ES modules (`assets/vendor/shadcn-web/`, synced via `bun run sync:wc` and loaded on demand with `shadcn_blocks_enqueue_web_component()`). Specialized blocks use deferred vanilla ES2022+ scripts (`assets/js/*.js` → `build/js/*.js`).
 - **Zero-Payload Modularity (PHP, CSS & JS)**:
   - **PHP**: Disabled blocks are skipped in `inc/blocks.php` without disk stats; optional PHP files are conditionally loaded in `shadcn-blocks.php` (`/inc/dynamic-data.php`, `/inc/forms.php`, `/inc/patterns.php`, `/inc/maintenance.php`, `/inc/abilities-mcp.php`, `/inc/admin.php`, `/inc/cli.php`, and `/inc/woocommerce.php`). Heading anchor injection (`the_content`) only hooks when `table-of-contents` is enabled. Public REST routes in `inc/rest-api.php` and patterns in `inc/patterns.php` are gated per enabled block.
   - **CSS**: Shared primitives live in `build/css/base.css` (11.6 KB minified). Block-specific styles live in per-block `blocks/<slug>/style.css` + `build/blocks/<slug>/style.css` declared via `"style": "file:./style.css"` in `block.json` and `blocks-manifest.php`, paired with `should_load_separate_core_block_assets` (`__return_true`). Disabled or unused blocks ship **0 B** of CSS.

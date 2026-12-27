@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/WebABC-ir/shadcn-web",
+  "version": "0.6.7",
+  "entries": [
+    "tabs",
+    "popover",
+    "drawer",
+    "alert-dialog",
+    "combobox",
+    "toggle-group",
+    "navigation-menu",
+    "before-after",
+    "announcement-bar",
+    "show-more",
+    "back-to-top",
+    "copy-button",
+    "countdown",
+    "counter",
+    "agent"
+  ]
+}

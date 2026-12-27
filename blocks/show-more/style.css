@@ -1,2 +1,5 @@
+.bcx-show-more{display:block;}
 .bcx-show-more__body{position:relative;overflow:hidden;transition:max-height 0.3s ease;}
-.bcx-show-more:not(.is-expanded) .bcx-show-more__fade{position:absolute;inset-block-end:0;inset-inline:0;block-size:4rem;background:linear-gradient(to bottom,transparent,var(--background));pointer-events:none;}
+.bcx-show-more[data-expanded] .bcx-show-more__body{max-height:none!important;}
+.bcx-show-more:not(.is-expanded):not([data-expanded]) .bcx-show-more__fade{position:absolute;inset-block-end:0;inset-inline:0;block-size:4rem;background:linear-gradient(to bottom,transparent,var(--background));pointer-events:none;}
+.bcx-show-more[data-expanded] .bcx-show-more__fade{display:none;}

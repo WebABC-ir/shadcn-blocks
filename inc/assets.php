@@ -319,6 +319,93 @@ function shadcn_blocks_enqueue_block_assets( string ...$scripts ): void {
 }
 
 /**
+ * Register self-hosted shadcn-web Light DOM Web Component ES modules and base UI SDK CSS.
+ * Reuses theme-registered handles in Companion Mode so zero duplicate JS/CSS is ever loaded.
+ */
+function shadcn_blocks_register_web_components(): void {
+	static $registered = false;
+	if ( $registered ) {
+		return;
+	}
+	$registered = true;
+
+	if ( function_exists( 'shadcn_register_web_components' ) ) {
+		shadcn_register_web_components();
+	}
+
+	$vendor_dir = SHADCN_BLOCKS_DIR . '/assets/vendor/shadcn-web';
+	$vendor_uri = SHADCN_BLOCKS_URI . '/assets/vendor/shadcn-web';
+
+	if ( ! wp_style_is( 'shadcn-web-core-css', 'registered' ) && file_exists( $vendor_dir . '/ui-sdk-web.min.css' ) ) {
+		wp_register_style(
+			'shadcn-web-core-css',
+			$vendor_uri . '/ui-sdk-web.min.css',
+			array(),
+			SHADCN_BLOCKS_VERSION
+		);
+		wp_style_add_data( 'shadcn-web-core-css', 'path', $vendor_dir . '/ui-sdk-web.min.css' );
+	}
+
+	if ( ! function_exists( 'wp_register_script_module' ) ) {
+		return;
+	}
+
+	$modules = array(
+		'tabs',
+		'popover',
+		'drawer',
+		'alert-dialog',
+		'combobox',
+		'toggle-group',
+		'navigation-menu',
+		'before-after',
+		'announcement-bar',
+		'show-more',
+		'back-to-top',
+		'copy-button',
+		'countdown',
+		'counter',
+		'agent',
+	);
+
+	foreach ( $modules as $slug ) {
+		if ( file_exists( $vendor_dir . '/' . $slug . '.js' ) ) {
+			wp_register_script_module(
+				'shadcn-web-' . $slug,
+				$vendor_uri . '/' . $slug . '.js',
+				array(),
+				SHADCN_BLOCKS_VERSION
+			);
+		}
+	}
+}
+
+/**
+ * Enqueue plugin base CSS plus one or more self-hosted shadcn-web Light DOM Web Component ES modules.
+ *
+ * @param string ...$slugs Module slugs (e.g. 'tabs', 'popover', 'drawer', 'alert-dialog', 'announcement-bar', 'show-more', 'back-to-top').
+ */
+function shadcn_blocks_enqueue_web_component( string ...$slugs ): void {
+	shadcn_blocks_enqueue_block_assets();
+	shadcn_blocks_register_web_components();
+
+	if ( wp_style_is( 'shadcn-web-core-css', 'registered' ) ) {
+		wp_enqueue_style( 'shadcn-web-core-css' );
+	}
+
+	if ( ! function_exists( 'wp_enqueue_script_module' ) ) {
+		return;
+	}
+
+	foreach ( $slugs as $slug ) {
+		$slug = sanitize_key( $slug );
+		if ( '' !== $slug ) {
+			wp_enqueue_script_module( 'shadcn-web-' . $slug );
+		}
+	}
+}
+
+/**
  * Expand WordPress's inline CSS budget to 32 KB when plugin styles are enqueued
  * so base.css (11.6 KB) + tokens.css (3.5 KB) + small per-block style.css chunks
  * inline cleanly instead of falling back to extra render-blocking <link> requests.

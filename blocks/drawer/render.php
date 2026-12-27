@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-drawer' );
+shadcn_blocks_enqueue_web_component( 'drawer' );
 
 $trigger_label   = (string) ( $attributes['triggerLabel'] ?? __( 'Open Drawer', 'shadcn-blocks' ) );
 $trigger_variant = sanitize_key( (string) ( $attributes['triggerVariant'] ?? 'outline' ) );
@@ -14,21 +14,26 @@ $btn_class       = 'primary' === $trigger_variant ? 'bcx-btn' : ( 'ghost' === $t
 $wrapper = get_block_wrapper_attributes( array( 'class' => 'bcx-drawer-wrap' ) );
 ?>
 <div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<button type="button" class="<?php echo esc_attr( $btn_class ); ?>" data-bcx-drawer-open><?php echo esc_html( $trigger_label ); ?></button>
-	<dialog class="bcx-dialog bcx-drawer bcx-drawer--<?php echo esc_attr( $side ); ?>" aria-labelledby="<?php echo esc_attr( $uid . '-title' ); ?>">
-		<div class="bcx-drawer__header">
-			<div>
-				<?php if ( '' !== $title ) : ?>
-					<h2 id="<?php echo esc_attr( $uid . '-title' ); ?>" class="bcx-drawer__title"><?php echo esc_html( $title ); ?></h2>
-				<?php endif; ?>
-				<?php if ( '' !== $description ) : ?>
-					<p class="bcx-drawer__desc"><?php echo esc_html( $description ); ?></p>
-				<?php endif; ?>
+	<ui-drawer id="<?php echo esc_attr( $uid ); ?>" side="<?php echo esc_attr( $side ); ?>">
+		<ui-drawer-trigger class="<?php echo esc_attr( $btn_class ); ?>">
+			<?php echo esc_html( $trigger_label ); ?>
+		</ui-drawer-trigger>
+		<ui-drawer-backdrop class="bcx-drawer__backdrop" hidden></ui-drawer-backdrop>
+		<ui-drawer-content class="bcx-dialog bcx-drawer bcx-drawer--<?php echo esc_attr( $side ); ?>" hidden>
+			<div class="bcx-drawer__header">
+				<div>
+					<?php if ( '' !== $title ) : ?>
+						<ui-drawer-title class="bcx-drawer__title"><?php echo esc_html( $title ); ?></ui-drawer-title>
+					<?php endif; ?>
+					<?php if ( '' !== $description ) : ?>
+						<ui-drawer-description class="bcx-drawer__desc"><?php echo esc_html( $description ); ?></ui-drawer-description>
+					<?php endif; ?>
+				</div>
+				<ui-drawer-close class="bcx-btn bcx-btn--ghost bcx-btn--sm" aria-label="<?php esc_attr_e( 'Close drawer', 'shadcn-blocks' ); ?>">&times;</ui-drawer-close>
 			</div>
-			<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm" data-bcx-drawer-close aria-label="<?php esc_attr_e( 'Close drawer', 'shadcn-blocks' ); ?>">&times;</button>
-		</div>
-		<div class="bcx-drawer__body">
-			<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered InnerBlocks. ?>
-		</div>
-	</dialog>
+			<div class="bcx-drawer__body">
+				<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered InnerBlocks. ?>
+			</div>
+		</ui-drawer-content>
+	</ui-drawer>
 </div>

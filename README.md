@@ -1,8 +1,8 @@
 # Shadcn WP Blocks (`shadcn-blocks`)
 
-A modern WordPress Gutenberg Block Suite plugin delivering the **shadcn/ui** design language and its **8 official structural styles** (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`, `Sera`, `Rhea`) via **Shadcn** (CSS Logical Properties + modular vanilla ES2022+ JavaScript) with **zero React runtime on the public frontend** and **zero jQuery dependencies**.
+A modern WordPress Gutenberg Block Suite plugin delivering the **shadcn/ui** design language, its **8 official structural styles** (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`, `Sera`, `Rhea`), and [**`shadcn-web`**](https://github.com/WebABC-ir/shadcn-web) (**`@ui-sdk/web`** Light DOM Web Components + pure CSS logical properties) with **zero React runtime on the public frontend**, **zero Lit**, and **zero jQuery dependencies**.
 
-Designed both as a **companion suite** extending the [Shadcn WP Theme](https://github.com/WebABC-ir/shadcn-wp-theme) (25 theme blocks + 97 plugin blocks = **122 total Shadcn blocks**) and as a **standalone plugin** that works out of the box on any WordPress block or classic theme.
+Part of the **WebABC Shadcn Suite**: [`shadcn-web`](https://github.com/WebABC-ir/shadcn-web) (111 Web Components) · [`shadcn-wp-theme`](https://github.com/WebABC-ir/shadcn-wp-theme) (Block Theme) · [`shadcn-blocks`](https://github.com/WebABC-ir/shadcn-blocks) (Companion & Standalone Block Suite).
 
 ---
 
@@ -17,14 +17,11 @@ Designed both as a **companion suite** extending the [Shadcn WP Theme](https://g
   - **Luma** — Breathable, rounded, softly elevated modern OS surfaces (`0.75rem` radius, layered elevation)
   - **Sera** — Editorial serif-forward aesthetic with refined proportions
   - **Rhea** — Warm, tactile surface styling with elevated contrast
-- **Zero React Frontend Architecture:**
+- **Zero React & Zero Lit Frontend Architecture (`shadcn-web` Powered):**
   - Pages without `shadcn-blocks/*` blocks ship **0 B** of plugin CSS and **0 B** of plugin JS.
   - Static blocks render server-side (`render.php`) with **0 B** of frontend JS.
-  - Interactive blocks conditionally enqueue only their deferred (`strategy: defer`, `in_footer: true`) vanilla JS module.
-- **Measured Production Asset Sizes (`v0.9.2`):**
-  - `build/css/base.css` + per-block `build/blocks/<slug>/style.css`: modular zero-payload CSS loaded only for rendered blocks
-  - `build/css/tokens.css` (standalone mode only): **`1.00 KB` gzipped** (`3,522 B` raw)
-  - All 23 modular JS files (`assets/js/*.js`): **`0.30 KB` – `1.34 KB` gzipped** each
+  - Core interactive blocks (`tabs`, `popover`, `drawer`, `alert-dialog`, `announcement-bar`, `show-more`, `back-to-top`) progressively enhance in place via self-hosted `shadcn-web` Light DOM ES modules (`assets/vendor/shadcn-web/`, loaded on demand with `wp_enqueue_script_module()` and deduplicated automatically with `shadcn-wp-theme` in Companion Mode).
+  - Remaining specialized blocks load tiny deferred vanilla ES2022+ modules only when rendered.
 - **Native LTR & RTL Support:** Pure CSS Logical Properties (`margin-inline-*`, `padding-inline-*`, `inset-inline-*`, `border-inline-*`, `text-align: start/end`) — zero separate `rtl.css` needed.
 - **Global Extensions Across All Blocks:**
   - Per-block **Shadcn Style Override** (`inherit|vega|nova|maia|lyra|mira|luma`)
@@ -125,7 +122,7 @@ Configure blocks, switch between **Vega / Nova / Maia / Lyra / Mira / Luma**, ed
 wp shadcn-blocks list
 wp shadcn-blocks enable <slug>
 wp shadcn-blocks disable <slug>
-wp shadcn-blocks style <vega|nova|maia|lyra|mira|luma>
+wp shadcn-blocks style <vega|nova|maia|lyra|mira|luma|sera|rhea>
 wp shadcn-blocks cache flush
 wp shadcn-blocks export --file=shadcn-blocks.json
 wp shadcn-blocks import shadcn-blocks.json
@@ -133,11 +130,12 @@ wp shadcn-blocks import shadcn-blocks.json
 
 ---
 
-## Publishing to GitHub
+## Development & Syncing `shadcn-web`
 
 ```bash
-cd c:\laragon\www\wp-content\plugins\shadcn-blocks
-gh auth login
-gh repo create shadcn-blocks --public --source=. --remote=origin --push
-git push origin --tags
+# Sync self-hosted shadcn-web Light DOM Web Component ES modules
+bun run sync:wc
+
+# Build editor bundles, global extensions, and minified CSS
+npm run build
 ```

@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 $code = (string) ( $attributes['code'] ?? '' );
 if ( '' !== $code ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-code-copy' );
+	shadcn_blocks_enqueue_web_component( 'copy-button' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }
@@ -25,9 +25,9 @@ $wrapper = get_block_wrapper_attributes( array( 'class' => 'bcx-coupon' ) );
 	</div>
 	<div class="bcx-coupon__side">
 		<?php if ( '' !== $code ) : ?>
-			<button type="button" class="bcx-coupon__code" data-bcx-copy-code data-bcx-copy-text="<?php echo esc_attr( $code ); ?>" data-copied="<?php esc_attr_e( 'Copied!', 'shadcn-blocks' ); ?>">
-				<?php echo esc_html( $code ); ?>
-			</button>
+			<sc-copy-button value="<?php echo esc_attr( $code ); ?>" copied-label="<?php esc_attr_e( 'Copied!', 'shadcn-blocks' ); ?>">
+				<button type="button" class="bcx-coupon__code"><?php echo esc_html( $code ); ?></button>
+			</sc-copy-button>
 		<?php endif; ?>
 		<?php if ( '' !== $cta_label && '' !== $cta_url ) : ?>
 			<a class="bcx-coupon__cta" href="<?php echo esc_url( $cta_url ); ?>"><?php echo esc_html( $cta_label ); ?></a>

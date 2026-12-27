@@ -12,7 +12,7 @@ $show_native_share = ! empty( $attributes['showNativeShare'] );
 $show_print        = ! empty( $attributes['showPrint'] );
 
 if ( $show_copy ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-copy-link' );
+	shadcn_blocks_enqueue_web_component( 'copy-button' );
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }
@@ -42,10 +42,12 @@ if ( function_exists( 'shadcn_render_social_share' ) ) {
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-sshare-wrap' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php echo $share_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<?php if ( $show_copy ) : ?>
-		<button type="button" class="bcx-btn bcx-btn--secondary bcx-btn--sm bcx-sshare__copy" data-bcx-copy-url="<?php echo esc_url( $url ); ?>" data-copied-label="<?php esc_attr_e( 'Copied!', 'shadcn-blocks' ); ?>">
-			<?php echo shadcn_blocks_get_svg_icon( 'copy', array( 'size' => 14 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			<span><?php esc_html_e( 'Copy Link', 'shadcn-blocks' ); ?></span>
-		</button>
+		<sc-copy-button value="<?php echo esc_url( $url ); ?>" copied-label="<?php esc_attr_e( 'Copied!', 'shadcn-blocks' ); ?>">
+			<button type="button" class="bcx-btn bcx-btn--secondary bcx-btn--sm bcx-sshare__copy">
+				<?php echo shadcn_blocks_get_svg_icon( 'copy', array( 'size' => 14 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<span data-copy-label><?php esc_html_e( 'Copy Link', 'shadcn-blocks' ); ?></span>
+			</button>
+		</sc-copy-button>
 	<?php endif; ?>
 	<?php if ( $show_native_share ) : ?>
 		<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm bcx-sshare__native" onclick="if(navigator.share){navigator.share({title:this.dataset.shareTitle,url:this.dataset.shareUrl}).catch(function(){});}" data-share-title="<?php echo esc_attr( $title ); ?>" data-share-url="<?php echo esc_url( $url ); ?>">

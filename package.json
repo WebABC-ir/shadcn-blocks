@@ -1,6 +1,6 @@
 {
   "name": "shadcn-blocks",
-  "version": "0.16.1",
+  "version": "0.16.2",
   "description": "Shadcn WP Blocks — WordPress Gutenberg Block Suite powered by shadcn-web Light DOM Web Components (@ui-sdk/web), 8 official shadcn structural styles, RTL-first CSS logical properties, and zero frontend React runtime.",
   "repository": {
     "type": "git",

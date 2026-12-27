@@ -1,8 +1,8 @@
 <?php
 /**
  * Code Block & Gist render callback.
- * Supports single code snippet, multi-tab code switcher, line numbers, highlighted lines,
- * scrollable max-height fade, 1-click Copy button, and GitHub Gist embed.
+ * Supports single code snippet, multi-tab code switcher (`<ui-tabs>`), line numbers,
+ * highlighted lines, scrollable max-height fade, 1-click Copy (`<sc-copy-button>`), and GitHub Gist embed.
  *
  * @package ShadcnBlocks
  */
@@ -17,8 +17,19 @@ $gist_url          = trim( (string) ( $attributes['gistUrl'] ?? '' ) );
 $tabs              = is_array( $attributes['tabs'] ?? null ) ? $attributes['tabs'] : array();
 $has_tabs          = count( $tabs ) > 1;
 
-if ( ( $show_copy || $has_tabs ) && '' === $gist_url ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-code-copy' );
+if ( '' === $gist_url ) {
+	$wc_modules = array();
+	if ( $has_tabs ) {
+		$wc_modules[] = 'tabs';
+	}
+	if ( $show_copy ) {
+		$wc_modules[] = 'copy-button';
+	}
+	if ( ! empty( $wc_modules ) ) {
+		shadcn_blocks_enqueue_web_component( ...$wc_modules );
+	} else {
+		shadcn_blocks_enqueue_block_assets();
+	}
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }
@@ -63,9 +74,9 @@ $render_code_lines = static function ( string $raw_code, bool $numbered, array $
 	return $out;
 };
 
-$uid        = wp_unique_id( 'bcx-code-' );
-$pre_style  = $max_height > 0 ? sprintf( 'max-block-size:%dpx;overflow:auto;', $max_height ) : '';
-$pre_class  = 'bcx-code-block__pre' . ( $max_height > 0 ? ' bcx-scroll-fade' : '' );
+$uid       = wp_unique_id( 'bcx-code-' );
+$pre_style = $max_height > 0 ? sprintf( 'max-block-size:%dpx;overflow:auto;', $max_height ) : '';
+$pre_class = 'bcx-code-block__pre' . ( $max_height > 0 ? ' bcx-scroll-fade' : '' );
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'bcx-card bcx-code-block' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php if ( '' !== $gist_url && preg_match( '#^https://gist\.github\.com/[a-zA-Z0-9_\-/]+$#', $gist_url ) ) : ?>
@@ -75,38 +86,39 @@ $pre_class  = 'bcx-code-block__pre' . ( $max_height > 0 ? ' bcx-scroll-fade' : '
 		</div>
 		<script src="<?php echo esc_url( rtrim( $gist_url, '/' ) . '.js' ); ?>"></script>
 	<?php elseif ( $has_tabs ) : ?>
-		<div class="bcx-code-block__head">
-			<div class="bcx-code-block__tabs" role="tablist">
-				<?php foreach ( $tabs as $idx => $tab ) : ?>
-					<?php
-					$t_label = sanitize_text_field( (string) ( $tab['label'] ?? ( 'Tab ' . ( $idx + 1 ) ) ) );
-					$active  = 0 === $idx;
-					?>
-					<button
-						type="button"
-						class="bcx-code-block__tab<?php echo $active ? ' is-active' : ''; ?>"
-						role="tab"
-						aria-selected="<?php echo $active ? 'true' : 'false'; ?>"
-						aria-controls="<?php echo esc_attr( $uid . '-p-' . $idx ); ?>"
-						data-bcx-code-tab="<?php echo esc_attr( (string) $idx ); ?>"
-					><?php echo esc_html( $t_label ); ?></button>
-				<?php endforeach; ?>
+		<ui-tabs default-value="tab-0">
+			<div class="bcx-code-block__head">
+				<ui-tabs-list class="bcx-code-block__tabs">
+					<?php foreach ( $tabs as $idx => $tab ) : ?>
+						<?php $t_label = sanitize_text_field( (string) ( $tab['label'] ?? ( 'Tab ' . ( $idx + 1 ) ) ) ); ?>
+						<ui-tabs-trigger
+							class="bcx-code-block__tab"
+							value="<?php echo esc_attr( 'tab-' . $idx ); ?>"
+						><?php echo esc_html( $t_label ); ?></ui-tabs-trigger>
+					<?php endforeach; ?>
+				</ui-tabs-list>
 			</div>
-			<?php if ( $show_copy ) : ?>
-				<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-bcx-copy-code data-copied="<?php esc_attr_e( 'Copied', 'shadcn-blocks' ); ?>"><?php esc_html_e( 'Copy', 'shadcn-blocks' ); ?></button>
-			<?php endif; ?>
-		</div>
-		<?php foreach ( $tabs as $idx => $tab ) : ?>
-			<?php $t_code = (string) ( $tab['code'] ?? '' ); ?>
-			<pre
-				id="<?php echo esc_attr( $uid . '-p-' . $idx ); ?>"
-				class="<?php echo esc_attr( $pre_class ); ?>"
-				style="<?php echo esc_attr( $pre_style ); ?>"
-				role="tabpanel"
-				data-bcx-code-panel="<?php echo esc_attr( (string) $idx ); ?>"
-				<?php echo 0 === $idx ? '' : 'hidden'; ?>
-			><?php echo $render_code_lines( $t_code, $show_line_numbers, $highlighted ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></pre>
-		<?php endforeach; ?>
+			<?php foreach ( $tabs as $idx => $tab ) : ?>
+				<?php
+				$t_code = (string) ( $tab['code'] ?? '' );
+				$p_id   = $uid . '-p-' . $idx;
+				?>
+				<ui-tabs-panel value="<?php echo esc_attr( 'tab-' . $idx ); ?>"<?php echo 0 === $idx ? '' : ' hidden'; ?>>
+					<?php if ( $show_copy ) : ?>
+						<div class="bcx-code-block__meta" style="display:flex;justify-content:flex-end;padding:0.35rem 0.75rem 0;">
+							<sc-copy-button target="#<?php echo esc_attr( $p_id ); ?>" copied-label="<?php esc_attr_e( 'Copied', 'shadcn-blocks' ); ?>">
+								<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm"><?php esc_html_e( 'Copy', 'shadcn-blocks' ); ?></button>
+							</sc-copy-button>
+						</div>
+					<?php endif; ?>
+					<pre
+						id="<?php echo esc_attr( $p_id ); ?>"
+						class="<?php echo esc_attr( $pre_class ); ?>"
+						style="<?php echo esc_attr( $pre_style ); ?>"
+					><?php echo $render_code_lines( $t_code, $show_line_numbers, $highlighted ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></pre>
+				</ui-tabs-panel>
+			<?php endforeach; ?>
+		</ui-tabs>
 	<?php else : ?>
 		<div class="bcx-code-block__head">
 			<span class="bcx-code-block__file"><?php echo esc_html( $filename ); ?></span>
@@ -115,10 +127,12 @@ $pre_class  = 'bcx-code-block__pre' . ( $max_height > 0 ? ' bcx-scroll-fade' : '
 					<span class="bcx-badge"><?php echo esc_html( $lang ); ?></span>
 				<?php endif; ?>
 				<?php if ( $show_copy ) : ?>
-					<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-bcx-copy-code data-copied="<?php esc_attr_e( 'Copied', 'shadcn-blocks' ); ?>"><?php esc_html_e( 'Copy', 'shadcn-blocks' ); ?></button>
+					<sc-copy-button target="#<?php echo esc_attr( $uid ); ?>" copied-label="<?php esc_attr_e( 'Copied', 'shadcn-blocks' ); ?>">
+						<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm"><?php esc_html_e( 'Copy', 'shadcn-blocks' ); ?></button>
+					</sc-copy-button>
 				<?php endif; ?>
 			</div>
 		</div>
-		<pre class="<?php echo esc_attr( $pre_class ); ?>" style="<?php echo esc_attr( $pre_style ); ?>"><?php echo $render_code_lines( $code, $show_line_numbers, $highlighted ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></pre>
+		<pre id="<?php echo esc_attr( $uid ); ?>" class="<?php echo esc_attr( $pre_class ); ?>" style="<?php echo esc_attr( $pre_style ); ?>"><?php echo $render_code_lines( $code, $show_line_numbers, $highlighted ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></pre>
 	<?php endif; ?>
 </div>

@@ -20,7 +20,7 @@ Part of the **WebABC Shadcn Suite**: [`shadcn-web`](https://github.com/WebABC-ir
 - **Zero React & Zero Lit Frontend Architecture (`shadcn-web` Powered):**
   - Pages without `shadcn-blocks/*` blocks ship **0 B** of plugin CSS and **0 B** of plugin JS.
   - Static blocks render server-side (`render.php`) with **0 B** of frontend JS.
-  - Core interactive blocks (`tabs`, `popover`, `drawer`, `alert-dialog`, `announcement-bar`, `show-more`, `back-to-top`) progressively enhance in place via self-hosted `shadcn-web` Light DOM ES modules (`assets/vendor/shadcn-web/`, loaded on demand with `wp_enqueue_script_module()` and deduplicated automatically with `shadcn-wp-theme` in Companion Mode).
+  - 13 core interactive blocks (`tabs`, `popover`, `drawer`, `alert-dialog`, `combobox`, `toggle-group`, `before-after`, `announcement-bar`, `show-more`, `back-to-top`, `code-block`, `countdown`, `counter`) progressively enhance in place via self-hosted `shadcn-web` Light DOM ES modules (`assets/vendor/shadcn-web/`, loaded on demand with `wp_enqueue_script_module()` and deduplicated automatically with `shadcn-wp-theme` in Companion Mode).
   - Remaining specialized blocks load tiny deferred vanilla ES2022+ modules only when rendered.
 - **Native LTR & RTL Support:** Pure CSS Logical Properties (`margin-inline-*`, `padding-inline-*`, `inset-inline-*`, `border-inline-*`, `text-align: start/end`) — zero separate `rtl.css` needed.
 - **Global Extensions Across All Blocks:**

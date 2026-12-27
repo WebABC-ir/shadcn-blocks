@@ -1,7 +1,7 @@
 <?php
 /**
  * Combobox block render callback.
- * Searchable ARIA combobox/listbox (custom options or WP taxonomy terms).
+ * Searchable ARIA combobox powered by `@ui-sdk/web/combobox` (custom options or WP taxonomy terms).
  *
  * @package ShadcnBlocks
  */
@@ -12,7 +12,7 @@ $label              = sanitize_text_field( (string) ( $attributes['label'] ?? ''
 $placeholder        = sanitize_text_field( (string) ( $attributes['placeholder'] ?? __( 'Select...', 'shadcn-blocks' ) ) );
 $search_placeholder = sanitize_text_field( (string) ( $attributes['searchPlaceholder'] ?? __( 'Search...', 'shadcn-blocks' ) ) );
 $empty_text         = sanitize_text_field( (string) ( $attributes['emptyText'] ?? __( 'No results found.', 'shadcn-blocks' ) ) );
-$source             = in_array( $attributes['source'] ?? 'custom', array( 'custom', 'category', 'post_tag' ), true ) ? $attributes['source'] : 'custom';
+$source             = in_array( $attributes['source'] ?? 'custom', array( 'custom', 'category', 'post_tag' ), true ) ? (string) $attributes['source'] : 'custom';
 $navigate           = ! empty( $attributes['navigateOnSelect'] );
 $field_name         = sanitize_key( (string) ( $attributes['fieldName'] ?? '' ) );
 
@@ -28,7 +28,7 @@ if ( 'category' === $source || 'post_tag' === $source ) {
 	);
 	if ( is_array( $terms ) ) {
 		foreach ( $terms as $term ) {
-			$link = get_term_link( $term );
+			$link      = get_term_link( $term );
 			$options[] = array(
 				'label' => $term->name,
 				'value' => $term->slug,
@@ -56,16 +56,14 @@ if ( 'category' === $source || 'post_tag' === $source ) {
 	}
 }
 
-$uid        = wp_unique_id( 'bcx-combobox-' );
-$listbox_id = $uid . '-list';
+$uid = wp_unique_id( 'bcx-combobox-' );
 
-shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-combobox' );
+shadcn_blocks_enqueue_web_component( 'combobox' );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
-		'class'              => 'bcx-combobox',
-		'data-bcx-combobox'  => '1',
-		'data-navigate'      => $navigate ? 'true' : 'false',
+		'class'         => 'bcx-combobox',
+		'data-navigate' => $navigate ? 'true' : 'false',
 	)
 );
 ?>
@@ -74,71 +72,33 @@ $wrapper_attributes = get_block_wrapper_attributes(
 		<label class="bcx-combobox__label" for="<?php echo esc_attr( $uid ); ?>"><?php echo esc_html( $label ); ?></label>
 	<?php endif; ?>
 
-	<button
-		type="button"
-		id="<?php echo esc_attr( $uid ); ?>"
-		class="bcx-combobox__trigger"
-		role="combobox"
-		aria-expanded="false"
-		aria-haspopup="listbox"
-		aria-controls="<?php echo esc_attr( $listbox_id ); ?>"
-		data-placeholder="<?php echo esc_attr( $placeholder ); ?>"
-	>
-		<span class="bcx-combobox__value"><?php echo esc_html( $placeholder ); ?></span>
-		<svg class="bcx-combobox__chevrons" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-			<path d="m7 15 5 5 5-5"></path>
-			<path d="m7 9 5-5 5 5"></path>
-		</svg>
-	</button>
-
-	<?php if ( '' !== $field_name ) : ?>
-		<input type="hidden" name="<?php echo esc_attr( $field_name ); ?>" class="bcx-combobox__hidden" value="" />
-	<?php endif; ?>
-
-	<div class="bcx-combobox__popover" hidden>
-		<div class="bcx-combobox__search-wrap">
-			<svg class="bcx-combobox__search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<circle cx="11" cy="11" r="8"></circle>
-				<path d="m21 21-4.3-4.3"></path>
-			</svg>
+	<ui-combobox<?php echo '' !== $field_name ? ' name="' . esc_attr( $field_name ) . '"' : ''; ?>>
+		<ui-combobox-input>
 			<input
-				type="search"
-				class="bcx-combobox__search"
-				placeholder="<?php echo esc_attr( $search_placeholder ); ?>"
-				aria-label="<?php echo esc_attr( $search_placeholder ); ?>"
+				id="<?php echo esc_attr( $uid ); ?>"
+				type="text"
+				class="bcx-combobox__trigger"
+				placeholder="<?php echo esc_attr( '' !== $search_placeholder ? $search_placeholder : $placeholder ); ?>"
 				autocomplete="off"
 			/>
-		</div>
+		</ui-combobox-input>
 
-		<ul
-			id="<?php echo esc_attr( $listbox_id ); ?>"
-			class="bcx-combobox__list"
-			role="listbox"
-			tabindex="-1"
-		>
-			<?php foreach ( $options as $idx => $opt ) : ?>
-				<li
-					id="<?php echo esc_attr( $uid . '-opt-' . $idx ); ?>"
+		<ui-combobox-content class="bcx-combobox__popover" hidden>
+			<?php foreach ( $options as $opt ) : ?>
+				<ui-combobox-item
 					class="bcx-combobox__option"
-					role="option"
-					aria-selected="false"
-					tabindex="-1"
-					data-value="<?php echo esc_attr( $opt['value'] ); ?>"
-					data-label="<?php echo esc_attr( $opt['label'] ); ?>"
+					value="<?php echo esc_attr( $opt['value'] ); ?>"
 					<?php if ( '' !== $opt['url'] ) : ?>
 						data-url="<?php echo esc_url( $opt['url'] ); ?>"
 					<?php endif; ?>
 				>
-					<svg class="bcx-combobox__check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M20 6 9 17l-5-5"></path>
-					</svg>
 					<span class="bcx-combobox__option-label"><?php echo esc_html( $opt['label'] ); ?></span>
 					<?php if ( null !== $opt['count'] ) : ?>
 						<span class="bcx-combobox__option-count"><?php echo esc_html( (string) $opt['count'] ); ?></span>
 					<?php endif; ?>
-				</li>
+				</ui-combobox-item>
 			<?php endforeach; ?>
-		</ul>
-		<div class="bcx-combobox__empty" hidden><?php echo esc_html( $empty_text ); ?></div>
-	</div>
+			<ui-combobox-empty class="bcx-combobox__empty"><?php echo esc_html( $empty_text ); ?></ui-combobox-empty>
+		</ui-combobox-content>
+	</ui-combobox>
 </div>

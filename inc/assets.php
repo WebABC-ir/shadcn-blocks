@@ -15,9 +15,6 @@ defined( 'ABSPATH' ) || exit;
  */
 function shadcn_blocks_get_scripts_registry(): array {
 	return array(
-		'shadcn-blocks-animate'          => array( 'path' => '/assets/js/animate.js', 'modules' => array( 'scroll-animations' ) ),
-		'shadcn-blocks-tilt'             => array( 'path' => '/assets/js/tilt.js', 'modules' => array( 'scroll-animations' ) ),
-		'shadcn-blocks-video-popup'      => array( 'path' => '/assets/js/video-popup.js', 'blocks' => array( 'video-popup' ) ),
 		'shadcn-blocks-slider'           => array( 'path' => '/assets/js/slider.js', 'blocks' => array( 'slider' ) ),
 		'shadcn-blocks-toast'            => array( 'path' => '/assets/js/toast.js', 'blocks' => array( 'toast' ) ),
 		'shadcn-blocks-command-search'   => array( 'path' => '/assets/js/command-search.js', 'blocks' => array( 'search' ) ),
@@ -350,6 +347,8 @@ function shadcn_blocks_register_web_components(): void {
 		'content-toggle',
 		'hotspot',
 		'typed',
+		'tilt',
+		'reveal',
 		'agent',
 	);
 
@@ -970,6 +969,7 @@ function shadcn_blocks_ucss_safelist( array $list ): array {
 		'[data-expanded]',
 		'[data-collapsed]',
 		'[data-mobile-open]',
+		'[data-revealed]',
 	);
 	if ( shadcn_blocks_is_module_enabled( 'scroll-animations' ) ) {
 		$selectors[] = '.bcx-animate';

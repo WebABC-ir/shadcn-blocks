@@ -191,10 +191,11 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 	if ( shadcn_blocks_is_module_enabled( 'scroll-animations' ) ) {
 		$anim = sanitize_key( (string) ( $attrs['bcxAnimation'] ?? 'none' ) );
 		if ( '' !== $anim && 'none' !== $anim ) {
-			shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-animate' );
-			$extra_classes[]              = 'bcx-animate';
-			$extra_attrs['data-bcx-anim'] = $anim;
-			$delay                        = absint( $attrs['bcxAnimDelay'] ?? 0 );
+			shadcn_blocks_enqueue_web_component( 'reveal' );
+			$extra_classes[]               = 'bcx-animate';
+			$extra_attrs['data-bcx-anim']  = $anim;
+			$extra_attrs['data-sc-reveal'] = $anim;
+			$delay                         = absint( $attrs['bcxAnimDelay'] ?? 0 );
 			if ( $delay > 0 ) {
 				$jit_decls[] = '--bcx-anim-delay:' . $delay . 'ms';
 			}
@@ -205,8 +206,9 @@ function shadcn_blocks_filter_render_block( string $block_content, array $block 
 			$extra_classes[] = 'bcx-hover-' . $hover;
 			$needs_css       = true;
 		} elseif ( 'tilt-3d' === $hover ) {
-			shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-tilt' );
+			shadcn_blocks_enqueue_web_component( 'tilt' );
 			$extra_attrs['data-bcx-hover'] = 'tilt-3d';
+			$extra_attrs['data-sc-tilt']   = '';
 		}
 	}
 

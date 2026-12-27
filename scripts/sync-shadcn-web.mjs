@@ -41,6 +41,8 @@ const ENTRY_SLUGS = [
   "content-toggle",
   "hotspot",
   "typed",
+  "tilt",
+  "reveal",
 ];
 
 const entrypoints = [

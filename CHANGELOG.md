@@ -3,6 +3,12 @@
 All notable changes to **Shadcn WP Blocks** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.17.0] - 2026-12-28
+
+- Separated Gutenberg inserter into 6 domain categories and split `forms` and `ecommerce` extension modules.
+- Consumed canonical `shadcn-web` v0.8.0 category catalog in `manifest.json` with full category-gated script-module registration.
+- Organized `inc/` into 7 domain subdirectories (`core`, `editor`, `forms`, `commerce`, `features`, `api`, `admin`) and added `.distignore` + root `index.php` guard.
+
 ## [0.9.2] - 2026-12-25
 
 ### Fixed

@@ -287,7 +287,7 @@ function shadcn_blocks_ability_purge_cache(): array {
  */
 function shadcn_blocks_ability_list_patterns( array $input = array() ): array {
 	if ( ! function_exists( 'shadcn_blocks_get_patterns_catalog' ) && function_exists( 'shadcn_blocks_require_module' ) ) {
-		shadcn_blocks_require_module( '/inc/patterns.php' );
+		shadcn_blocks_require_module( '/inc/editor/patterns.php' );
 	}
 	$patterns        = function_exists( 'shadcn_blocks_get_patterns_catalog' ) ? shadcn_blocks_get_patterns_catalog() : array();
 	$include_content = ! empty( $input['include_content'] );

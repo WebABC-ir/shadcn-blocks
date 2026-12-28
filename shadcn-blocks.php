@@ -64,17 +64,17 @@ register_deactivation_hook( __FILE__, 'shadcn_blocks_deactivate' );
 
 // 1. Core modules (always loaded).
 $shadcn_blocks_core_modules = array(
-	'/inc/modules.php',
-	'/inc/security.php',
-	'/inc/tokens.php',
-	'/inc/jit-css.php',
-	'/inc/svg-icons.php',
-	'/inc/social-badges.php',
-	'/inc/assets.php',
-	'/inc/blocks.php',
-	'/inc/block-extensions.php',
-	'/inc/page-assets.php',
-	'/inc/lottie.php',
+	'/inc/core/modules.php',
+	'/inc/core/security.php',
+	'/inc/core/tokens.php',
+	'/inc/core/jit-css.php',
+	'/inc/core/svg-icons.php',
+	'/inc/core/social-badges.php',
+	'/inc/core/assets.php',
+	'/inc/editor/blocks.php',
+	'/inc/editor/block-extensions.php',
+	'/inc/core/page-assets.php',
+	'/inc/editor/lottie.php',
 );
 
 foreach ( $shadcn_blocks_core_modules as $shadcn_blocks_module ) {
@@ -83,27 +83,27 @@ foreach ( $shadcn_blocks_core_modules as $shadcn_blocks_module ) {
 
 // 2. Conditional & context-gated modules (zero PHP overhead when owning blocks/modules are disabled).
 if ( shadcn_blocks_is_module_enabled( 'dynamic-data' ) ) {
-	shadcn_blocks_require_module( '/inc/dynamic-data.php' );
+	shadcn_blocks_require_module( '/inc/editor/dynamic-data.php' );
 }
 
 if ( shadcn_blocks_is_block_enabled( 'form' ) || shadcn_blocks_is_module_enabled( 'form-entries' ) ) {
-	shadcn_blocks_require_module( '/inc/forms.php' );
+	shadcn_blocks_require_module( '/inc/forms/forms.php' );
 }
 
 // Lazy-load REST API routes on rest_api_init (priority 1) so public HTML pages skip parsing 17.7 KB of PHP.
 add_action(
 	'rest_api_init',
 	static function (): void {
-		shadcn_blocks_require_module( '/inc/rest-api.php' );
+		shadcn_blocks_require_module( '/inc/api/rest-api.php' );
 	},
 	1
 );
 
 if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
-	shadcn_blocks_require_module( '/inc/patterns.php' );
+	shadcn_blocks_require_module( '/inc/editor/patterns.php' );
 }
 if ( ! is_admin() ) {
-	shadcn_blocks_require_module( '/inc/maintenance.php' );
+	shadcn_blocks_require_module( '/inc/features/maintenance.php' );
 }
 
 // Lazy-load Shadcn Card styling exclusively on wp-login.php (0 KB public frontend overhead).
@@ -111,30 +111,30 @@ add_action(
 	'login_init',
 	static function (): void {
 		if ( shadcn_blocks_is_module_enabled( 'wp-login-card' ) ) {
-			shadcn_blocks_require_module( '/inc/login-card.php' );
+			shadcn_blocks_require_module( '/inc/features/login-card.php' );
 		}
 	},
 	1
 );
 
 if ( ! is_admin() && get_option( 'shadcn_blocks_external_links_enabled', false ) ) {
-	shadcn_blocks_require_module( '/inc/external-links.php' );
+	shadcn_blocks_require_module( '/inc/features/external-links.php' );
 }
 
 if ( shadcn_blocks_is_module_enabled( 'infinite-scroll' ) ) {
-	shadcn_blocks_require_module( '/inc/infinite-scroll.php' );
+	shadcn_blocks_require_module( '/inc/features/infinite-scroll.php' );
 }
 
 if ( shadcn_blocks_is_module_enabled( 'conversions' ) ) {
-	shadcn_blocks_require_module( '/inc/conversions.php' );
+	shadcn_blocks_require_module( '/inc/commerce/conversions.php' );
 }
 
 if ( shadcn_blocks_is_module_enabled( 'mcp-abilities' ) ) {
 	if ( is_admin() ) {
-		shadcn_blocks_require_module( '/inc/abilities-mcp.php' );
+		shadcn_blocks_require_module( '/inc/api/abilities-mcp.php' );
 	} else {
 		$shadcn_blocks_load_abilities = static function (): void {
-			shadcn_blocks_require_module( '/inc/abilities-mcp.php' );
+			shadcn_blocks_require_module( '/inc/api/abilities-mcp.php' );
 		};
 		add_action( 'rest_api_init', $shadcn_blocks_load_abilities, 1 );
 		add_action( 'wp_abilities_api_categories_init', $shadcn_blocks_load_abilities, 1 );
@@ -143,11 +143,11 @@ if ( shadcn_blocks_is_module_enabled( 'mcp-abilities' ) ) {
 }
 
 if ( is_admin() ) {
-	shadcn_blocks_require_module( '/inc/admin.php' );
+	shadcn_blocks_require_module( '/inc/admin/admin.php' );
 }
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	shadcn_blocks_require_module( '/inc/cli.php' );
+	shadcn_blocks_require_module( '/inc/api/cli.php' );
 }
 
 // 3. WooCommerce integration (zero PHP/CSS/JS overhead when WooCommerce is inactive or module is disabled).
@@ -165,10 +165,10 @@ add_action(
 	'plugins_loaded',
 	static function (): void {
 		if ( class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'woocommerce' ) ) {
-			shadcn_blocks_require_module( '/inc/woocommerce.php' );
+			shadcn_blocks_require_module( '/inc/commerce/woocommerce.php' );
 		}
 		if ( class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'shop-kit' ) ) {
-			shadcn_blocks_require_module( '/inc/shop-kit.php' );
+			shadcn_blocks_require_module( '/inc/commerce/shop-kit.php' );
 		}
 	},
 	20

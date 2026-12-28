@@ -223,24 +223,24 @@ function shadcn_blocks_render_admin_page(): void {
 			<button type="button" class="bcx-admin__tab" role="tab" aria-selected="<?php echo 'io' === $active_tab ? 'true' : 'false'; ?>" data-tab="io"><?php esc_html_e( 'Import / Export', 'shadcn-blocks' ); ?></button>
 		</div>
 
-		<?php require __DIR__ . '/admin-tabs/tab-blocks.php'; ?>
+		<?php require __DIR__ . '/tabs/tab-blocks.php'; ?>
 
-		<?php require __DIR__ . '/admin-tabs/tab-styles.php'; ?>
+		<?php require __DIR__ . '/tabs/tab-styles.php'; ?>
 
-		<?php require __DIR__ . '/admin-tabs/tab-extensions.php'; ?>
+		<?php require __DIR__ . '/tabs/tab-extensions.php'; ?>
 
-		<?php require __DIR__ . '/admin-tabs/tab-conversions.php'; ?>
+		<?php require __DIR__ . '/tabs/tab-conversions.php'; ?>
 
-		<?php require __DIR__ . '/admin-tabs/tab-forms.php'; ?>
+		<?php require __DIR__ . '/tabs/tab-forms.php'; ?>
 
-		<?php require __DIR__ . '/admin-tabs/tab-shopkit.php'; ?>
+		<?php require __DIR__ . '/tabs/tab-shopkit.php'; ?>
 
-		<?php require __DIR__ . '/admin-tabs/tab-mcp.php'; ?>
+		<?php require __DIR__ . '/tabs/tab-mcp.php'; ?>
 
-		<?php require __DIR__ . '/admin-tabs/tab-io.php'; ?>
+		<?php require __DIR__ . '/tabs/tab-io.php'; ?>
 	</div>
 
-		<?php require __DIR__ . '/admin-tabs/scripts.php'; ?>
+		<?php require __DIR__ . '/tabs/scripts.php'; ?>
 	<?php
 }
 

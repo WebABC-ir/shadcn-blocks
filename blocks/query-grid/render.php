@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'shadcn_blocks_render_query_cards' ) && defined( 'SHADCN_BLOCKS_DIR' ) ) {
-	require_once SHADCN_BLOCKS_DIR . '/inc/rest-api.php';
+	require_once SHADCN_BLOCKS_DIR . '/inc/api/rest-api.php';
 }
 
 $show_filters   = ! empty( $attributes['showFilters'] );

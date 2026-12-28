@@ -430,14 +430,28 @@ function shadcn_blocks_register_web_components(): void {
 	$catalog = shadcn_blocks_get_web_component_catalog();
 	$modules = array();
 
+	$has_cat_check = function_exists( 'shadcn_blocks_is_block_category_active' );
 	foreach ( $catalog as $group => $slugs ) {
-		if ( 'forms' === $group && function_exists( 'shadcn_blocks_is_block_category_active' ) && ! shadcn_blocks_is_block_category_active( 'forms' ) ) {
-			continue;
-		}
-		if ( 'ecommerce' === $group && function_exists( 'shadcn_blocks_is_block_category_active' )
-			&& ! shadcn_blocks_is_block_category_active( 'woocommerce' )
-			&& ! shadcn_blocks_is_block_category_active( 'marketing' ) ) {
-			continue;
+		if ( $has_cat_check ) {
+			if ( 'forms' === $group && ! shadcn_blocks_is_block_category_active( 'forms' ) ) {
+				continue;
+			}
+			if ( 'ecommerce' === $group
+				&& ! shadcn_blocks_is_block_category_active( 'woocommerce' )
+				&& ! shadcn_blocks_is_block_category_active( 'marketing' ) ) {
+				continue;
+			}
+			if ( 'data' === $group && ! shadcn_blocks_is_block_category_active( 'data' ) ) {
+				continue;
+			}
+			if ( 'interactive' === $group && ! shadcn_blocks_is_block_category_active( 'interactive' ) ) {
+				continue;
+			}
+			if ( 'media' === $group
+				&& ! shadcn_blocks_is_block_category_active( 'marketing' )
+				&& ! shadcn_blocks_is_block_category_active( 'layout' ) ) {
+				continue;
+			}
 		}
 		foreach ( $slugs as $slug ) {
 			$modules[] = $slug;

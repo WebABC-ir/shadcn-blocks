@@ -49,6 +49,16 @@ const ENTRY_SLUGS = [
   "content-slider",
   "event-calendar",
   "date-popover",
+  "hold-to-confirm",
+  "loading-button",
+  "password-strength",
+  "task-steps",
+  "streaming-text",
+  "quota-ring",
+  "inline-validation",
+  "sortable-table",
+  "status-tag",
+  "skeleton-swap",
 ];
 
 const entrypoints = [
@@ -81,17 +91,45 @@ if (!result.success) {
   process.exit(1);
 }
 
+const minifyCss = (raw) =>
+  raw
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{}:;,>~])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .trim() + "\n";
+
 const cssSrc = path.join(shadcnWebRoot, "node_modules/@ui-sdk/core/dist/web.css");
 if (fs.existsSync(cssSrc)) {
-  const raw = fs.readFileSync(cssSrc, "utf8");
-  const min =
-    raw
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/\s+/g, " ")
-      .replace(/\s*([{}:;,>~])\s*/g, "$1")
-      .replace(/;}/g, "}")
-      .trim() + "\n";
-  fs.writeFileSync(path.join(outDir, "ui-sdk-web.min.css"), min, "utf8");
+  fs.writeFileSync(
+    path.join(outDir, "ui-sdk-web.min.css"),
+    minifyCss(fs.readFileSync(cssSrc, "utf8")),
+    "utf8",
+  );
+}
+
+const motionTs = path.join(shadcnWebRoot, "registry/motion/shadcn-motion.ts");
+const motionCss = path.join(shadcnWebRoot, "registry/motion/shadcn-motion.css");
+if (fs.existsSync(motionTs)) {
+  const mRes = await Bun.build({
+    entrypoints: [motionTs],
+    outdir: outDir,
+    target: "browser",
+    format: "esm",
+    minify: true,
+    naming: "motion.js",
+  });
+  if (!mRes.success) {
+    for (const log of mRes.logs) console.error(log);
+    process.exit(1);
+  }
+}
+if (fs.existsSync(motionCss)) {
+  fs.writeFileSync(
+    path.join(outDir, "shadcn-motion.min.css"),
+    minifyCss(fs.readFileSync(motionCss, "utf8")),
+    "utf8",
+  );
 }
 
 const manifest = {
@@ -99,7 +137,7 @@ const manifest = {
   version: JSON.parse(
     fs.readFileSync(path.join(shadcnWebRoot, "package.json"), "utf8"),
   ).version,
-  entries: [...ENTRY_SLUGS, "agent"],
+  entries: [...ENTRY_SLUGS, "agent", "motion"],
 };
 fs.writeFileSync(
   path.join(outDir, "manifest.json"),
@@ -108,5 +146,5 @@ fs.writeFileSync(
 );
 
 console.log(
-  `Synced ${result.outputs.length} ESM bundles + ui-sdk-web.min.css from shadcn-web v${manifest.version} -> assets/vendor/shadcn-web/`,
+  `Synced ${result.outputs.length} ESM bundles + motion.js + CSS from shadcn-web v${manifest.version} -> assets/vendor/shadcn-web/`,
 );

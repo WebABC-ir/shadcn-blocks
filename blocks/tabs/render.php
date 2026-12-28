@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-shadcn_blocks_enqueue_web_component( 'tabs' );
+shadcn_blocks_enqueue_web_component( 'tabs', 'motion' );
 
 $items     = is_array( $attributes['items'] ?? null ) ? $attributes['items'] : array();
 $sync_hash = ! empty( $attributes['syncHash'] );
@@ -20,7 +20,7 @@ $wrapper = get_block_wrapper_attributes(
 ?>
 <div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<ui-tabs default-value="tab-0">
-		<ui-tabs-list class="bcx-tabs__list">
+		<ui-tabs-list class="bcx-tabs__list" data-motion-tabs>
 			<?php foreach ( $items as $idx => $item ) : ?>
 				<?php
 				$label = (string) ( $item['label'] ?? '' );

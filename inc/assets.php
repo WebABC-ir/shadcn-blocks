@@ -312,6 +312,16 @@ function shadcn_blocks_register_web_components(): void {
 		wp_style_add_data( 'shadcn-web-core-css', 'path', $vendor_dir . '/ui-sdk-web.min.css' );
 	}
 
+	if ( ! wp_style_is( 'shadcn-web-motion-css', 'registered' ) && file_exists( $vendor_dir . '/shadcn-motion.min.css' ) ) {
+		wp_register_style(
+			'shadcn-web-motion-css',
+			$vendor_uri . '/shadcn-motion.min.css',
+			array(),
+			SHADCN_BLOCKS_VERSION
+		);
+		wp_style_add_data( 'shadcn-web-motion-css', 'path', $vendor_dir . '/shadcn-motion.min.css' );
+	}
+
 	if ( ! function_exists( 'wp_register_script_module' ) ) {
 		return;
 	}
@@ -349,11 +359,22 @@ function shadcn_blocks_register_web_components(): void {
 		'content-slider',
 		'event-calendar',
 		'date-popover',
+		'hold-to-confirm',
+		'loading-button',
+		'password-strength',
+		'task-steps',
+		'streaming-text',
+		'quota-ring',
+		'inline-validation',
+		'sortable-table',
+		'status-tag',
+		'skeleton-swap',
 		'agent',
+		'motion',
 	);
 
 	$theme_owned = shadcn_blocks_is_theme_active()
-		? array( 'tabs', 'dialog', 'drawer', 'popover', 'menu', 'pricing-toggle', 'back-to-top', 'theme-toggle', 'agent' )
+		? array( 'tabs', 'dialog', 'drawer', 'popover', 'menu', 'pricing-toggle', 'back-to-top', 'theme-toggle', 'agent', 'motion' )
 		: array();
 
 	foreach ( $modules as $slug ) {
@@ -391,6 +412,9 @@ function shadcn_blocks_enqueue_web_component( string ...$slugs ): void {
 	foreach ( $slugs as $slug ) {
 		$slug = sanitize_key( $slug );
 		if ( '' !== $slug ) {
+			if ( 'motion' === $slug && wp_style_is( 'shadcn-web-motion-css', 'registered' ) ) {
+				wp_enqueue_style( 'shadcn-web-motion-css' );
+			}
 			wp_enqueue_script_module( 'shadcn-web-' . $slug );
 		}
 	}

@@ -144,12 +144,29 @@ if (fs.existsSync(motionCss)) {
   );
 }
 
+const catalogPath = path.join(shadcnWebRoot, "registry/categories/catalog.json");
+const categories = {};
+if (fs.existsSync(catalogPath)) {
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+  const syncedSet = new Set(ENTRY_SLUGS);
+  for (const [cat, meta] of Object.entries(catalog.categories || {})) {
+    const items = (meta.components || []).filter((slug) => syncedSet.has(slug));
+    if (cat === "core") {
+      items.unshift("agent", "motion");
+    }
+    if (items.length > 0) {
+      categories[cat] = items;
+    }
+  }
+}
+
 const manifest = {
   source: "https://github.com/WebABC-ir/shadcn-web",
   version: JSON.parse(
     fs.readFileSync(path.join(shadcnWebRoot, "package.json"), "utf8"),
   ).version,
   entries: [...ENTRY_SLUGS, "agent", "motion"],
+  categories,
 };
 fs.writeFileSync(
   path.join(outDir, "manifest.json"),

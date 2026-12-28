@@ -58,5 +58,77 @@
     "spark-bars",
     "agent",
     "motion"
-  ]
+  ],
+  "categories": {
+    "core": [
+      "agent",
+      "motion",
+      "skeleton-swap",
+      "status-tag"
+    ],
+    "forms": [
+      "combobox",
+      "date-popover",
+      "inline-validation",
+      "password-strength",
+      "range-slider",
+      "spring-switch",
+      "tag-input"
+    ],
+    "ecommerce": [
+      "countdown",
+      "counter",
+      "number-stepper",
+      "pricing-toggle"
+    ],
+    "interactive": [
+      "alert-dialog",
+      "collapsible-banner",
+      "content-slider",
+      "content-toggle",
+      "copy-button",
+      "drawer",
+      "hold-to-confirm",
+      "loading-button",
+      "popover",
+      "popup",
+      "reaction-bar",
+      "segmented-control",
+      "show-more",
+      "toast-trigger",
+      "toggle-group",
+      "tooltip-group"
+    ],
+    "navigation": [
+      "back-to-top",
+      "navigation-menu",
+      "sidebar",
+      "tabs",
+      "toc",
+      "wizard-steps"
+    ],
+    "data": [
+      "data-table",
+      "event-calendar",
+      "filter-grid",
+      "heat-cells",
+      "live-activity",
+      "quota-ring",
+      "sortable-table",
+      "spark-bars",
+      "streaming-text",
+      "task-steps"
+    ],
+    "media": [
+      "announcement-bar",
+      "before-after",
+      "embed-lite",
+      "hotspot",
+      "lightbox",
+      "reveal",
+      "snap-carousel",
+      "tilt",
+      "typed"
+    ]
+  }
 }

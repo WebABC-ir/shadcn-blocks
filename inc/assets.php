@@ -286,13 +286,30 @@ function shadcn_blocks_enqueue_block_assets( string ...$scripts ): void {
 
 /**
  * Domain-separated registry of self-hosted shadcn-web ES modules.
- * Allows category-gated registration so disabled domains (e.g. ecommerce, forms)
- * incur zero script-module registration overhead.
+ * Reads the canonical `categories` map synced from `shadcn-web/registry/categories/catalog.json`
+ * into `assets/vendor/shadcn-web/manifest.json` (memoized per request), with a static fallback.
  *
  * @return array<string, array<int, string>>
  */
 function shadcn_blocks_get_web_component_catalog(): array {
-	return array(
+	static $cached = null;
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+
+	$manifest_path = SHADCN_BLOCKS_DIR . '/assets/vendor/shadcn-web/manifest.json';
+	if ( file_exists( $manifest_path ) ) {
+		$raw = file_get_contents( $manifest_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( is_string( $raw ) && '' !== $raw ) {
+			$decoded = json_decode( $raw, true );
+			if ( is_array( $decoded ) && ! empty( $decoded['categories'] ) && is_array( $decoded['categories'] ) ) {
+				$cached = $decoded['categories'];
+				return $cached;
+			}
+		}
+	}
+
+	$cached = array(
 		'core'        => array(
 			'agent',
 			'motion',
@@ -364,6 +381,8 @@ function shadcn_blocks_get_web_component_catalog(): array {
 			'announcement-bar',
 		),
 	);
+
+	return $cached;
 }
 
 /**

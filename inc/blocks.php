@@ -8,13 +8,66 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Register the Shadcn Blocks category in the Gutenberg inserter.
+ * Map a block catalog category slug to its dedicated Gutenberg inserter category slug.
+ *
+ * @param string $catalog_cat Catalog category from shadcn_blocks_get_block_catalog().
+ * @return string
+ */
+function shadcn_blocks_map_inserter_category( string $catalog_cat ): string {
+	$map = array(
+		'layout'      => 'shadcn-layout',
+		'typography'  => 'shadcn-layout',
+		'interactive' => 'shadcn-interactive',
+		'navigation'  => 'shadcn-interactive',
+		'forms'       => 'shadcn-forms',
+		'woocommerce' => 'shadcn-ecommerce',
+		'marketing'   => 'shadcn-marketing',
+		'media'       => 'shadcn-marketing',
+		'dynamic'     => 'shadcn-data',
+		'utility'     => 'shadcn-data',
+	);
+	return $map[ $catalog_cat ] ?? 'shadcn-blocks';
+}
+
+/**
+ * Register modular, domain-separated Shadcn Blocks categories in the Gutenberg inserter.
  *
  * @param array<int, array<string, mixed>> $categories Existing block categories.
  * @return array<int, array<string, mixed>>
  */
 function shadcn_blocks_register_category( array $categories ): array {
-	$entry = array(
+	$entries = array(
+		array(
+			'slug'  => 'shadcn-layout',
+			'title' => __( 'Shadcn: Layout & Typography', 'shadcn-blocks' ),
+		),
+		array(
+			'slug'  => 'shadcn-interactive',
+			'title' => __( 'Shadcn: Interactive & Navigation', 'shadcn-blocks' ),
+		),
+		array(
+			'slug'  => 'shadcn-forms',
+			'title' => __( 'Shadcn: Forms & Inputs', 'shadcn-blocks' ),
+		),
+		array(
+			'slug'  => 'shadcn-marketing',
+			'title' => __( 'Shadcn: Marketing & Media', 'shadcn-blocks' ),
+		),
+		array(
+			'slug'  => 'shadcn-data',
+			'title' => __( 'Shadcn: Data & Utility', 'shadcn-blocks' ),
+		),
+	);
+
+	if ( class_exists( 'WooCommerce' ) && shadcn_blocks_is_module_enabled( 'woocommerce' ) ) {
+		$entries[] = array(
+			'slug'  => 'shadcn-ecommerce',
+			'title' => __( 'Shadcn: E-Commerce', 'shadcn-blocks' ),
+		);
+	}
+
+	// Keep legacy slug registered as fallback for third-party or custom blocks.
+	$entries[] = array(
 		'slug'  => 'shadcn-blocks',
 		'title' => __( 'Shadcn Blocks', 'shadcn-blocks' ),
 	);
@@ -28,10 +81,34 @@ function shadcn_blocks_register_category( array $categories ): array {
 		}
 	}
 
-	array_splice( $categories, $insert_idx, 0, array( $entry ) );
+	array_splice( $categories, $insert_idx, 0, $entries );
 	return $categories;
 }
 add_filter( 'block_categories_all', 'shadcn_blocks_register_category', 20 );
+
+/**
+ * Assign each Shadcn block to its domain-separated Gutenberg inserter category
+ * using the canonical block catalog as the single source of truth.
+ *
+ * @param array<string, mixed> $metadata Block metadata loaded from block.json.
+ * @return array<string, mixed>
+ */
+function shadcn_blocks_route_block_category( array $metadata ): array {
+	$name = (string) ( $metadata['name'] ?? '' );
+	if ( 0 !== strpos( $name, 'shadcn-blocks/' ) ) {
+		return $metadata;
+	}
+	static $catalog = null;
+	if ( null === $catalog ) {
+		$catalog = shadcn_blocks_get_block_catalog();
+	}
+	$slug = substr( $name, strlen( 'shadcn-blocks/' ) );
+	if ( isset( $catalog[ $slug ]['category'] ) ) {
+		$metadata['category'] = shadcn_blocks_map_inserter_category( (string) $catalog[ $slug ]['category'] );
+	}
+	return $metadata;
+}
+add_filter( 'block_type_metadata', 'shadcn_blocks_route_block_category' );
 
 /**
  * Register all enabled blocks from build/blocks/ (with fallback to blocks/).

@@ -6,7 +6,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<!-- TAB 1: BLOCKS -->
 		<section class="bcx-admin__panel<?php echo 'blocks' === $active_tab ? ' is-active' : ''; ?>" data-panel="blocks">
 			<?php
-			$categories = array_values( array_unique( array_map( static fn( array $m ): string => (string) $m['category'], $catalog ) ) );
+			$cat_labels = function_exists( 'shadcn_blocks_get_block_category_labels' ) ? shadcn_blocks_get_block_category_labels() : array();
+			$cat_counts = array();
+			foreach ( $catalog as $m ) {
+				$c                = (string) ( $m['category'] ?? 'utility' );
+				$cat_counts[ $c ] = ( $cat_counts[ $c ] ?? 0 ) + 1;
+			}
+			$categories = array_values( array_unique( array_merge( array_keys( $cat_labels ), array_keys( $cat_counts ) ) ) );
 			?>
 			<div class="bcx-admin__card" style="display:flex;flex-direction:column;gap:0.75rem;">
 				<div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
@@ -17,9 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</div>
 				</div>
 				<div style="display:flex;flex-wrap:wrap;gap:0.4rem;" id="bcx-cat-filters">
-					<button type="button" class="bcx-btn bcx-btn--sm" data-cat-filter="all" aria-pressed="true"><?php esc_html_e( 'All', 'shadcn-blocks' ); ?></button>
+					<button type="button" class="bcx-btn bcx-btn--sm" data-cat-filter="all" data-cat-label="<?php esc_attr_e( 'All', 'shadcn-blocks' ); ?>" aria-pressed="true"><?php echo esc_html( sprintf( __( 'All (%d)', 'shadcn-blocks' ), count( $catalog ) ) ); ?></button>
 					<?php foreach ( $categories as $cat ) : ?>
-						<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-cat-filter="<?php echo esc_attr( $cat ); ?>" aria-pressed="false"><?php echo esc_html( ucfirst( $cat ) ); ?></button>
+						<?php if ( empty( $cat_counts[ $cat ] ) ) continue; ?>
+						<?php $lbl = $cat_labels[ $cat ] ?? ucfirst( $cat ); ?>
+						<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-cat-filter="<?php echo esc_attr( $cat ); ?>" data-cat-label="<?php echo esc_attr( $lbl ); ?>" aria-pressed="false"><?php echo esc_html( $lbl . ' (' . $cat_counts[ $cat ] . ')' ); ?></button>
 					<?php endforeach; ?>
 				</div>
 			</div>

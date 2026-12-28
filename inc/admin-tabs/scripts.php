@@ -63,6 +63,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		var searchInput = document.getElementById('bcx-block-search');
 		var activeCat = 'all';
+		var activeCatLabel = 'All';
+		var bulkEnableBtn = root.querySelector('[data-bulk-blocks="1"]');
+		var bulkDisableBtn = root.querySelector('[data-bulk-blocks="0"]');
+		function syncBulkLabels() {
+			if (bulkEnableBtn) bulkEnableBtn.textContent = activeCat === 'all' ? 'Enable All' : ('Enable ' + activeCatLabel);
+			if (bulkDisableBtn) bulkDisableBtn.textContent = activeCat === 'all' ? 'Disable All' : ('Disable ' + activeCatLabel);
+		}
 		function applyBlockFilters() {
 			var q = searchInput ? searchInput.value.toLowerCase().trim() : '';
 			root.querySelectorAll('[data-block-card]').forEach(function(card) {
@@ -70,6 +77,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				var matchC = activeCat === 'all' || card.dataset.blockCat === activeCat;
 				card.style.display = (matchQ && matchC) ? '' : 'none';
 			});
+			syncBulkLabels();
 		}
 		if (searchInput) {
 			searchInput.addEventListener('input', applyBlockFilters);
@@ -77,6 +85,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		root.querySelectorAll('[data-cat-filter]').forEach(function(btn) {
 			btn.addEventListener('click', function() {
 				activeCat = btn.dataset.catFilter;
+				activeCatLabel = btn.dataset.catLabel || activeCat;
 				root.querySelectorAll('[data-cat-filter]').forEach(function(b) {
 					var on = b === btn;
 					b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -100,12 +109,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 			btn.addEventListener('click', function() {
 				var enable = btn.dataset.bulkBlocks === '1';
 				var payload = {};
-				root.querySelectorAll('.bcx-block-toggle').forEach(function(sw) {
+				root.querySelectorAll('[data-block-card]').forEach(function(card) {
+					if (activeCat !== 'all' && card.dataset.blockCat !== activeCat) return;
+					var sw = card.querySelector('.bcx-block-toggle');
+					if (!sw) return;
 					sw.setAttribute('aria-checked', enable ? 'true' : 'false');
 					payload[sw.dataset.slug] = enable;
 				});
 				api('/blocks', 'POST', { blocks: payload }).then(function() {
-					notify('All blocks updated.');
+					notify((activeCat === 'all' ? 'All blocks' : activeCatLabel + ' blocks') + (enable ? ' enabled.' : ' disabled.'));
 				});
 			});
 		});

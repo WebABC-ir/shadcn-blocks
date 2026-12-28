@@ -285,8 +285,90 @@ function shadcn_blocks_enqueue_block_assets( string ...$scripts ): void {
 }
 
 /**
+ * Domain-separated registry of self-hosted shadcn-web ES modules.
+ * Allows category-gated registration so disabled domains (e.g. ecommerce, forms)
+ * incur zero script-module registration overhead.
+ *
+ * @return array<string, array<int, string>>
+ */
+function shadcn_blocks_get_web_component_catalog(): array {
+	return array(
+		'core'        => array(
+			'agent',
+			'motion',
+			'copy-button',
+			'loading-button',
+			'hold-to-confirm',
+			'tooltip-group',
+			'collapsible-banner',
+			'skeleton-swap',
+			'status-tag',
+		),
+		'interactive' => array(
+			'tabs',
+			'popover',
+			'drawer',
+			'alert-dialog',
+			'toggle-group',
+			'show-more',
+			'content-toggle',
+			'popup',
+			'toast-trigger',
+			'content-slider',
+			'segmented-control',
+			'reaction-bar',
+			'spring-switch',
+		),
+		'navigation'  => array(
+			'navigation-menu',
+			'sidebar',
+			'toc',
+			'back-to-top',
+			'snap-carousel',
+		),
+		'forms'       => array(
+			'combobox',
+			'date-popover',
+			'range-slider',
+			'inline-validation',
+			'password-strength',
+			'wizard-steps',
+			'tag-input',
+			'task-steps',
+		),
+		'ecommerce'   => array(
+			'number-stepper',
+			'pricing-toggle',
+			'countdown',
+			'counter',
+		),
+		'data'        => array(
+			'data-table',
+			'sortable-table',
+			'filter-grid',
+			'spark-bars',
+			'heat-cells',
+			'quota-ring',
+			'live-activity',
+			'event-calendar',
+			'streaming-text',
+		),
+		'media'       => array(
+			'before-after',
+			'lightbox',
+			'embed-lite',
+			'hotspot',
+			'typed',
+			'tilt',
+			'reveal',
+			'announcement-bar',
+		),
+	);
+}
+
+/**
  * Register self-hosted shadcn-web Light DOM Web Component ES modules and base UI SDK CSS.
- * Reuses theme-registered handles in Companion Mode so zero duplicate JS/CSS is ever loaded.
+ * Reuses theme-registered handles in Companion Mode and skips disabled domain categories.
  */
 function shadcn_blocks_register_web_components(): void {
 	static $registered = false;
@@ -326,64 +408,22 @@ function shadcn_blocks_register_web_components(): void {
 		return;
 	}
 
-	$modules = array(
-		'tabs',
-		'popover',
-		'drawer',
-		'alert-dialog',
-		'combobox',
-		'toggle-group',
-		'navigation-menu',
-		'before-after',
-		'announcement-bar',
-		'show-more',
-		'back-to-top',
-		'copy-button',
-		'countdown',
-		'counter',
-		'pricing-toggle',
-		'toc',
-		'lightbox',
-		'data-table',
-		'sidebar',
-		'snap-carousel',
-		'embed-lite',
-		'content-toggle',
-		'hotspot',
-		'typed',
-		'tilt',
-		'reveal',
-		'popup',
-		'range-slider',
-		'toast-trigger',
-		'content-slider',
-		'event-calendar',
-		'date-popover',
-		'hold-to-confirm',
-		'loading-button',
-		'password-strength',
-		'task-steps',
-		'streaming-text',
-		'quota-ring',
-		'inline-validation',
-		'sortable-table',
-		'status-tag',
-		'skeleton-swap',
-		'wizard-steps',
-		'tooltip-group',
-		'collapsible-banner',
-		'heat-cells',
-		'reaction-bar',
-		'spring-switch',
-		'segmented-control',
-		'filter-grid',
-		'live-activity',
-		'tag-input',
-		'number-stepper',
-		'spark-bars',
-		'agent',
-		'motion',
-	);
+	$catalog = shadcn_blocks_get_web_component_catalog();
+	$modules = array();
+
+	foreach ( $catalog as $group => $slugs ) {
+		if ( 'forms' === $group && function_exists( 'shadcn_blocks_is_block_category_active' ) && ! shadcn_blocks_is_block_category_active( 'forms' ) ) {
+			continue;
+		}
+		if ( 'ecommerce' === $group && function_exists( 'shadcn_blocks_is_block_category_active' )
+			&& ! shadcn_blocks_is_block_category_active( 'woocommerce' )
+			&& ! shadcn_blocks_is_block_category_active( 'marketing' ) ) {
+			continue;
+		}
+		foreach ( $slugs as $slug ) {
+			$modules[] = $slug;
+		}
+	}
 
 	$theme_owned = shadcn_blocks_is_theme_active()
 		? array( 'tabs', 'dialog', 'drawer', 'popover', 'menu', 'pricing-toggle', 'back-to-top', 'theme-toggle', 'agent', 'motion' )

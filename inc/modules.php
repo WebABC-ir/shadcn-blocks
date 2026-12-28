@@ -800,6 +800,45 @@ function shadcn_blocks_set_block_state( string $slug, bool $enabled ): array {
 }
 
 /**
+ * Ordered, human-readable labels for Block Catalog categories.
+ *
+ * @return array<string, string>
+ */
+function shadcn_blocks_get_block_category_labels(): array {
+	return array(
+		'layout'      => __( 'Layout', 'shadcn-blocks' ),
+		'typography'  => __( 'Typography', 'shadcn-blocks' ),
+		'interactive' => __( 'Interactive', 'shadcn-blocks' ),
+		'navigation'  => __( 'Navigation', 'shadcn-blocks' ),
+		'forms'       => __( 'Forms & Inputs', 'shadcn-blocks' ),
+		'woocommerce' => __( 'E-Commerce', 'shadcn-blocks' ),
+		'marketing'   => __( 'Marketing', 'shadcn-blocks' ),
+		'media'       => __( 'Media', 'shadcn-blocks' ),
+		'dynamic'     => __( 'Dynamic Data', 'shadcn-blocks' ),
+		'utility'     => __( 'Utility', 'shadcn-blocks' ),
+	);
+}
+
+/**
+ * Check whether at least one block in a given catalog category is currently active.
+ *
+ * @param string $category Catalog category slug (e.g. 'forms', 'woocommerce', 'dynamic').
+ * @return bool
+ */
+function shadcn_blocks_is_block_category_active( string $category ): bool {
+	if ( 'woocommerce' === $category && ( ! class_exists( 'WooCommerce' ) || ! shadcn_blocks_is_module_enabled( 'woocommerce' ) ) ) {
+		return false;
+	}
+	$enabled = shadcn_blocks_get_enabled_blocks();
+	foreach ( shadcn_blocks_get_block_catalog() as $slug => $meta ) {
+		if ( ( $meta['category'] ?? '' ) === $category && ! empty( $enabled[ $slug ] ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Ordered category labels for Extension Modules UI grouping.
  *
  * @return array<string, string>
@@ -807,8 +846,9 @@ function shadcn_blocks_set_block_state( string $slug, bool $enabled ): array {
 function shadcn_blocks_get_module_categories(): array {
 	return array(
 		'design-ux'   => __( 'Design & Editor UX', 'shadcn-blocks' ),
+		'forms'       => __( 'Forms & Lead Capture', 'shadcn-blocks' ),
+		'ecommerce'   => __( 'E-Commerce & WooCommerce', 'shadcn-blocks' ),
 		'performance' => __( 'Dynamic Data & Performance', 'shadcn-blocks' ),
-		'commerce'    => __( 'Conversions, Forms & Commerce', 'shadcn-blocks' ),
 		'seo-ai'      => __( 'SEO, Schema & AI / MCP', 'shadcn-blocks' ),
 	);
 }
@@ -873,22 +913,22 @@ function shadcn_blocks_get_module_catalog(): array {
 		),
 		'conversions'           => array(
 			'label'       => __( 'Conversion Engine (Popups, Slide-ins & Banners)', 'shadcn-blocks' ),
-			'category'    => 'commerce',
+			'category'    => 'forms',
 			'description' => __( 'Gutenberg-powered conversion campaigns with exit-intent, scroll, time, and WooCommerce triggers plus local sendBeacon analytics.', 'shadcn-blocks' ),
 		),
 		'form-entries'          => array(
 			'label'       => __( 'Form Entries CPT & CSV Export', 'shadcn-blocks' ),
-			'category'    => 'commerce',
+			'category'    => 'forms',
 			'description' => __( 'Store form submissions in WordPress and export entries to CSV.', 'shadcn-blocks' ),
 		),
 		'woocommerce'           => array(
 			'label'       => __( 'WooCommerce Optimizer & Blocks', 'shadcn-blocks' ),
-			'category'    => 'commerce',
+			'category'    => 'ecommerce',
 			'description' => __( 'Dequeue unused WC assets on non-shop pages, style core WC blocks with Shadcn WP tokens, and enable WC blocks.', 'shadcn-blocks' ),
 		),
 		'shop-kit'              => array(
 			'label'       => __( 'WooCommerce WooKit Suite', 'shadcn-blocks' ),
-			'category'    => 'commerce',
+			'category'    => 'ecommerce',
 			'description' => __( 'Snackbar notices, size charts modal, wishlists, archive hover image swap, extra category SEO description, global tabs, and dynamic cart notices.', 'shadcn-blocks' ),
 		),
 		'content-schema'        => array(

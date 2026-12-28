@@ -59,6 +59,12 @@ const ENTRY_SLUGS = [
   "sortable-table",
   "status-tag",
   "skeleton-swap",
+  "wizard-steps",
+  "tooltip-group",
+  "collapsible-banner",
+  "heat-cells",
+  "reaction-bar",
+  "spring-switch",
 ];
 
 const entrypoints = [

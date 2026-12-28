@@ -369,6 +369,12 @@ function shadcn_blocks_register_web_components(): void {
 		'sortable-table',
 		'status-tag',
 		'skeleton-swap',
+		'wizard-steps',
+		'tooltip-group',
+		'collapsible-banner',
+		'heat-cells',
+		'reaction-bar',
+		'spring-switch',
 		'agent',
 		'motion',
 	);

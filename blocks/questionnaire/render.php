@@ -1,6 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-questionnaire' );
+shadcn_blocks_enqueue_web_component( 'wizard-steps', 'motion' );
 
 $form_id      = sanitize_key( (string) ( $attributes['formId'] ?? 'questionnaire-1' ) );
 $submit_label = (string) ( $attributes['submitLabel'] ?? __( 'Finish & Submit', 'shadcn-blocks' ) );
@@ -84,11 +85,11 @@ $wrapper = get_block_wrapper_attributes(
 	<?php endforeach; ?>
 
 	<div class="bcx-quest__footer">
-		<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm" data-bcx-quest-prev hidden><?php esc_html_e( 'Back', 'shadcn-blocks' ); ?></button>
+		<button type="button" class="bcx-btn bcx-btn--outline bcx-btn--sm ui-press" data-bcx-quest-prev hidden><?php esc_html_e( 'Back', 'shadcn-blocks' ); ?></button>
 		<div class="bcx-quest__footer-end">
-			<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm" data-bcx-quest-skip hidden><?php esc_html_e( 'Skip', 'shadcn-blocks' ); ?></button>
-			<button type="button" class="bcx-btn bcx-btn--sm" data-bcx-quest-next><?php esc_html_e( 'Continue', 'shadcn-blocks' ); ?></button>
-			<button type="submit" class="bcx-btn bcx-btn--sm" data-bcx-quest-submit hidden>
+			<button type="button" class="bcx-btn bcx-btn--ghost bcx-btn--sm ui-press" data-bcx-quest-skip hidden><?php esc_html_e( 'Skip', 'shadcn-blocks' ); ?></button>
+			<button type="button" class="bcx-btn bcx-btn--sm ui-press" data-bcx-quest-next><?php esc_html_e( 'Continue', 'shadcn-blocks' ); ?></button>
+			<button type="submit" class="bcx-btn bcx-btn--sm ui-press" data-bcx-quest-submit hidden>
 				<span class="bcx-spinner" data-bcx-quest-spinner hidden aria-hidden="true"></span>
 				<span><?php echo esc_html( $submit_label ); ?></span>
 			</button>

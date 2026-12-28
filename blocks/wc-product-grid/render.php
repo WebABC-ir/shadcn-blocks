@@ -8,11 +8,15 @@ if ( ! class_exists( 'WooCommerce' ) || ! function_exists( 'wc_get_products' ) )
 $show_atc = ! empty( $attributes['showAddToCart'] ) && ( ! function_exists( 'shadcn_blocks_catalog_mode_enabled' ) || ! shadcn_blocks_catalog_mode_enabled() );
 if ( $show_atc ) {
 	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-wc-add-to-cart' );
+	shadcn_blocks_enqueue_web_component( 'filter-grid', 'status-tag', 'motion' );
 	if ( function_exists( 'shadcn_blocks_wc_localize_store_api' ) ) {
 		shadcn_blocks_wc_localize_store_api( 'shadcn-blocks-wc-add-to-cart' );
 	}
 } else {
 	shadcn_blocks_enqueue_block_assets();
+	if ( ! empty( $attributes['showBadges'] ) ) {
+		shadcn_blocks_enqueue_web_component( 'status-tag' );
+	}
 }
 
 $cols        = max( 1, min( 6, absint( $attributes['columns'] ?? 3 ) ) );
@@ -126,7 +130,7 @@ $wrapper = get_block_wrapper_attributes(
 					<?php if ( $show_atc ) : ?>
 						<div class="bcx-wc-card__actions">
 							<?php if ( $can_ajax ) : ?>
-								<button type="button" class="bcx-btn bcx-btn--sm" data-bcx-wc-atc="<?php echo esc_attr( (string) $pid ); ?>">
+								<button type="button" class="bcx-btn bcx-btn--sm ui-press" data-bcx-wc-atc="<?php echo esc_attr( (string) $pid ); ?>">
 									<?php echo esc_html( $product->add_to_cart_text() ); ?>
 								</button>
 							<?php else : ?>

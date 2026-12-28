@@ -11,16 +11,19 @@ $show_sort      = ! empty( $attributes['showSort'] );
 $show_count     = ! empty( $attributes['showCount'] );
 $show_load_more = ! empty( $attributes['showLoadMore'] );
 
-if ( $show_filters || $show_load_more || $show_search || $show_sort || $show_tax2 ) {
-	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-query-grid' );
-} else {
-	shadcn_blocks_enqueue_block_assets();
-}
-
 $post_type = sanitize_key( (string) ( $attributes['postType'] ?? 'post' ) );
 $taxonomy  = sanitize_key( (string) ( $attributes['taxonomy'] ?? 'category' ) );
 $taxonomy2 = sanitize_key( (string) ( $attributes['taxonomy2'] ?? '' ) );
 $show_tax2 = ! empty( $attributes['showTax2'] ) && '' !== $taxonomy2 && taxonomy_exists( $taxonomy2 );
+
+if ( $show_filters || $show_load_more || $show_search || $show_sort || $show_tax2 ) {
+	shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-query-grid' );
+	if ( $show_filters || $show_tax2 ) {
+		shadcn_blocks_enqueue_web_component( 'filter-grid', 'motion' );
+	}
+} else {
+	shadcn_blocks_enqueue_block_assets();
+}
 $layout    = in_array( $attributes['layout'] ?? 'grid', array( 'grid', 'list', 'masonry' ), true ) ? $attributes['layout'] : 'grid';
 $ppp       = max( 1, min( 24, absint( $attributes['postsPerPage'] ?? 6 ) ) );
 $cols      = 'list' === $layout ? 1 : max( 1, min( 4, absint( $attributes['columns'] ?? 3 ) ) );

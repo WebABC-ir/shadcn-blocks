@@ -71,6 +71,11 @@ $wrapper_attributes = get_block_wrapper_attributes(
 
 // Enqueue plugin base CSS + lightweight hover tooltip enhancement only when rendered.
 shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-chart' );
+if ( 'bar' === $chart_type && count( $points ) <= 12 && ! $has_series2 ) {
+	shadcn_blocks_enqueue_web_component( 'spark-bars', 'motion' );
+} else {
+	shadcn_blocks_enqueue_web_component( 'motion' );
+}
 
 $view_w = 600;
 $view_h = $height;

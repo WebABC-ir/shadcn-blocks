@@ -6,6 +6,7 @@ if ( ! class_exists( 'WooCommerce' ) ) {
 }
 
 shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-wc-mini-cart' );
+shadcn_blocks_enqueue_web_component( 'number-stepper', 'motion' );
 if ( function_exists( 'shadcn_blocks_wc_localize_store_api' ) ) {
 	shadcn_blocks_wc_localize_store_api( 'shadcn-blocks-wc-mini-cart' );
 }

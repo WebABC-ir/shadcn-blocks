@@ -139,3 +139,9 @@ bun run sync:wc
 # Build editor bundles, global extensions, and minified CSS
 npm run build
 ```
+
+## Modular Architecture (v0.17.0)
+
+- **6 Gutenberg block categories** (`shadcn-layout`, `shadcn-interactive`, `shadcn-forms`, `shadcn-marketing`, `shadcn-data`, `shadcn-ecommerce`) with independent `forms` and `ecommerce` extension toggles.
+- **Single-source `shadcn-web` v0.8.0 sync:** `bun run sync:wc` (`scripts/sync-shadcn-web.mjs`) syncs 56 entries across 7 canonical categories into `assets/vendor/shadcn-web/manifest.json`, consumed directly by `inc/core/assets.php`.
+- **Domain-grouped `inc/`:** `inc/{core,editor,forms,commerce,features,api,admin}/` plus `.distignore` and root `index.php`.

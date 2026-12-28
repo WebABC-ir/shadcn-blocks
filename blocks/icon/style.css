@@ -11,3 +11,4 @@
 .bcx-svg-anim--spin-slow svg{animation:bcx-spin 8s linear infinite;}
 @keyframes bcx-spin{to{transform:rotate(360deg);}}
 .bcx-svg-anim--scale-hover:hover svg{transform:scale(1.16);transition:transform 0.2s ease;}
+@media (prefers-reduced-motion:reduce){.bcx-svg-anim--draw svg *{animation:none;stroke-dashoffset:0;}.bcx-svg-anim--pulse svg,.bcx-svg-anim--float svg,.bcx-svg-anim--spin-slow svg{animation:none;}.bcx-svg-anim--scale-hover:hover svg{transform:none;transition:none;}}

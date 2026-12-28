@@ -104,6 +104,12 @@
 	50% { opacity: 0.45; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+	.bcx-skeleton {
+		animation: none;
+	}
+}
+
 @media (max-width: 640px) {
 	.bcx-skeleton-group--card,
 	.bcx-skeleton-group--product-card {

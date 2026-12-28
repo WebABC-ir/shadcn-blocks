@@ -4,7 +4,9 @@
 .bcx-search-trigger__label{flex:1 1 auto;font-size:0.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .bcx-search-group{inline-size:100%;}
 .bcx-input-group__field{flex:1 1 auto;min-inline-size:0;border:0;background:transparent;color:var(--foreground);font:inherit;font-size:0.875rem;padding-block:0.5rem;padding-inline:0.5rem;outline:none;}
+.bcx-input-group__field:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:-2px;border-radius:var(--radius-sm,0.25rem);}
 .bcx-input-group__select{border:0;border-inline-end:1px solid var(--border);background:var(--muted);color:var(--foreground);font:inherit;font-size:0.8125rem;padding-block:0.5rem;padding-inline:0.625rem;cursor:pointer;outline:none;}
+.bcx-input-group__select:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:-2px;}
 .bcx-input-group__submit{margin-inline-end:0.25rem;flex-shrink:0;}
 .bcx-input-group--flush{border:0;border-radius:0;box-shadow:none;}
 .bcx-cmdk__header{padding-block:0.25rem;padding-inline:0.5rem;border-block-end:1px solid var(--border);}

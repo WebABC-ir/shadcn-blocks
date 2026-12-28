@@ -2,6 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 
 shadcn_blocks_enqueue_block_assets( 'shadcn-blocks-form' );
+shadcn_blocks_enqueue_web_component( 'inline-validation', 'loading-button', 'motion' );
 
 $form_id  = sanitize_key( (string) ( $attributes['formId'] ?? 'contact-form' ) );
 $fields   = is_array( $attributes['fields'] ?? null ) ? $attributes['fields'] : array();

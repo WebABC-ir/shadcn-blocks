@@ -4,7 +4,11 @@ defined( 'ABSPATH' ) || exit;
 $search = ! empty( $attributes['searchable'] );
 $sort   = ! empty( $attributes['sortable'] );
 if ( $search || $sort ) {
-	shadcn_blocks_enqueue_web_component( 'data-table' );
+	if ( $sort ) {
+		shadcn_blocks_enqueue_web_component( 'data-table', 'sortable-table' );
+	} else {
+		shadcn_blocks_enqueue_web_component( 'data-table' );
+	}
 } else {
 	shadcn_blocks_enqueue_block_assets();
 }

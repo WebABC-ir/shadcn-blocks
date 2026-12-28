@@ -375,6 +375,12 @@ function shadcn_blocks_register_web_components(): void {
 		'heat-cells',
 		'reaction-bar',
 		'spring-switch',
+		'segmented-control',
+		'filter-grid',
+		'live-activity',
+		'tag-input',
+		'number-stepper',
+		'spark-bars',
 		'agent',
 		'motion',
 	);

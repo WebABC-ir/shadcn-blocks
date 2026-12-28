@@ -65,6 +65,12 @@ const ENTRY_SLUGS = [
   "heat-cells",
   "reaction-bar",
   "spring-switch",
+  "segmented-control",
+  "filter-grid",
+  "live-activity",
+  "tag-input",
+  "number-stepper",
+  "spark-bars",
 ];
 
 const entrypoints = [

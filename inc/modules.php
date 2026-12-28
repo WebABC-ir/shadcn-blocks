@@ -627,16 +627,114 @@ function shadcn_blocks_get_block_catalog(): array {
 }
 
 /**
- * Default enabled state map for all blocks.
+ * Default enabled state map for all blocks (pure data, no i18n calls so safe before init).
  *
  * @return array<string, bool>
  */
 function shadcn_blocks_default_blocks_state(): array {
-	$defaults = array();
-	foreach ( array_keys( shadcn_blocks_get_block_catalog() ) as $slug ) {
-		$defaults[ $slug ] = true;
-	}
-	return $defaults;
+	return array(
+		'section'              => true,
+		'row'                  => true,
+		'split-content'        => true,
+		'spacer'               => true,
+		'shape-divider'        => true,
+		'horizontal-scroller'  => true,
+		'heading'              => true,
+		'blockquote'           => true,
+		'icon-list'            => true,
+		'icon'                 => true,
+		'gallery'              => true,
+		'video-popup'          => true,
+		'slider'               => true,
+		'show-more'            => true,
+		'toast'                => true,
+		'table-of-contents'    => true,
+		'search'               => true,
+		'cta'                  => true,
+		'testimonial'          => true,
+		'avatar-group'         => true,
+		'team-member'          => true,
+		'logo-cloud'           => true,
+		'countdown'            => true,
+		'counter'              => true,
+		'social-share'         => true,
+		'query-grid'           => true,
+		'timeline'             => true,
+		'form'                 => true,
+		'login-form'           => true,
+		'map'                  => true,
+		'advanced-image'       => true,
+		'image-overlay'        => true,
+		'enhanced-text'        => true,
+		'features'             => true,
+		'steps'                => true,
+		'alert-dialog'         => true,
+		'tooltip'              => true,
+		'hover-card'           => true,
+		'empty-state'          => true,
+		'data-table'           => true,
+		'toggle-group'         => true,
+		'code-block'           => true,
+		'popup'                => true,
+		'register-form'        => true,
+		'dynamic-list'         => true,
+		'pagination'           => true,
+		'menu-list'            => true,
+		'events'               => true,
+		'callout'              => true,
+		'skeleton'             => true,
+		'kbd'                  => true,
+		'comparison-table'     => true,
+		'before-after'         => true,
+		'embed-lite'           => true,
+		'accordion'            => true,
+		'tabs'                 => true,
+		'pricing-table'        => true,
+		'drawer'               => true,
+		'breadcrumbs'          => true,
+		'html-sitemap'         => true,
+		'reading-progress'     => true,
+		'wc-product-grid'      => true,
+		'wc-mini-cart'         => true,
+		'wc-product-badges'    => true,
+		'wc-free-shipping-bar' => true,
+		'wc-category-showcase' => true,
+		'star-rating'          => true,
+		'bento-grid'           => true,
+		'progress-bar'         => true,
+		'flip-card'            => true,
+		'hotspot'              => true,
+		'announcement-bar'     => true,
+		'business-hours'       => true,
+		'back-to-top'          => true,
+		'button-group'         => true,
+		'content-toggle'       => true,
+		'pros-cons'            => true,
+		'social-links'         => true,
+		'trust-badges'         => true,
+		'reading-time'         => true,
+		'coupon-card'          => true,
+		'howto-schema'         => true,
+		'changelog'            => true,
+		'audio-player'         => true,
+		'file-download'        => true,
+		'post-navigation'      => true,
+		'click-to-tweet'       => true,
+		'bar-chart'            => true,
+		'item'                 => true,
+		'scroll-area'          => true,
+		'sidebar'              => true,
+		'navigation-menu'      => true,
+		'questionnaire'        => true,
+		'calendar'             => true,
+		'chart'                => true,
+		'combobox'             => true,
+		'date-picker'          => true,
+		'range-slider'         => true,
+		'spinner'              => true,
+		'popover'              => true,
+		'collapsible'          => true,
+	);
 }
 
 /**
@@ -807,6 +905,32 @@ function shadcn_blocks_get_module_catalog(): array {
 }
 
 /**
+ * Default enabled state map for extension modules (pure data, no i18n calls so safe before init).
+ *
+ * @return array<string, bool>
+ */
+function shadcn_blocks_default_modules_state(): array {
+	return array(
+		'shadcn-styles'         => true,
+		'responsive-visibility' => true,
+		'conditional-display'   => true,
+		'scroll-animations'     => true,
+		'copy-paste-styles'     => true,
+		'role-controls'         => true,
+		'wp-login-card'         => true,
+		'dynamic-data'          => true,
+		'jit-css'               => true,
+		'infinite-scroll'       => false,
+		'conversions'           => true,
+		'form-entries'          => true,
+		'woocommerce'           => true,
+		'shop-kit'              => true,
+		'content-schema'        => true,
+		'mcp-abilities'         => true,
+	);
+}
+
+/**
  * Return current extension module states (memoized per request).
  *
  * @param bool $fresh Force re-read from database/object cache.
@@ -817,15 +941,14 @@ function shadcn_blocks_get_modules( bool $fresh = false ): array {
 	if ( ! $fresh && is_array( $cached ) ) {
 		return $cached;
 	}
-	$catalog = shadcn_blocks_get_module_catalog();
-	$saved   = get_option( 'shadcn_blocks_modules', array() );
+	$defaults = shadcn_blocks_default_modules_state();
+	$saved    = get_option( 'shadcn_blocks_modules', array() );
 	if ( ! is_array( $saved ) ) {
 		$saved = array();
 	}
 
 	$out = array();
-	foreach ( $catalog as $slug => $meta ) {
-		$default      = ! array_key_exists( 'default', $meta ) || (bool) $meta['default'];
+	foreach ( $defaults as $slug => $default ) {
 		$out[ $slug ] = array_key_exists( $slug, $saved ) ? (bool) $saved[ $slug ] : $default;
 	}
 	$cached = $out;

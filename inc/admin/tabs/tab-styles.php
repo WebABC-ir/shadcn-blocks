@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<span style="font-size:0.75rem;color:var(--muted-foreground);"><?php esc_html_e( 'Zero React Frontend', 'shadcn-blocks' ); ?></span>
 						</div>
 						<h3 style="margin:0 0 0.25rem;font-size:1.05rem;"><?php esc_html_e( 'Deploy faster with Shadcn', 'shadcn-blocks' ); ?></h3>
-						<p style="margin:0 0 1rem;font-size:0.8125rem;color:var(--muted-foreground);"><?php esc_html_e( 'Switch between Vega, Nova, Maia, Lyra, Mira, and Luma to preview geometry and density live.', 'shadcn-blocks' ); ?></p>
+						<p style="margin:0 0 1rem;font-size:0.8125rem;color:var(--muted-foreground);"><?php esc_html_e( 'Switch between Vega, Nova, Maia, Lyra, Mira, Luma, Sera, and Rhea to preview geometry and density live.', 'shadcn-blocks' ); ?></p>
 						<div style="display:flex;flex-direction:column;gap:0.65rem;margin-block-end:1rem;">
 							<input type="text" class="bcx-input" value="team@webabc.dev" readonly />
 							<div style="display:flex;gap:0.5rem;flex-wrap:wrap;">

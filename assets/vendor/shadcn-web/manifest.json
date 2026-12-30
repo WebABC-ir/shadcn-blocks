@@ -56,6 +56,12 @@
     "tag-input",
     "number-stepper",
     "spark-bars",
+    "bottom-nav",
+    "code-diff",
+    "cookie-consent",
+    "json-viewer",
+    "phone-input",
+    "prompt-input",
     "agent",
     "motion"
   ],
@@ -71,6 +77,8 @@
       "date-popover",
       "inline-validation",
       "password-strength",
+      "phone-input",
+      "prompt-input",
       "range-slider",
       "spring-switch",
       "tag-input"
@@ -86,6 +94,7 @@
       "collapsible-banner",
       "content-slider",
       "content-toggle",
+      "cookie-consent",
       "copy-button",
       "drawer",
       "hold-to-confirm",
@@ -101,6 +110,7 @@
     ],
     "navigation": [
       "back-to-top",
+      "bottom-nav",
       "navigation-menu",
       "sidebar",
       "tabs",
@@ -108,10 +118,12 @@
       "wizard-steps"
     ],
     "data": [
+      "code-diff",
       "data-table",
       "event-calendar",
       "filter-grid",
       "heat-cells",
+      "json-viewer",
       "live-activity",
       "quota-ring",
       "sortable-table",

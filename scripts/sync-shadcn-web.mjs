@@ -71,6 +71,12 @@ const ENTRY_SLUGS = [
   "tag-input",
   "number-stepper",
   "spark-bars",
+  "bottom-nav",
+  "code-diff",
+  "cookie-consent",
+  "json-viewer",
+  "phone-input",
+  "prompt-input",
 ];
 
 const entrypoints = [

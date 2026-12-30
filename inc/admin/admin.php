@@ -50,6 +50,29 @@ function shadcn_blocks_register_admin_menu(): void {
 add_action( 'admin_menu', 'shadcn_blocks_register_admin_menu' );
 
 /**
+ * Add quick action links on the Plugins list screen.
+ *
+ * @param array<int|string, string> $links Existing action links.
+ * @return array<int|string, string>
+ */
+function shadcn_blocks_plugin_action_links( array $links ): array {
+	$custom = array(
+		'settings' => sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'admin.php?page=shadcn-blocks' ) ),
+			esc_html__( 'Settings', 'shadcn-blocks' )
+		),
+		'styles'   => sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'admin.php?page=shadcn-blocks&tab=styles' ) ),
+			esc_html__( 'Styles', 'shadcn-blocks' )
+		),
+	);
+	return array_merge( $custom, $links );
+}
+add_filter( 'plugin_action_links_' . plugin_basename( SHADCN_BLOCKS_FILE ), 'shadcn_blocks_plugin_action_links' );
+
+/**
  * Keep the active Shadcn Blocks submenu highlighted when on tab URLs or editing a Conversion CPT.
  *
  * @param string|null $parent_file Active parent menu slug.

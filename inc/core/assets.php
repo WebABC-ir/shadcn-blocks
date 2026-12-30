@@ -335,6 +335,7 @@ function shadcn_blocks_get_web_component_catalog(): array {
 			'segmented-control',
 			'reaction-bar',
 			'spring-switch',
+			'cookie-consent',
 		),
 		'navigation'  => array(
 			'navigation-menu',
@@ -342,6 +343,7 @@ function shadcn_blocks_get_web_component_catalog(): array {
 			'toc',
 			'back-to-top',
 			'snap-carousel',
+			'bottom-nav',
 		),
 		'forms'       => array(
 			'combobox',
@@ -352,6 +354,8 @@ function shadcn_blocks_get_web_component_catalog(): array {
 			'wizard-steps',
 			'tag-input',
 			'task-steps',
+			'phone-input',
+			'prompt-input',
 		),
 		'ecommerce'   => array(
 			'number-stepper',
@@ -369,6 +373,8 @@ function shadcn_blocks_get_web_component_catalog(): array {
 			'live-activity',
 			'event-calendar',
 			'streaming-text',
+			'code-diff',
+			'json-viewer',
 		),
 		'media'       => array(
 			'before-after',
@@ -459,7 +465,7 @@ function shadcn_blocks_register_web_components(): void {
 	}
 
 	$theme_owned = shadcn_blocks_is_theme_active()
-		? array( 'tabs', 'dialog', 'drawer', 'popover', 'menu', 'pricing-toggle', 'back-to-top', 'theme-toggle', 'agent', 'motion' )
+		? array( 'tabs', 'dialog', 'drawer', 'popover', 'menu', 'pricing-toggle', 'back-to-top', 'theme-toggle', 'bottom-nav', 'cookie-consent', 'agent', 'motion' )
 		: array();
 
 	foreach ( $modules as $slug ) {

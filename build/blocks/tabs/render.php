@@ -32,6 +32,8 @@ $wrapper = get_block_wrapper_attributes(
 					id="<?php echo esc_attr( $uid . '-tab-' . $idx ); ?>"
 					class="bcx-tabs__trigger"
 					value="<?php echo esc_attr( 'tab-' . $idx ); ?>"
+					aria-selected="<?php echo 0 === $idx ? 'true' : 'false'; ?>"
+					data-state="<?php echo 0 === $idx ? 'active' : 'inactive'; ?>"
 					data-tab-slug="<?php echo esc_attr( $slug ); ?>"
 				>
 					<?php if ( '' !== $icon && function_exists( 'shadcn_blocks_get_icon_svg' ) ) : ?>

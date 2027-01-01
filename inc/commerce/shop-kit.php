@@ -789,18 +789,28 @@ function shadcn_blocks_render_review_histogram(): void {
 		2 => 0,
 		1 => 0,
 	);
-	$reviews = get_comments(
-		array(
-			'post_id' => $product->get_id(),
-			'status'  => 'approve',
-			'type'    => 'review',
-			'fields'  => 'ids',
-		)
-	);
-	foreach ( $reviews as $cid ) {
-		$r = (int) get_comment_meta( (int) $cid, 'rating', true );
-		if ( isset( $counts[ $r ] ) ) {
-			++$counts[ $r ];
+	$wc_counts = method_exists( $product, 'get_rating_counts' ) ? (array) $product->get_rating_counts() : array();
+	if ( ! empty( $wc_counts ) ) {
+		foreach ( $wc_counts as $star => $star_cnt ) {
+			$s = (int) $star;
+			if ( isset( $counts[ $s ] ) ) {
+				$counts[ $s ] = absint( $star_cnt );
+			}
+		}
+	} else {
+		$reviews = get_comments(
+			array(
+				'post_id'                   => $product->get_id(),
+				'status'                    => 'approve',
+				'type'                      => 'review',
+				'update_comment_meta_cache' => true,
+			)
+		);
+		foreach ( $reviews as $comment ) {
+			$r = (int) get_comment_meta( (int) $comment->comment_ID, 'rating', true );
+			if ( isset( $counts[ $r ] ) ) {
+				++$counts[ $r ];
+			}
 		}
 	}
 	$avg = (float) $product->get_average_rating();

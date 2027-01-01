@@ -3,6 +3,15 @@
 All notable changes to **Shadcn WP Blocks** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.17.4] - 2027-01-01
+
+### Fixed
+- Eliminate N+1 comment-meta queries in `shadcn_blocks_render_review_histogram()` (`inc/commerce/shop-kit.php`) by reading cached `$product->get_rating_counts()` first (with `update_comment_meta_cache => true` fallback).
+- Enforce `http:` / `https:` URL protocol validation and add `referrerpolicy="strict-origin-when-cross-origin"` + `loading="lazy"` on variation video embeds in `assets/js/shop-kit.js`.
+- Surface error snackbar notifications on failed Frequently Bought Together requests in `assets/js/shop-kit.js` instead of swallowing failures silently.
+- Remove settled `AbortController` instances from `_convCtrls` in `assets/js/conversions.js` `.finally()` and rebuild minified `build/js/` bundles.
+- Add PHP 8.1 trait-constant compatibility guardrail to `tests/smoke.php` (9 checks).
+
 ## [0.17.3] - 2027-01-01
 
 ### Changed

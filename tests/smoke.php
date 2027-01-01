@@ -97,8 +97,13 @@ foreach ( $iter as $file ) {
 	if ( preg_match( '/(HTML-ENTITIES|\butf8_encode\s*\(|\butf8_decode\s*\(|\bstrftime\s*\()/', $content ) ) {
 		$failures[] = "PHP 8.2+ deprecated symbol in {$rel}";
 	}
+
+	// 3g. No PHP 8.2+ trait constants (fatal parse error on PHP 8.1).
+	if ( preg_match( '/\btrait\s+[A-Za-z_][A-Za-z0-9_]*\b/', $content ) && preg_match( '/^\s*(?:(?:public|protected|private)\s+)?const\s+[A-Z0-9_]+\s*=/m', $content ) ) {
+		$failures[] = "PHP 8.2+ trait constant (breaks PHP 8.1) in {$rel}";
+	}
 }
-$checks += 6;
+$checks += 7;
 
 if ( ! empty( $failures ) ) {
 	fwrite( STDERR, "Shadcn WP Blocks smoke FAILED:\n" );

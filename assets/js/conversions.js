@@ -30,7 +30,9 @@
         headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce || '' },
         body: payload,
         keepalive: true,
-      }).catch(function () {});
+      })
+        .catch(function () { /* fire-and-forget analytics beacon */ })
+        .finally(function () { if (ctrl) _convCtrls.delete(ctrl); });
     }
   }
 

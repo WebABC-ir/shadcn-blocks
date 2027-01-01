@@ -259,14 +259,18 @@
       },
       body: JSON.stringify({ product_ids: ids }),
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (data) {
         if (data && data.ok) {
           showSnackbar((cfg.i18n && cfg.i18n.fbtAdded) || 'Selected items added to cart', false);
           notifyCartUpdated(data);
+        } else {
+          showSnackbar((cfg.i18n && cfg.i18n.cartError) || 'Could not add product to cart', true);
         }
       })
-      .catch(function () {})
+      .catch(function () {
+        showSnackbar((cfg.i18n && cfg.i18n.cartError) || 'Could not add product to cart', true);
+      })
       .finally(function () { submit.disabled = false; });
   });
 
@@ -636,24 +640,34 @@
       var mount = dlg.querySelector('[data-bcx-video-mount]');
       if (mount) {
         mount.innerHTML = '';
-        if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(videoUrl)) {
+        var safeUrl = '';
+        try {
+          var parsedUrl = new URL(videoUrl, window.location.origin);
+          if (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') {
+            safeUrl = parsedUrl.href;
+          }
+        } catch (_) { /* ignore malformed URL */ }
+        if (!safeUrl) return;
+        if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(safeUrl)) {
           var v = document.createElement('video');
-          v.src = videoUrl;
+          v.src = safeUrl;
           v.controls = true;
           v.autoplay = true;
           v.playsInline = true;
           v.style.width = '100%';
           mount.appendChild(v);
         } else {
-          var embedUrl = videoUrl;
-          var yt = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+          var embedUrl = safeUrl;
+          var yt = safeUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
           if (yt) embedUrl = 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1';
-          var vm = videoUrl.match(/vimeo\.com\/(\d+)/);
+          var vm = safeUrl.match(/vimeo\.com\/(\d+)/);
           if (vm) embedUrl = 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1';
           var iframe = document.createElement('iframe');
           iframe.src = embedUrl;
           iframe.width = '100%';
           iframe.height = '420';
+          iframe.loading = 'lazy';
+          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
           iframe.setAttribute('frameborder', '0');
           iframe.setAttribute('allowfullscreen', '');
           iframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');

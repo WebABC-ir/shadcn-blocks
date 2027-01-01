@@ -165,19 +165,23 @@ function shadcn_blocks_render_admin_page(): void {
 
 	$conversions = get_posts(
 		array(
-			'post_type'      => 'shadcn_conversion',
-			'posts_per_page' => 50,
-			'post_status'    => array( 'publish', 'draft', 'pending', 'future' ),
-			'orderby'        => 'modified',
-			'order'          => 'DESC',
+			'post_type'              => 'shadcn_conversion',
+			'posts_per_page'         => 50,
+			'post_status'            => array( 'publish', 'draft', 'pending', 'future' ),
+			'orderby'                => 'modified',
+			'order'                  => 'DESC',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
 		)
 	);
 
 	$entries = get_posts(
 		array(
-			'post_type'      => 'shadcn_form_entry',
-			'posts_per_page' => 20,
-			'post_status'    => 'publish',
+			'post_type'              => 'shadcn_form_entry',
+			'posts_per_page'         => 20,
+			'post_status'            => 'publish',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
 		)
 	);
 
@@ -195,12 +199,14 @@ function shadcn_blocks_render_admin_page(): void {
 	$sk_checkout      = (array) get_option( 'shadcn_shop_kit_checkout_fields', array() );
 	$sk_products      = $wc_active ? get_posts(
 		array(
-			'post_type'      => 'product',
-			'post_status'    => 'publish',
-			'posts_per_page' => 100,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'no_found_rows'  => true,
+			'post_type'              => 'product',
+			'post_status'            => 'publish',
+			'posts_per_page'         => 100,
+			'orderby'                => 'title',
+			'order'                  => 'ASC',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
 		)
 	) : array();
 	?>

@@ -1,6 +1,6 @@
 {
   "name": "shadcn-blocks",
-  "version": "0.17.2",
+  "version": "0.17.3",
   "description": "Shadcn WP Blocks — WordPress Gutenberg Block Suite powered by shadcn-web Light DOM Web Components (@ui-sdk/web), 8 official shadcn structural styles, RTL-first CSS logical properties, and zero frontend React runtime.",
   "repository": {
     "type": "git",
@@ -24,8 +24,8 @@
     "sync:wc": "bun scripts/sync-shadcn-web.mjs",
     "build:blocks": "wp-scripts build --webpack-src-dir=blocks --output-path=build/blocks",
     "build:extensions": "wp-scripts build src/extensions/index.js --output-path=build/extensions",
-    "build:css": "node scripts/build-css.mjs",
-    "build": "npm run build:blocks && npm run build:extensions && npm run build:css",
+    "build:css": "bun scripts/build-css.mjs",
+    "build": "bun run build:blocks && bun run build:extensions && bun run build:css",
     "start": "wp-scripts start --webpack-src-dir=blocks --output-path=build/blocks"
   },
   "devDependencies": {

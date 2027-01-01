@@ -321,11 +321,13 @@ function shadcn_blocks_ability_list_patterns( array $input = array() ): array {
 function shadcn_blocks_ability_list_conversions(): array {
 	$posts = get_posts(
 		array(
-			'post_type'      => 'shadcn_conversion',
-			'posts_per_page' => 50,
-			'post_status'    => array( 'publish', 'draft', 'pending', 'future' ),
-			'orderby'        => 'modified',
-			'order'          => 'DESC',
+			'post_type'              => 'shadcn_conversion',
+			'posts_per_page'         => 50,
+			'post_status'            => array( 'publish', 'draft', 'pending', 'future' ),
+			'orderby'                => 'modified',
+			'order'                  => 'DESC',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
 		)
 	);
 	$out = array();
@@ -458,9 +460,11 @@ function shadcn_blocks_ability_list_entries( array $input = array() ): array {
 	$limit   = max( 1, min( 100, absint( $input['limit'] ?? 25 ) ) );
 	$form_id = sanitize_key( (string) ( $input['form_id'] ?? '' ) );
 	$q_args  = array(
-		'post_type'      => 'shadcn_form_entry',
-		'posts_per_page' => $limit,
-		'post_status'    => 'publish',
+		'post_type'              => 'shadcn_form_entry',
+		'posts_per_page'         => $limit,
+		'post_status'            => 'publish',
+		'no_found_rows'          => true,
+		'update_post_term_cache' => false,
 	);
 	if ( '' !== $form_id ) {
 		$q_args['meta_key']   = '_shadcn_blocks_form_id';

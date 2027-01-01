@@ -3,6 +3,12 @@
 All notable changes to **Shadcn WP Blocks** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.17.3] - 2027-01-01
+
+### Changed
+- Optimize 6 bounded `get_posts()` queries across `inc/forms/forms.php`, `inc/admin/admin.php`, and `inc/api/abilities-mcp.php` with `no_found_rows => true` and unnecessary cache disabling (`update_post_term_cache` / `update_post_meta_cache`) to eliminate `SQL_CALC_FOUND_ROWS` overhead.
+- Modernize `package.json` `build:css` and `build` scripts from `node`/`npm run` to `bun`/`bun run`.
+
 ## [0.17.2] - 2027-01-01
 
 ### Added

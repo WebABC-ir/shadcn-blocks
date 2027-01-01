@@ -193,9 +193,11 @@ function shadcn_blocks_export_entries_csv(): void {
 
 	$entries = get_posts(
 		array(
-			'post_type'      => 'shadcn_form_entry',
-			'posts_per_page' => 500,
-			'post_status'    => 'publish',
+			'post_type'              => 'shadcn_form_entry',
+			'posts_per_page'         => 500,
+			'post_status'            => 'publish',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
 		)
 	);
 

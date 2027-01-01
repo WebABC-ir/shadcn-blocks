@@ -188,15 +188,16 @@ function shadcn_blocks_render_admin_page(): void {
 	$abilities_active = function_exists( 'wp_get_abilities' );
 	$export_url       = wp_nonce_url( admin_url( 'admin-post.php?action=shadcn_blocks_export_entries' ), 'shadcn_blocks_export_entries' );
 	$wc_active        = class_exists( 'WooCommerce' );
-	$sk_notice        = (array) get_option( 'shadcn_shop_kit_cart_notice', array() );
-	$sk_bump          = (array) get_option( 'shadcn_shop_kit_order_bump', array() );
-	$sk_atc           = (array) get_option( 'shadcn_shop_kit_atc_text', array() );
-	$sk_var_price     = (string) get_option( 'shadcn_shop_kit_variation_price', 'range' );
-	$sk_swatches      = (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true );
-	$sk_snackbar      = (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true );
-	$sk_catalog       = (bool) get_option( 'shadcn_shop_kit_catalog_mode', false );
-	$sk_variations    = (bool) get_option( 'shadcn_shop_kit_show_variations', false );
-	$sk_checkout      = (array) get_option( 'shadcn_shop_kit_checkout_fields', array() );
+	$sk               = shadcn_blocks_get_shop_kit_settings();
+	$sk_notice        = (array) $sk['cart_notice'];
+	$sk_bump          = (array) $sk['order_bump'];
+	$sk_atc           = (array) $sk['atc_text'];
+	$sk_var_price     = (string) $sk['variation_price'];
+	$sk_swatches      = (bool) $sk['swatches_enabled'];
+	$sk_snackbar      = (bool) $sk['snackbar_enabled'];
+	$sk_catalog       = (bool) $sk['catalog_mode'];
+	$sk_variations    = (bool) $sk['show_variations'];
+	$sk_checkout      = (array) $sk['checkout_fields'];
 	$sk_products      = $wc_active ? get_posts(
 		array(
 			'post_type'              => 'product',

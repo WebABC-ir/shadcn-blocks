@@ -579,125 +579,15 @@ function shadcn_blocks_register_rest_routes(): void {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
-				'callback'            => static function (): WP_REST_Response {
-					return new WP_REST_Response(
-						array(
-							'cart_notice'      => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
-							'order_bump'       => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
-							'atc_text'         => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
-							'variation_price'  => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
-							'swatches_enabled' => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
-							'snackbar_enabled' => (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true ),
-							'catalog_mode'     => (bool) get_option( 'shadcn_shop_kit_catalog_mode', false ),
-							'show_variations'  => (bool) get_option( 'shadcn_shop_kit_show_variations', false ),
-							'checkout_fields'  => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
-						),
-						200
-					);
-				},
+				'callback'            => static fn(): WP_REST_Response => new WP_REST_Response( shadcn_blocks_get_shop_kit_settings(), 200 ),
 			),
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
 				'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
-					$body = $request->get_json_params();
-					$body = is_array( $body ) ? $body : array();
-
-					if ( isset( $body['cart_notice'] ) && is_array( $body['cart_notice'] ) ) {
-						$cn = $body['cart_notice'];
-						update_option(
-							'shadcn_shop_kit_cart_notice',
-							array(
-								'enabled'      => ! empty( $cn['enabled'] ),
-								'message'      => wp_kses_post( (string) ( $cn['message'] ?? '' ) ),
-								'min_subtotal' => max( 0.0, (float) ( $cn['min_subtotal'] ?? 0 ) ),
-								'max_subtotal' => max( 0.0, (float) ( $cn['max_subtotal'] ?? 0 ) ),
-								'cta_label'    => sanitize_text_field( (string) ( $cn['cta_label'] ?? '' ) ),
-								'cta_url'      => esc_url_raw( (string) ( $cn['cta_url'] ?? '' ) ),
-							)
-						);
-					}
-
-					if ( isset( $body['order_bump'] ) && is_array( $body['order_bump'] ) ) {
-						$ob = $body['order_bump'];
-						update_option(
-							'shadcn_shop_kit_order_bump',
-							array(
-								'enabled'     => ! empty( $ob['enabled'] ),
-								'product_id'  => absint( $ob['product_id'] ?? 0 ),
-								'badge'       => sanitize_text_field( (string) ( $ob['badge'] ?? '' ) ),
-								'headline'    => sanitize_text_field( (string) ( $ob['headline'] ?? '' ) ),
-								'description' => sanitize_textarea_field( (string) ( $ob['description'] ?? '' ) ),
-							)
-						);
-					}
-
-					if ( isset( $body['atc_text'] ) && is_array( $body['atc_text'] ) ) {
-						$at = $body['atc_text'];
-						update_option(
-							'shadcn_shop_kit_atc_text',
-							array(
-								'simple'   => sanitize_text_field( (string) ( $at['simple'] ?? '' ) ),
-								'variable' => sanitize_text_field( (string) ( $at['variable'] ?? '' ) ),
-								'grouped'  => sanitize_text_field( (string) ( $at['grouped'] ?? '' ) ),
-								'external' => sanitize_text_field( (string) ( $at['external'] ?? '' ) ),
-								'single'   => sanitize_text_field( (string) ( $at['single'] ?? '' ) ),
-							)
-						);
-					}
-
-					if ( isset( $body['variation_price'] ) ) {
-						$vp = sanitize_key( (string) $body['variation_price'] );
-						if ( in_array( $vp, array( 'range', 'low', 'high' ), true ) ) {
-							update_option( 'shadcn_shop_kit_variation_price', $vp );
-						}
-					}
-
-					if ( array_key_exists( 'swatches_enabled', $body ) ) {
-						update_option( 'shadcn_shop_kit_swatches_enabled', ! empty( $body['swatches_enabled'] ) );
-					}
-
-					if ( array_key_exists( 'snackbar_enabled', $body ) ) {
-						update_option( 'shadcn_shop_kit_snackbar_enabled', ! empty( $body['snackbar_enabled'] ) );
-					}
-
-					if ( array_key_exists( 'catalog_mode', $body ) ) {
-						update_option( 'shadcn_shop_kit_catalog_mode', ! empty( $body['catalog_mode'] ) );
-					}
-
-					if ( array_key_exists( 'show_variations', $body ) ) {
-						update_option( 'shadcn_shop_kit_show_variations', ! empty( $body['show_variations'] ) );
-					}
-
-					if ( isset( $body['checkout_fields'] ) && is_array( $body['checkout_fields'] ) ) {
-						$cf = $body['checkout_fields'];
-						update_option(
-							'shadcn_shop_kit_checkout_fields',
-							array(
-								'hide_company'     => ! empty( $cf['hide_company'] ),
-								'hide_address_2'   => ! empty( $cf['hide_address_2'] ),
-								'hide_phone'       => ! empty( $cf['hide_phone'] ),
-								'optional_phone'   => ! empty( $cf['optional_phone'] ),
-								'hide_order_notes' => ! empty( $cf['hide_order_notes'] ),
-							)
-						);
-					}
-
-					return new WP_REST_Response(
-						array(
-							'updated'          => true,
-							'cart_notice'      => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
-							'order_bump'       => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
-							'atc_text'         => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
-							'variation_price'  => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
-							'swatches_enabled' => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
-							'snackbar_enabled' => (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true ),
-							'catalog_mode'     => (bool) get_option( 'shadcn_shop_kit_catalog_mode', false ),
-							'show_variations'  => (bool) get_option( 'shadcn_shop_kit_show_variations', false ),
-							'checkout_fields'  => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
-						),
-						200
-					);
+					$body    = $request->get_json_params();
+					$updated = shadcn_blocks_update_shop_kit_settings( is_array( $body ) ? $body : array() );
+					return new WP_REST_Response( array_merge( array( 'updated' => true ), $updated ), 200 );
 				},
 			),
 		)

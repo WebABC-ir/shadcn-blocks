@@ -538,18 +538,12 @@ function shadcn_blocks_ability_update_form_settings( array $input ): array {
  * @return array<string, mixed>
  */
 function shadcn_blocks_ability_get_shop_kit(): array {
-	return array(
-		'woocommerce_active' => class_exists( 'WooCommerce' ),
-		'module_enabled'     => shadcn_blocks_is_module_enabled( 'shop-kit' ),
-		'cart_notice'        => (array) get_option( 'shadcn_shop_kit_cart_notice', array() ),
-		'order_bump'         => (array) get_option( 'shadcn_shop_kit_order_bump', array() ),
-		'atc_text'           => (array) get_option( 'shadcn_shop_kit_atc_text', array() ),
-		'variation_price'    => (string) get_option( 'shadcn_shop_kit_variation_price', 'range' ),
-		'swatches_enabled'   => (bool) get_option( 'shadcn_shop_kit_swatches_enabled', true ),
-		'snackbar_enabled'   => (bool) get_option( 'shadcn_shop_kit_snackbar_enabled', true ),
-		'catalog_mode'       => (bool) get_option( 'shadcn_shop_kit_catalog_mode', false ),
-		'show_variations'    => (bool) get_option( 'shadcn_shop_kit_show_variations', false ),
-		'checkout_fields'    => (array) get_option( 'shadcn_shop_kit_checkout_fields', array() ),
+	return array_merge(
+		array(
+			'woocommerce_active' => class_exists( 'WooCommerce' ),
+			'module_enabled'     => shadcn_blocks_is_module_enabled( 'shop-kit' ),
+		),
+		shadcn_blocks_get_shop_kit_settings()
 	);
 }
 
@@ -560,78 +554,7 @@ function shadcn_blocks_ability_get_shop_kit(): array {
  * @return array<string, mixed>
  */
 function shadcn_blocks_ability_update_shop_kit( array $body ): array {
-	if ( isset( $body['cart_notice'] ) && is_array( $body['cart_notice'] ) ) {
-		$cn = $body['cart_notice'];
-		update_option(
-			'shadcn_shop_kit_cart_notice',
-			array(
-				'enabled'      => ! empty( $cn['enabled'] ),
-				'message'      => wp_kses_post( (string) ( $cn['message'] ?? '' ) ),
-				'min_subtotal' => max( 0.0, (float) ( $cn['min_subtotal'] ?? 0 ) ),
-				'max_subtotal' => max( 0.0, (float) ( $cn['max_subtotal'] ?? 0 ) ),
-				'cta_label'    => sanitize_text_field( (string) ( $cn['cta_label'] ?? '' ) ),
-				'cta_url'      => esc_url_raw( (string) ( $cn['cta_url'] ?? '' ) ),
-			)
-		);
-	}
-	if ( isset( $body['order_bump'] ) && is_array( $body['order_bump'] ) ) {
-		$ob = $body['order_bump'];
-		update_option(
-			'shadcn_shop_kit_order_bump',
-			array(
-				'enabled'     => ! empty( $ob['enabled'] ),
-				'product_id'  => absint( $ob['product_id'] ?? 0 ),
-				'badge'       => sanitize_text_field( (string) ( $ob['badge'] ?? '' ) ),
-				'headline'    => sanitize_text_field( (string) ( $ob['headline'] ?? '' ) ),
-				'description' => sanitize_textarea_field( (string) ( $ob['description'] ?? '' ) ),
-			)
-		);
-	}
-	if ( isset( $body['atc_text'] ) && is_array( $body['atc_text'] ) ) {
-		$at = $body['atc_text'];
-		update_option(
-			'shadcn_shop_kit_atc_text',
-			array(
-				'simple'   => sanitize_text_field( (string) ( $at['simple'] ?? '' ) ),
-				'variable' => sanitize_text_field( (string) ( $at['variable'] ?? '' ) ),
-				'grouped'  => sanitize_text_field( (string) ( $at['grouped'] ?? '' ) ),
-				'external' => sanitize_text_field( (string) ( $at['external'] ?? '' ) ),
-				'single'   => sanitize_text_field( (string) ( $at['single'] ?? '' ) ),
-			)
-		);
-	}
-	if ( isset( $body['variation_price'] ) ) {
-		$vp = sanitize_key( (string) $body['variation_price'] );
-		if ( in_array( $vp, array( 'range', 'low', 'high' ), true ) ) {
-			update_option( 'shadcn_shop_kit_variation_price', $vp );
-		}
-	}
-	foreach (
-		array(
-			'swatches_enabled' => 'shadcn_shop_kit_swatches_enabled',
-			'snackbar_enabled' => 'shadcn_shop_kit_snackbar_enabled',
-			'catalog_mode'     => 'shadcn_shop_kit_catalog_mode',
-			'show_variations'  => 'shadcn_shop_kit_show_variations',
-		) as $key => $opt
-	) {
-		if ( array_key_exists( $key, $body ) ) {
-			update_option( $opt, ! empty( $body[ $key ] ) );
-		}
-	}
-	if ( isset( $body['checkout_fields'] ) && is_array( $body['checkout_fields'] ) ) {
-		$cf = $body['checkout_fields'];
-		update_option(
-			'shadcn_shop_kit_checkout_fields',
-			array(
-				'hide_company'     => ! empty( $cf['hide_company'] ),
-				'hide_address_2'   => ! empty( $cf['hide_address_2'] ),
-				'hide_phone'       => ! empty( $cf['hide_phone'] ),
-				'optional_phone'   => ! empty( $cf['optional_phone'] ),
-				'hide_order_notes' => ! empty( $cf['hide_order_notes'] ),
-			)
-		);
-	}
-
+	shadcn_blocks_update_shop_kit_settings( $body );
 	return array_merge( array( 'updated' => true ), shadcn_blocks_ability_get_shop_kit() );
 }
 

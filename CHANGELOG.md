@@ -3,6 +3,13 @@
 All notable changes to **Shadcn WP Blocks** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.17.1] - 2027-01-01
+
+### Fixed
+- Clean up all 9 `shadcn_shop_kit_*` options, `shadcn_blocks_external_links_enabled`, and `_transient_bcx_qcard_*` query-card template transients in `uninstall.php`.
+- Add `no_found_rows => true` and `update_post_term_cache => false` to the bounded `/form/entries` query in `inc/api/rest-api.php`.
+- Document the inline `localStorage` fallback catch guard in `inc/core/tokens.php`.
+
 ## [0.17.0] - 2026-12-28
 
 - Separated Gutenberg inserter into 6 domain categories and split `forms` and `ecommerce` extension modules.

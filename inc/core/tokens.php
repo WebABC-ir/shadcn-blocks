@@ -377,7 +377,7 @@ function shadcn_blocks_standalone_dark_mode(): void {
 	if ( 'light' === $mode ) {
 		return;
 	}
-	echo '<script data-no-optimize="1" data-nowprocket>(function(){try{var d=document.documentElement,m=' . wp_json_encode( $mode ) . ',s=localStorage.getItem("shadcn-theme");if(s==="dark"||(!s&&(m==="dark"||(m==="system"&&window.matchMedia("(prefers-color-scheme:dark)").matches)))){d.classList.add("dark")}}catch(e){}})();</script>' . "\n";
+	echo '<script data-no-optimize="1" data-nowprocket>(function(){try{var d=document.documentElement,m=' . wp_json_encode( $mode ) . ',s=localStorage.getItem("shadcn-theme");if(s==="dark"||(!s&&(m==="dark"||(m==="system"&&window.matchMedia("(prefers-color-scheme:dark)").matches)))){d.classList.add("dark")}}catch(e){/* storage blocked */}})();</script>' . "\n";
 }
 add_action( 'wp_head', 'shadcn_blocks_standalone_dark_mode', 1 );
 

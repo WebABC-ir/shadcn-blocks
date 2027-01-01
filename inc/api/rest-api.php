@@ -477,7 +477,15 @@ function shadcn_blocks_register_rest_routes(): void {
 				'methods'             => WP_REST_Server::READABLE,
 				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
 				'callback'            => static function (): WP_REST_Response {
-					$posts = get_posts( array( 'post_type' => 'shadcn_form_entry', 'posts_per_page' => 50, 'post_status' => 'publish' ) );
+					$posts = get_posts(
+						array(
+							'post_type'              => 'shadcn_form_entry',
+							'posts_per_page'         => 50,
+							'post_status'            => 'publish',
+							'no_found_rows'          => true,
+							'update_post_term_cache' => false,
+						)
+					);
 					$out   = array();
 					foreach ( $posts as $p ) {
 						$out[] = array(

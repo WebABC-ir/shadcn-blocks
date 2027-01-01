@@ -127,9 +127,13 @@ function shadcn_blocks_flush_shop_kit_cpt_caches( int $post_id = 0 ): void {
 	if ( '' === $type || 'shadcn_product_tab' === $type ) {
 		delete_transient( 'shadcn_blocks_product_tab_ids' );
 	}
+	if ( '' === $type || 'product' === $type ) {
+		delete_transient( 'shadcn_blocks_variable_parent_ids' );
+	}
 }
 add_action( 'save_post_shadcn_size_chart', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
 add_action( 'save_post_shadcn_product_tab', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
+add_action( 'save_post_product', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
 add_action( 'deleted_post', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
 add_action( 'trashed_post', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
 add_action( 'untrashed_post', 'shadcn_blocks_flush_shop_kit_cpt_caches' );
@@ -523,7 +527,11 @@ function shadcn_blocks_register_wishlist_products_rest(): void {
 						'cart_text' => $prod->add_to_cart_text(),
 					);
 				}
-				return rest_ensure_response( array( 'items' => $items ) );
+				$response = rest_ensure_response( array( 'items' => $items ) );
+				if ( $response instanceof WP_REST_Response ) {
+					$response->header( 'Cache-Control', 'public, max-age=60' );
+				}
+				return $response;
 			},
 		)
 	);
@@ -863,6 +871,9 @@ function shadcn_blocks_register_shop_kit_booster_rest(): void {
 				if ( ! shadcn_blocks_rate_limit( 'order-bump', 20, 60 ) ) {
 					return new WP_REST_Response( array( 'ok' => false ), 429 );
 				}
+				if ( shadcn_blocks_catalog_mode_enabled() ) {
+					return new WP_REST_Response( array( 'ok' => false ), 403 );
+				}
 				if ( ! shadcn_blocks_ensure_wc_cart() ) {
 					return new WP_REST_Response( array( 'ok' => false ), 503 );
 				}
@@ -879,6 +890,10 @@ function shadcn_blocks_register_shop_kit_booster_rest(): void {
 						}
 					}
 				} else {
+					$prod = wc_get_product( $pid );
+					if ( ! $prod || 'publish' !== $prod->get_status() || ! $prod->is_purchasable() || ! $prod->is_in_stock() ) {
+						return new WP_REST_Response( array( 'ok' => false ), 400 );
+					}
 					WC()->cart->add_to_cart( $pid, 1 );
 					$in_cart = true;
 				}
@@ -902,6 +917,9 @@ function shadcn_blocks_register_shop_kit_booster_rest(): void {
 			'callback'            => static function ( WP_REST_Request $request ): WP_REST_Response {
 				if ( ! shadcn_blocks_rate_limit( 'fbt-add', 20, 60 ) ) {
 					return new WP_REST_Response( array( 'ok' => false ), 429 );
+				}
+				if ( shadcn_blocks_catalog_mode_enabled() ) {
+					return new WP_REST_Response( array( 'ok' => false ), 403 );
 				}
 				if ( ! shadcn_blocks_ensure_wc_cart() ) {
 					return new WP_REST_Response( array( 'ok' => false ), 503 );
@@ -1399,24 +1417,29 @@ function shadcn_blocks_show_variations_query( $query ): void {
 	// Keep the product archive query var so the shop template still resolves.
 	add_filter( 'posts_clauses', 'shadcn_blocks_show_variations_clauses', 20, 2 );
 
-	$parent_ids = get_posts(
-		array(
-			'post_type'              => 'product',
-			'post_status'            => 'publish',
-			'posts_per_page'         => 500,
-			'fields'                 => 'ids',
-			'no_found_rows'          => true,
-			'update_post_meta_cache' => false,
-			'update_post_term_cache' => false,
-			'tax_query'              => array(
-				array(
-					'taxonomy' => 'product_type',
-					'field'    => 'slug',
-					'terms'    => 'variable',
+	$parent_ids = get_transient( 'shadcn_blocks_variable_parent_ids' );
+	if ( ! is_array( $parent_ids ) ) {
+		$parent_ids = get_posts(
+			array(
+				'post_type'              => 'product',
+				'post_status'            => 'publish',
+				'posts_per_page'         => 500,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'tax_query'              => array(
+					array(
+						'taxonomy' => 'product_type',
+						'field'    => 'slug',
+						'terms'    => 'variable',
+					),
 				),
-			),
-		)
-	);
+			)
+		);
+		$parent_ids = array_values( array_map( 'absint', $parent_ids ) );
+		set_transient( 'shadcn_blocks_variable_parent_ids', $parent_ids, 12 * HOUR_IN_SECONDS );
+	}
 	if ( ! empty( $parent_ids ) ) {
 		$excluded = array_map( 'absint', (array) $query->get( 'post__not_in' ) );
 		$query->set( 'post__not_in', array_values( array_unique( array_merge( $excluded, $parent_ids ) ) ) );

@@ -140,6 +140,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				'settings' => shadcn_blocks_get_settings(),
 				'blocks'   => shadcn_blocks_get_enabled_blocks(),
 				'modules'  => shadcn_blocks_get_modules(),
+				'shop_kit' => shadcn_blocks_get_shop_kit_settings(),
 			);
 			$json   = (string) wp_json_encode( $bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 			$file   = $assoc_args['file'] ?? null;
@@ -183,7 +184,17 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				}
 			}
 			if ( isset( $payload['modules'] ) && is_array( $payload['modules'] ) ) {
-				update_option( 'shadcn_blocks_modules', array_map( 'boolval', $payload['modules'] ) );
+				$mods = shadcn_blocks_get_modules();
+				foreach ( $payload['modules'] as $k => $v ) {
+					$key = sanitize_key( (string) $k );
+					if ( array_key_exists( $key, $mods ) ) {
+						$mods[ $key ] = (bool) $v;
+					}
+				}
+				update_option( 'shadcn_blocks_modules', $mods );
+			}
+			if ( isset( $payload['shop_kit'] ) && is_array( $payload['shop_kit'] ) ) {
+				shadcn_blocks_update_shop_kit_settings( $payload['shop_kit'] );
 			}
 			shadcn_blocks_purge_jit_cache();
 			WP_CLI::success( __( 'Imported Shadcn Blocks configuration.', 'shadcn-blocks' ) );

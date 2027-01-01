@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/WebABC-ir/shadcn-web",
-  "version": "0.10.3",
+  "version": "0.10.4",
   "entries": [
     "tabs",
     "popover",

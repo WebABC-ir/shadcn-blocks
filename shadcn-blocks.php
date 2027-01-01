@@ -3,7 +3,7 @@
  * Plugin Name:       Shadcn WP Blocks
  * Plugin URI:        https://github.com/WebABC-ir/shadcn-blocks
  * Description:       Modern WordPress Gutenberg Block Suite & Core Block Extender powered by shadcn-web Light DOM Web Components (@ui-sdk/web) and all 8 official shadcn/ui structural styles (Vega, Nova, Maia, Lyra, Mira, Luma, Sera, Rhea) with zero React runtime on the public frontend.
- * Version: 0.17.1
+ * Version: 0.17.2
  * Requires at least: 6.8
  * Tested up to:      7.2
  * Requires PHP:      8.1
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHADCN_BLOCKS_VERSION', '0.17.1' );
+define( 'SHADCN_BLOCKS_VERSION', '0.17.2' );
 define( 'SHADCN_BLOCKS_FILE', __FILE__ );
 define( 'SHADCN_BLOCKS_DIR', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
 define( 'SHADCN_BLOCKS_URI', untrailingslashit( plugin_dir_url( __FILE__ ) ) );

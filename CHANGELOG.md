@@ -3,6 +3,13 @@
 All notable changes to **Shadcn WP Blocks** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.17.2] - 2027-01-01
+
+### Added
+- Add static smoke test suite (`tests/smoke.php`) verifying version parity, `.distignore` rules, security/secret/debug guardrails, and PHP 8.2+ compatibility.
+- Add least-privilege GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `php -l` and `php tests/smoke.php` on PHP 8.1, 8.2, and 8.4.
+- Exclude `.github/` in `.distignore` for clean release packaging.
+
 ## [0.17.1] - 2027-01-01
 
 ### Fixed
